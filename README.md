@@ -4,7 +4,7 @@
 
 관평동 미니맵 아래 **우리 집**을 누르면 현관까지 걸어가요. 도착하면 **우리 집에 들어가기**를 눌러요. 중간에 멈추려면 **멈춤**을 누르거나 조이스틱을 움직여요.
 
-[강가와 우리 집 변경 전후 화면](https://github.com/kwangunlee/hanja-magic-adventure/blob/44c6307028830c8661b4f0145abc819f65824ecf/ADVENTURE-95.md)
+[강가와 우리 집 변경 전후 화면](https://github.com/kwangunlee/hanja-magic-adventure/blob/a0b27558b41eb3335bbb44b18a7cfe2fc4029124/ADVENTURE-95.md)
 
 [곤충 채집 체험](https://kwangunlee.github.io/hanja-magic-adventure-preview/?play=bugs) · [낚시 체험](https://kwangunlee.github.io/hanja-magic-adventure-preview/?play=fish) · [인형뽑기 체험](https://kwangunlee.github.io/hanja-magic-adventure-preview/?play=claw)
 
@@ -18,7 +18,7 @@
 
 수정판은 플레이어마다 이 브라우저에 별도로 저장됩니다. 기존 게임의 진행 상황을 불러오거나 바꾸지 않습니다.
 
-[원본 코드와 라이선스](https://github.com/kwangunlee/hanja-magic-adventure/tree/44c6307028830c8661b4f0145abc819f65824ecf) · [퀘스트 안내](https://github.com/kwangunlee/hanja-magic-adventure/blob/44c6307028830c8661b4f0145abc819f65824ecf/QUESTS.md)
+[원본 코드와 라이선스](https://github.com/kwangunlee/hanja-magic-adventure/tree/a0b27558b41eb3335bbb44b18a7cfe2fc4029124) · [퀘스트 안내](https://github.com/kwangunlee/hanja-magic-adventure/blob/a0b27558b41eb3335bbb44b18a7cfe2fc4029124/QUESTS.md)
 
 이 저장소는 GitHub Pages 배포 전용입니다. 수정판 코드에서 `python3 dev/standalone.py /배포폴더/index.html`로 생성한 파일을 사용합니다.
 
