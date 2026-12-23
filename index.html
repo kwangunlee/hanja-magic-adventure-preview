@@ -989,6 +989,31 @@ body:has(#act:not([hidden]),#stick.using) .tiptoast{pointer-events:none;visibili
  .wordTools{font-size:13px}
 }
 .castArt{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:28}
+
+/* 적의 표식과 같은 색으로 이어 쓸 단어를 표시한다. */
+.sts .linkStatus{color:#102738;background:var(--tint);text-shadow:none;border:1px solid #fff7cf}
+#turnPlan #linkCast{background:linear-gradient(#fffadf,var(--tint));color:#102738;border:1px solid #fff;min-height:35px;box-shadow:0 0 10px #97fff646}
+#turnPlan:has(#linkCast) #turnHint{color:#ffebad;word-break:keep-all}
+.inscription .chainNote{color:#813e17;font-size:.93em}
+@media(max-width:380px){
+ #drillNav a{padding:0 .45em}
+ #turnPlan:has(#linkCast) #turnHint{font-size:12px;max-width:8em}
+ #turnPlan:has(#linkCast) button{padding-inline:5px}
+}
+@media(max-height:420px){
+ .codex article:has(.chainNote) .theatre{min-height:58px}
+ .inscription .chainNote{font-size:12px}
+}
+@media(min-width:541px) and (max-width:739px){
+ #drillNav{font-size:13px;gap:2px}
+ #drillNav span{position:absolute;top:calc(100% + 3px);left:0;background:#112c35ed;border-radius:8px;padding:3px 5px}
+ #drillHP{top:calc(100% + 27px);font-size:12px;padding:2px 5px}
+ #drillNav a{min-height:31px;padding-inline:.49em}
+}
+@media(max-width:440px){
+ .ehp .nm{width:max-content;min-width:100%;max-width:96px;position:relative;left:50%;transform:translateX(-50%);font-size:11px;gap:2px}
+ .ehp .nm .el{width:17px;height:18px;flex-shrink:0;font-size:11px}
+}
 </style>
 <script>
 (() => {
@@ -5569,6 +5594,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
       map:river, toneMapped:false, fog:false, color: rain ? '#a19ec4' : '#ffffff'
     }));
     art.position.set(0,2.55,-5.8); art.scale.set(29,6.2,1); scene.add(art);
+    return art;
   };
 })();
 
@@ -7431,7 +7457,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     for (let i = 0; i < 16; i++) { const a = Math.PI * (0.95 + r() * 1.1), d = 12 + r() * 8; const o = W.build(deco[i % deco.length], { col: th.decoCol }); o.position.set(Math.cos(a) * d * 1.3, 0, Math.sin(a) * d * 0.7 - 4); o.scale.multiplyScalar(1 + r() * 0.6); s.add(o); }
     (th.backdrop || []).forEach(([k, x, z, sc, o]) => { const b = W.build(k, o); b.position.set(x, 0, z); b.scale.setScalar(sc || 1); s.add(b); });
     pad.renderOrder = -2;
-    window.dressArena(s, town, E.S?.flags.p_rain && !E.S.flags.p_done);
+    BT.backdrop=window.dressArena(s, town, E.S?.flags.p_rain && !E.S.flags.p_done);
     if(partyIds.length)PALACE.battle(s,E.area?.id);
     BT.party = []; BT.foes = [];
     const ppos = [[-2.8, 0.8], [-4.55, -0.45], [-4.0, 1.65], [-5.72, -0.7], [-3.4, -2.0], [-5.0, 1.3], [-5.1, -2.4]];
@@ -7553,6 +7579,12 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     if(!shot)return;
     // 전투를 연 뒤 태블릿을 돌려도 동료와 적 모두 화면 안에 둔다.
     b.z=Math.max(10.5,16.5/cam.aspect);
+    // 세로 화면에서 카메라가 뒤로 빠져도 강가 그림의 위쪽 끝이 보이지 않게 한다.
+    if(BT.backdrop){
+      const height=Math.max(6.2,.4*b.z+2);
+      BT.backdrop.scale.set(29*height/6.2,height,1);
+      BT.backdrop.position.y=height/2-.55;
+    }
     look.y=innerHeight<500 ? -.18 : .36;
     // 세로 방향으로 멀어진 카메라 때문에 무대 전체가 안개 속에 잠기지 않게 한다.
     const retreat=Math.max(0,b.z-16.5);
@@ -13463,6 +13495,10 @@ ${g.nameOf(id)}의 다음 대사:`;
     ink:{cost:2,pow:20,inkGain:1}, pool:{cost:3,pow:23,inkGain:2,cd:1},
     dawn:{cost:4,pow:28,all:1}, shine:{cost:4,pow:34}, gleam:{cost:3,pow:24}
   };
+  const special={
+    '火山':'용암 분출','大水':'홍수','大風':'회오리 낙하','雷光':'이어지는 번개',
+    '白金':'백금 창','中止':'봉인','大王':'임금의 검','山水':'산과 폭포','一心':'마음 모으기'
+  };
   const words=Object.create(null);
   function add(key,name,shape,move,meaning) {
     if (words[key] || !moves[move] || !shapes[shape] || key.length!==2 || ![...key].every(c=>DATA.HANJA[c])) throw Error('단어 자료 '+key);
@@ -13480,7 +13516,9 @@ ${g.nameOf(id)}의 다음 대사:`;
     if(h.pierce)text.push('장막 관통');
     if(h.flyBonus)text.push('날아다니는 적에게 '+h.flyBonus+'배');
     if(h.cd)text.push('사용 후 '+h.cd+'턴 대기');
-    words[key]={...h,key,name,shape,move,meaning,motif,el,k:'atk',desc:text.join(' · ')};
+    if(key==='中止')text.push('준비 중인 필살기 취소');
+    if(key==='一心')text.push('붓돌이와 동료 한 명당 위력 +4, 최대 +16');
+    words[key]={...h,key,name,shape,move,meaning,motif:special[key]||motif,el,k:'atk',desc:text.join(' · ')};
   }
   const list=`
 火力 화력 blaze ignite 불이 내는 힘
@@ -13760,6 +13798,75 @@ ${g.nameOf(id)}의 다음 대사:`;
 
 </script>
 <script>
+// 연계 표식은 이번 전투의 적 하나에 속한다. 선택, 필기, 취소는 상태를 소비하지 않는다.
+(() => {
+  const rules=[
+    {tag:'젖음',name:'감전',factor:1.5,clue:'번개',color:'#7feaff',
+      start:['水力','大水','山水','水門','水中'],finish:['雷光','風雷','雷火']},
+    {tag:'불씨',name:'불바람',factor:1.35,clue:'바람',color:'#ffb375',
+      start:['火力','火山','山火','大火','火光','心火','雷火'],finish:['大風','風力','東風','西風','山風']},
+    {tag:'휘청',name:'내려찍기',factor:1.4,clue:'강한 한 방',color:'#95ffcd',
+      start:['大風','風力','北風','山風'],finish:['大王','白金','大山']},
+    {tag:'빈틈',name:'협공',factor:1.4,clue:'군대나 임금',color:'#ffdfa0',
+      start:['一心','中止','兄弟','友軍'],finish:['大王','國軍','大軍']}
+  ];
+  const practice=['水力','雷光','火山','大風','大王','大水','白金','中止','山水','一心'];
+  const origin=k=>rules.find(rule=>rule.start.includes(k));
+  function current(enemy,turn){
+    const m=enemy?.mark;
+    return m && enemy.hp>0 && !enemy.gone && m.turn<turn && turn<=m.turn+2 ? m.rule : null;
+  }
+  function match(enemy,key,turn){
+    const rule=current(enemy,turn);
+    return rule?.finish.includes(key)?rule:null;
+  }
+  function landed(enemy,key,turn){
+    const rule=origin(key);
+    if(enemy.hp<=0||enemy.gone)enemy.mark=null;
+    else if(rule)enemy.mark={rule,turn};
+    else if(match(enemy,key,turn))enemy.mark=null;
+  }
+  function targets(b,key){
+    const alive=b.en.filter(e=>e.hp>0&&!e.gone);
+    return WORDS.words[key].all?alive:[alive.find(e=>e===b.en[b.tgt])||alive[0]].filter(Boolean);
+  }
+  function note(b,key){
+    const rule=origin(key);
+    if(b){
+      const e=targets(b,key).find(e=>match(e,key,b.turn));
+      if(e){
+        const r=current(e,b.turn);
+        return r.name+' ×'+r.factor+' · '+r.tag+' 상태인 적';
+      }
+      if(key==='中止'&&targets(b,key)[0]?.charging)return '지금 쓰면 필살 공격 취소!';
+    }
+    if(rule)return rule.tag+' 2턴 → '+rule.clue+' 주문';
+    return rules.filter(r=>r.finish.includes(key)).map(r=>r.tag+' 적 ×'+r.factor).join(' · ');
+  }
+  // 배운 한자 안에서만 안내한다. 모험에서는 미발견 주문을 자동으로 등록하지 않는다.
+  function suggest(b,s){
+    if(b.support)return null;
+    const known=WORDS.known(s);
+    const choices=[];
+    for(const e of b.en){
+      const r=current(e,b.turn);
+      if(!r)continue;
+      for(const key of r.finish){
+        if(!targets(b,key).includes(e)||![...key].every(c=>s.learned.includes(c)))continue;
+        const found=known.includes(key);
+        const blocked=WORDS.unavailable(b,key);
+        const rank=(blocked?4:0)+(found?0:2)+(s.pinnedSpell===key?0:1);
+        choices.push({key,found,rule:r,blocked,rank,left:e.mark.turn+3-b.turn});
+      }
+    }
+    return choices.sort((a,b)=>a.rank-b.rank||a.left-b.left)[0]||null;
+  }
+  const teamBonus=(key,n)=>key==='一心'?4*Math.min(4,n+1):0;
+  window.WORD_LINKS={rules,practice,origin,current,match,landed,note,suggest,teamBonus};
+})();
+
+</script>
+<script>
 // 3D 전투 카메라와 매 프레임 같은 좌표로 투영한다. 도감에서도 같은 궤적을 재생한다.
 (() => {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13788,7 +13895,7 @@ ${g.nameOf(id)}의 다음 대사:`;
     const c=cv.getContext('2d');c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,w,h);
     return c;
   }
-  function render(c,h,ch,from,to,r,k,book){
+  function render(c,h,ch,from,to,r,k,book,links=[]){
     const strong=!!h.key,kind=h.shape,[dark,mid,lit]=inks[kind],white='#fffef4';
     const seed=ch.charCodeAt(0)*3+ch.charCodeAt(ch.length-1)*13;
     const v=rand(seed), count='一二三四五六七八九十'.indexOf(ch[0])+1;
@@ -13817,7 +13924,7 @@ ${g.nameOf(id)}의 다음 대사:`;
     const sparkle=(x,y,a,col)=>{
       poly([[x-a,y],[x-a*.17,y-a*.17],[x,y-a*1.47],[x+a*.18,y-a*.18],[x+a,y],[x+a*.17,y+a*.17],[x,y+a*1.47],[x-a*.17,y+a*.17]],col);
     };
-    const flame=(x,y,w,l,a,phase)=>{
+    const flame=(x,y,w,l,a,phase,tint=false)=>{
       c.save();c.translate(x,y);c.rotate(a);
       for(let j=0;j<4;j++){
         const s=w*(1-j*.21),b=sin(phase+j*.7)*s,h=l*(1-j*.15);
@@ -13827,7 +13934,7 @@ ${g.nameOf(id)}의 다음 대사:`;
         c.bezierCurveTo(-s*.13,-h*.69,b,-h*.82,b*.7,-h);
         c.bezierCurveTo(b*.1+s*.8,-h*.67,s*.28,-h*.5,s*.61,-h*.33);
         c.lineTo(s*.85,-h*.5);c.quadraticCurveTo(1.23*s,s*.55,0,s*.66);
-        fill([dark,mid,lit,white][j]);
+        fill((tint?inks.blaze.concat(white):[dark,mid,lit,white])[j]);
       }
       c.restore();
     };
@@ -13853,7 +13960,96 @@ ${g.nameOf(id)}의 다음 대사:`;
     c.save();c.globalAlpha=life*ease(k/.16);c.translate(x,arcY);
     c.scale(scale,scale);const back=Math.min(x/scale,4.4);
     glow(0,0,1.42,mid);
-    if(kind==='blaze'){
+    if(ch==='大王'){
+      // 오색 깃발 사이, 용포를 입은 임금의 형상이 검을 내려친다.
+      c.rotate(-angle);
+      const gold='#ffc03f',edge='#65214a',robe='#ae203d',jade='#39efd2';
+      const drop=ease((k-.42)/.22);
+      c.translate(-.76,-.04-.11*sin(k*PI));
+      for(const side of [-1,1]){
+        c.save();c.scale(side,1);
+        poly([[.25,-.1],[.65,-.65],[1.04,-.62],[.97,.84],[.54,.58]],edge,gold);
+        poly([[.65,-.54],[.93,-.52],[.89,.59],[.65,.44]],robe);
+        poly([[.44,-.27],[.98,.17],[1.07,.72],[.3,.62]],robe,gold);
+        for(let i=0;i<4;i++)dot(.77,.08+i*.11,.024,gold);
+        c.restore();
+      }
+      poly([[-.44,-.32],[.44,-.32],[.76,.91],[0,.74],[-.76,.91]],robe,gold);
+      line([[-.4,-.24],[.2,.22],[0,.68]],gold,.07);
+      dot(0,.24,.29,gold);dot(0,.24,.23,edge);sparkle(0,.24,.16,white);
+      dot(0,-.64,.46,edge,.49);dot(0,-.63,.39,'#ffdfa1',.39);
+      for(const side of [-1,1]){
+        dot(.16*side,-.59,.04,edge,.065);
+        line([[.08*side,-.72],[.27*side,-.78]],edge,.043);
+        for(let i=0;i<4;i++)dot(.45*side,-.98+i*.13,.048,i%2?gold:jade);
+      }
+      poly([[-.44,-.9],[-.55,-1.3],[0,-1.45],[.55,-1.3],[.44,-.9]],edge,gold);
+      poly([[-.65,-1.14],[0,-1.25],[.65,-1.14],[.51,-1.04],[-.52,-1.04]],gold);
+      dot(0,-1.13,.122,jade);sparkle(0,-1.13,.09,white);
+      c.translate(.63,.22);c.rotate(-.48+drop*2.31);
+      arc(0,0,1.52,-1.75-drop*1.85,-1.56,'#ffed9d',.094);
+      poly([[-.135,-.29],[-.1,-1.39],[0,-1.79],[.1,-1.39],[.135,-.29]],white,gold);
+      poly([[0,-1.75],[.1,-1.39],[.135,-.29],[0,-.29]],'#ffd965');
+      line([[0,.13],[0,-.32]],edge,.14);line([[-.32,-.28],[.32,-.28]],gold,.104);
+      dot(0,0,.16,'#ffe2a9');sparkle(0,-1.73,.19,white);
+    }else if(ch==='白金'){
+      // 서로 다른 광택의 날 세 면과 날리는 술.
+      for(let i=0;i<5;i++){
+        const y=(i-2)*.24;
+        line([[-back,y],[-.26,y*.38]],i%2?white:'#96ecff',.034);
+      }
+      c.translate(.37,0);c.rotate(-.15*(1-t));
+      line([[-3.23,0],[-.6,0]],'#1f386e',.165);line([[-3.23,-.025],[-.6,-.025]],'#bfedff',.06);
+      for(let i=-1;i<=1;i++)poly([[-1.08,0],[-1.48,i*.23],[-2.54,i*.49+.1*sin(k*25+i)],[-1.61,i*.14]],i?'#e8365f':'#ffbc4e');
+      poly([[.48,0],[-.83,-.34],[-1.12,0],[-.83,.34]],'#8fb3f9',white);
+      poly([[.48,0],[-.83,-.34],[-.66,0]],white);
+      poly([[.48,0],[-.66,0],[-.83,.34]],'#6b76cc');
+      line([[-1.14,-.22],[-1.14,.22]],'#ffd46c',.13);sparkle(.47,0,.29,white);
+    }else if(ch==='山水'){
+      c.rotate(-angle);c.translate(-.4,0);
+      dot(1,-.84,.45,'#ffda78');glow(1,-.84,.65,'#ffd491');
+      for(const [x,y,w,col] of [[-.34,-1.46,1.38,'#205777'],[.62,-1.03,1.16,'#156454'],[-1.01,-.87,.89,'#1c827a']]){
+        poly([[x-w,.62],[x-w*.28,y+.29],[x,y],[x+w*.31,y+.42],[x+w,.62]],col,'#90eff0');
+        poly([[x-w,.62],[x,y],[x+w*.09,-.21],[x-w*.22,.47]],'#31aa9d');
+        poly([[x-w*.28,y+.29],[x,y],[x+w*.31,y+.42],[x+.02,y+.23],[x-.15,y+.37]],white);
+      }
+      dot(0,.67,1.82,'#2867b4',.3);
+      for(let i=0;i<5;i++)dot(0,.67,1.8-.31*i,i%2?'#2687ce':'#85f8ff',.27-.03*i);
+      poly([[-.28,-.77],[.3,-.77],[.27,-.36],[.55,.61],[-.59,.61],[-.3,-.39]],'#69daff');
+      for(let i=0;i<16;i++){
+        const u=(rand(i)+k*2.6)%1,a=i/16-.5;
+        line([[a*(.63+.23*u),-.74+u],[a*(.66+.45*u),-.52+1.08*u]],i%3?white:'#009ddd',.033);
+        dot(a*1.47,.57-.14*sin(k*19+i),.12,white,.075);
+      }
+      for(let i=0;i<12;i++)sparkle((rand(i+17)-.5)*3,.49-rand(i)*1.33,.075,white);
+    }else if(ch==='中止'){
+      c.rotate(-angle);
+      const ice='#9cfff9';
+      dot(0,0,.98,'#20234ee8');
+      for(let i=0;i<12;i++){
+        const a=i*PI/6;
+        line([[cos(a)*.78,sin(a)*.78],[cos(a)*.91,sin(a)*.91]],ice,.045);
+      }
+      for(const i of [-1,1]){
+        const a=i*k*4;
+        arc(0,0,1.07,a,a+PI*.89,ice,.068);
+        arc(0,0,1.19,a+PI,a+PI*1.84,'#ffbf47',.038);
+        line([[i*.21,-.37],[i*.21,.37]],white,.22);
+        sparkle(cos(a)*1.08,sin(a)*1.08,.17,white);
+      }
+    }else if(ch==='一心'){
+      c.rotate(-angle);
+      for(let i=0;i<6;i++){
+        const a=i*PI/3+k*3;
+        arc(0,0,1.09,a,a+.75,i%2?'#ffe774':'#ff85b7',.038);
+        sparkle(cos(a)*1.09,sin(a)*1.09,.145,white);
+      }
+      c.scale(1+.1*sin(k*21),1+.1*sin(k*21));
+      c.beginPath();c.moveTo(0,.78);
+      c.bezierCurveTo(-1.76,-.46,-.54,-1.17,0,-.48);
+      c.bezierCurveTo(.54,-1.17,1.76,-.46,0,.78);
+      fill('#ff527c');stroke(white,.061);sparkle(-.32,-.36,.19,white);
+    }else if(kind==='blaze'){
       // 火는 손바닥 크기 불씨, 火力은 속도에 따라 길어지는 불기둥.
       if(strong){
         for(let j=0;j<3;j++){
@@ -13899,10 +14095,24 @@ ${g.nameOf(id)}의 다음 대사:`;
         for(let j=0;j<15;j++)dot(-1.68+.17*j,.54+.09*sin(j+k*20),.109,white,.053);
         c.restore();
       };
-      wave(1.27,.62);wave(0,1);c.restore();
+      if(ch==='大水'){
+        for(let i=2;i>=0;i--){
+          c.save();c.translate(.85-i*.75,.25-i*.32);wave(i*.92,1.18-i*.084);c.restore();
+        }
+      }else{wave(1.27,.62);wave(0,1)}
+      c.restore();
     }else if(['vent','fireline','ridge','wall','crystal'].includes(kind)){
       c.rotate(-angle);
       const lava=kind==='vent'||kind==='fireline';
+      if(ch==='火山'){
+        for(let j=0;j<9;j++){
+          const p=Array.from({length:7},(_,i)=>{
+            const u=i/6,a=j*tau/9+.18*rand(j*8+i);
+            return [u*cos(a)*2.31,.62+.55*u*sin(a)];
+          });
+          line(p,'#541733',.118);line(p,'#ff7a16',.072);line(p,'#fff780',.021);
+        }
+      }
       for(let i=-3;i<=3;i++){
         const f=ease((k-.19-Math.abs(i)*.064)/.22);
         const height=(.98+.85*rand(i+seed))*(kind==='vent'?1-.19*Math.abs(i):1)*f;
@@ -13929,13 +14139,18 @@ ${g.nameOf(id)}의 다음 대사:`;
       }
     }else if(kind==='gale'){
       c.rotate(-angle);const H=strong?2.45:1.79;
+      const fiery=links.some(l=>l?.name==='불바람');
       for(let i=0;i<10;i++){
         const u=i/9,y=.76-u*H,W=(.19+.97*u)*(.93+.13*sin(k*21+u*4)),a=k*16+i*.84;
         const off=.2*sin(u*4+k*6);
         dot(off,y,W,mid+'33',W*.21);
         c.beginPath();c.ellipse(off,y,W,W*.24,-.17,a,a+4.24);
-        stroke(dark,.108);stroke(i%3?lit:white,.066);
+        stroke(fiery?'#c83816':dark,.108);stroke(fiery?'#ffdb64':i%3?lit:white,.066);
         const j=a+2;
+        if(fiery){
+          flame(off+W*cos(j),y+.23*W*sin(j),.18,.66+.19*sin(a),-.52+.43*cos(j),a,true);
+          sparkle(off-W*cos(j),y-.25*W*sin(j),.094,'#fff297');
+        }
         dot(off+W*1.31*cos(j),y-.32*sin(j),.118,i%2?'#e2ff85':white,.041,j);
       }
     }else if(kind==='storm'){
@@ -14051,31 +14266,94 @@ ${g.nameOf(id)}의 다음 대사:`;
     }
     step(start);return stop;
   }
-  function play(hero,targets,ch){
+  function bridge(c,from,to,color,k,r,seed,bolt){
+    const d=Math.hypot(from.x-to.x,from.y-to.y);
+    c.save();
+    c.translate(from.x,from.y);
+    c.rotate(Math.atan2(to.y-from.y,to.x-from.x));
+    const arc=Math.min(d*.48,r*.91);
+    const points=Array.from({length:25},(_,i)=>{
+      const u=i/24,a=Math.sin(u*PI);
+      const noise=bolt?(rand(seed*11+Math.floor(k*7)+i)-.5)*.41:.14*Math.sin(i*.4+k*10);
+      return [d*u,(noise-(bolt?.74:seed%2?.44:-.44))*arc*a];
+    });
+    c.beginPath();c.moveTo(0,0);
+    for(let i=1;i<=Math.ceil(24*sat(k));i++)c.lineTo(...points[i]);
+    c.lineJoin='round';c.lineCap='round';
+    for(const [w,col] of [[.19,color+'5b'],[.106,color],[.038,'#fff']]){
+      c.lineWidth=w*r;c.strokeStyle=col;c.stroke();
+    }
+    const [x,y]=points[Math.round(sat(k)*24)];
+    c.fillStyle='white';c.beginPath();c.arc(x,y,.108*r,0,tau);c.fill();
+    c.restore();
+  }
+  function play(hero,targets,ch,links=[]){
     const h=WORDS.words[ch]||single(ch),combo=!!h.key;
     const cue={火:'fire',水:'water',風:'wind',雷:'thunder',木:'leaf',金:'crit',光:'buff'};
     if(combo)AU.play(cue[h.el]||'cast');
     if(reduced)return Promise.resolve();
     const cv=document.createElement('canvas');cv.className='castArt';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
     const duration=combo?1.15:.81;
+    const relay=ch==='雷光'&&targets.length>1;
+    const bases=targets.map(o=>o.position.y);
+    // 첫 표적에 도달하면 첫 판정을 내고, 나머지는 전투 시계에 맞춰 차례로 해제한다.
+    const queue=[];
+    const impacts=targets.map((_,i)=>new Promise(done=>{
+      queue.push({at:.64+(relay?i*.22/(targets.length-1):0),done});
+    }));
     if(combo)BATTLE_ART.weave(hero,targets,h,duration,inks[h.shape]);
     else BATTLE_ART.cast(hero,targets,h.el);
-    return new Promise(resolve=>{
-      let hit=false;
-      ENGINE.tween(duration,k=>{
-        const c=size(cv,innerWidth,innerHeight),r=Math.min(108,innerHeight*.138,innerWidth*.128);
-        const start=ENGINE.toScreen(hero,.58);
-        const pts=targets.map(o=>ENGINE.toScreen(o,.53));
-        if(combo){
-          c.fillStyle='rgba(12,15,45,'+(.24*sin(k*PI))+')';c.fillRect(0,0,innerWidth,innerHeight);
+    ENGINE.tween(duration,k=>{
+      const c=size(cv,innerWidth,innerHeight),r=Math.min(108,innerHeight*.138,innerWidth*.128);
+      const start=ENGINE.toScreen(hero,.58);
+      if(ch==='大風'&&queue.length){
+        const jump=.83*ease((k-.26)/.24)*(1-ease((k-.5)/.14));
+        targets.forEach((o,i)=>{o.position.y=bases[i]+jump});
+      }
+      const pts=targets.map(o=>ENGINE.toScreen(o,.53));
+      if(combo){
+        c.fillStyle='rgba(12,15,45,'+(.24*sin(k*PI))+')';c.fillRect(0,0,innerWidth,innerHeight);
+      }
+      if(ch==='一心'&&k<.52){
+        c.globalAlpha=1-ease((k-.3)/.22);
+        ENGINE.BT.party.slice(1).forEach((o,i)=>{
+          bridge(c,ENGINE.toScreen(o,.56),start,['#ffd258','#ffa2ba','#78ffea'][i%3],k*4,r,i,false);
+        });
+        c.globalAlpha=1;
+      }
+      const shared=['wave','gale','fireline','vent','wall'].includes(h.shape)||ch==='山水';
+      const center=pts.reduce((p,t)=>({x:p.x+t.x/pts.length,y:p.y+t.y/pts.length}),{x:0,y:0});
+      const goals=shared?[center]:relay?[pts[0]]:pts;
+      for(const p of goals){
+        const aim=ch==='大風'?{x:p.x,y:Math.max(innerHeight*.415,p.y)}:p;
+        render(c,h,ch,start,aim,r*(shared&&pts.length>1?1.19:1),k,false,links);
+      }
+      if(relay&&k>.64){
+        for(let i=1;i<pts.length;i++){
+          const u=(k-.64)*(pts.length-1)/.22-(i-1);
+          if(u>0){
+            c.globalAlpha=1-ease((k-.86)/.14);
+            bridge(c,pts[i-1],pts[i],links[i]?.color||'#a056ff',u,r,i,true);
+          }
         }
-        // 파도와 소용돌이는 한 덩어리로 밀려오고, 낙뢰는 표적별로 갈라진다.
-        const shared=['wave','gale','fireline','vent','wall'].includes(h.shape);
-        const goals=shared?[pts.reduce((p,t)=>({x:p.x+t.x/pts.length,y:p.y+t.y/pts.length}),{x:0,y:0})]:pts;
-        for(const p of goals)render(c,h,ch,start,p,r*(shared&&pts.length>1?1.25:1),k,false);
-        if(!hit&&k>=.64){hit=true;resolve()}
-      }).then(()=>{cv.remove();resolve()});
-    });
+        c.globalAlpha=1;
+      }
+      links.forEach((link,i)=>{
+        if(!link)return;
+        const u=(k-.34)/.63;
+        if(u<=0||u>=1)return;
+        const p=pts[i];
+        c.save();c.translate(p.x,p.y);c.globalAlpha=Math.sin(PI*u);
+        c.strokeStyle=link.color;c.lineWidth=.062*r;
+        for(let j=0;j<8;j++){
+          const a=u*4+j*PI/4;
+          c.beginPath();c.arc(0,0,(.56+u*.81)*r,a,a+.55);c.stroke();
+        }
+        c.restore();
+      });
+      while(queue.length&&k>=queue[0].at)queue.shift().done();
+    }).then(()=>{cv.remove();for(const item of queue)item.done()});
+    return impacts[0].then(()=>impacts);
   }
   window.INK_ART={preview,play,color:h=>inks[h.shape][1],supports:ch=>!!WORDS.words[ch]||!!basic[DATA.HANJA[ch]?.el]};
 })();
@@ -14086,7 +14364,7 @@ ${g.nameOf(id)}의 다음 대사:`;
 (() => {
   const {words,all,known,discover,lock}=WORDS;
   const H=DATA.HANJA;
-  function open({s,b,modal,closeModal,save,cast,after,trial}) {
+  function open({s,b,modal,closeModal,save,cast,after,trial,lead,library}) {
     const found=()=>known(s);
     const letters=Array.from(new Set([...s.deck,...s.learned])).filter(c=>H[c]&&s.learned.includes(c));
     const possible=all.filter(h=>[...h.key].every(c=>letters.includes(c)));
@@ -14132,9 +14410,11 @@ ${g.nameOf(id)}의 다음 대사:`;
     }
     function writeResult(newWord){
       const h=active,k=h.key, blocked=lock(s,b,k);
+      const link=WORD_LINKS.note(b,k),power=h.pow+WORD_LINKS.teamBonus(k,s.party.length);
       slots.innerHTML=`<button id="replay" aria-label="연출 다시 보기">${newWord?'✦ 새 마법 발견':'▶ 다시 보기'}</button>`;
-      tip.innerHTML=`<h3><b>${k}</b> ${h.name} <small>먹물 ${h.cost} · 위력 ${h.pow}${h.hits?'×'+h.hits:''}</small></h3>
-        <p>${h.meaning}</p><p class="benefits">${h.motif} · ${h.desc}</p>`;
+      tip.innerHTML=`<h3><b>${k}</b> ${h.name} <small>먹물 ${h.cost} · 위력 ${power}${h.hits?'×'+h.hits:''}</small></h3>
+        <p>${h.meaning}</p><p class="benefits">${h.motif} · ${h.desc}</p>
+        ${link?'<p class="chainNote">↗ '+link+'</p>':''}`;
       buttons.innerHTML=button('pinWord',s.pinnedSpell===k?'★ 고정됨':'☆ 고정')+
         (b?button('castWord',blocked||'두 글자 쓰기',!!blocked):button('mixMore','더 조합하기'));
       $('#pinWord').onclick=()=>{
@@ -14213,7 +14493,17 @@ ${g.nameOf(id)}의 다음 대사:`;
     };
     for(const t of m.querySelectorAll('[data-tab]'))t.onclick=()=>reset(t.dataset.tab);
     $('#wordClose').onclick=close;m.onkeydown=e=>{if(e.key==='Escape')close()};
-    reset('mix');$('#wordClose').focus({preventScroll:true});
+    reset(library||lead?.found?'list':'mix');
+    if(lead){
+      const k=lead.key;
+      if(lead.found)active=words[k];
+      else{
+        selection=k[0];
+        clue=lead.rule.name+' 힌트 · '+words[k].meaning+' (둘째 글자는 ‘'+H[k[1]].eum+'’)';
+      }
+      display();
+    }
+    $('#wordClose').focus({preventScroll:true});
   }
   window.WORD_BOOK={open};
 })();
@@ -14238,7 +14528,7 @@ ${g.nameOf(id)}의 다음 대사:`;
   function explain(ch,b,target,element) {
     const h=spell(ch), hit=attack(ch);
     const notes=[h.key?'단어 공격':group(ch).name, '먹물 '+h.cost];
-    if (h.pow) notes.push('기본 위력 '+h.pow+(h.hits?' × '+h.hits:''));
+    if (h.pow) notes.push('기본 위력 '+(h.pow+WORD_LINKS.teamBonus(ch,b.friends||0))+(h.hits?' × '+h.hits:''));
     if (h.k==='heal') notes.push('최대 체력의 '+Math.round(h.pct*100)+'%');
     if (h.k==='atk' && !h.all && target) {
       const m=element(h.el,target.el);
@@ -14247,7 +14537,8 @@ ${g.nameOf(id)}의 다음 대사:`;
     }
     if (hit && (b.big>1 || b.power)) notes.push('강화 '+b.big*(b.power?1.5:1)+'배');
     const extra=hit?'':(b.hp===b.max && h.k==='heal'?'지금은 체력이 가득 찼어요.':'뒤이어 공격할 수 있어요.');
-    return {summary:notes.join(' · '),desc:h.desc.split('탐험')[0].trim(),extra:h.key?h.meaning:extra};
+    const link=h.key && WORD_LINKS.note(b,ch);
+    return {summary:notes.join(' · '),desc:h.desc.split('탐험')[0].trim(),extra:h.key?h.meaning+(link?' · '+link:''):extra};
   }
   function shelves(list,card) {
     return groups.map(g => {
@@ -14374,7 +14665,8 @@ ${g.nameOf(id)}의 다음 대사:`;
   const drills = [
     { id:'battle', label:'먹방울', area:'gp', enemies:['inkblob'], deck:['一','大','火'], lv:1 },
     { id:'pair', label:'두 마리', area:'gp', enemies:['ashbat','dryreed'], deck:['一','水','火','止','心'], lv:2 },
-    { id:'hanbal', label:'한발', area:'river', enemies:['hanbal'], boss:1, deck:['一','水','大','力','心','止'], lv:3 }
+    { id:'hanbal', label:'한발', area:'river', enemies:['hanbal'], boss:1, deck:['一','水','大','力','心','止'], lv:3 },
+    { id:'chain', label:'연계', area:'gp', enemies:['ashbat','dryreed'], deck:['一','水','力','雷','光','火'], lv:3 }
   ];
   const drillId = window.ADVENTURE_PREVIEW && new URLSearchParams(location.search).get('practice');
   const drill = drills.find(d=>d.id===drillId);
@@ -15066,7 +15358,15 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
       } else actBtn.hidden = true;
       $('#shrinkTag').hidden = !E.shrink;
     } else actBtn.hidden = true;
-    if (EN.mode === 'battle' && B) for (const e of B.en) { if (!e.bar) continue; if (e.hp <= 0 || e.gone) { e.bar.hidden = true; continue; } const p = EN.toScreen(e.obj, 1.08); e.bar.style.transform = `translate(${p.x}px,${Math.max(48,p.y)}px) translate(-50%,-100%)`; }
+    if (EN.mode === 'battle' && B) for (const e of B.en) {
+      if (!e.bar) continue;
+      if (e.hp <= 0 || e.gone) { e.bar.hidden = true; continue; }
+      const p = EN.toScreen(e.obj, 1.08);
+      const dx = B.en.length===2 ? Math.max(0,53-innerWidth*.08)*(e.i?1:-1) : 0;
+      const y=Math.max(e.bar.offsetHeight+5,p.y);
+      const x=Math.max(50,Math.min(innerWidth-50,p.x+dx));
+      e.bar.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
+    }
   });
   setInterval(() => { if (EN.mode === 'explore' && !depth) save(); }, 8000);
 
@@ -15101,7 +15401,13 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
     const th = PK.themes[S.area === 'gp' ? 'town' : S.area](S);
     EN.loadBattle(th, ['hero', 'butdol', ...S.party], def.enemies, { boss: !!def.boss, seed: def.enemies.length + (def.id || '').length });
     const stats = GEAR.stats(S, retry);
-    B = { def, en: def.enemies.map(mkEnemy), max: stats.hp, attack: stats.attack, ink: stats.ink, big: 1, power: 0, shield: 0, block: 0, counter: 0, regen: 0, regenAmt: 0, cds: {}, used: new Set(), tgt: 0, turn: 0, evDone: {}, forceWin: false, xpMul: 1, support: '' };
+    B = { def, friends:S.party.length, en: def.enemies.map(mkEnemy), max: stats.hp, attack: stats.attack, ink: stats.ink, big: 1, power: 0, shield: 0, block: 0, counter: 0, regen: 0, regenAmt: 0, cds: {}, used: new Set(), tgt: 0, turn: 0, evDone: {}, forceWin: false, xpMul: 1, support: '' };
+    if(drill?.id==='chain'){
+      // 연습 전용 수치로 첫 공격 뒤에도 두 적 모두 살아 있도록 한다.
+      B.ink=10; stats.regen=5;
+      for(const e of B.en){e.hp=e.max=520;e.atk=3}
+      B.en[0].boss=true;
+    }
     B.hp = stats.startHp;
     syncPocket();
     if (window.LIFE) window.LIFE.battleStart();
@@ -15158,7 +15464,21 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
     if (B.evade === B.turn) $('#bufs').insertAdjacentHTML('beforeend','<b>先 회피</b>');
     const t = target();
     if (drill) $('#drillHP').textContent = t ? t.name + ' · ' + Math.ceil(t.hp) + '/' + t.max : '남은 적 없음';
-    B.en.forEach(e => { if (!e.bar) return; $('.bar>i', e.bar).style.width = (Math.max(0, e.hp) / e.max * 100) + '%'; $('.sts', e.bar).innerHTML = (e.stun ? '<b>멈춤</b>' : '') + (e.burn ? '<b>화상</b>' : '') + (e.weak ? '<b>작아짐</b>' : '') + (e.charging ? '<b>힘 모으는 중!</b>' : '') + (e.veilKey && !e.veilOff ? '<b>장막</b>' : ''); e.bar.classList.toggle('tgt', e === t && alive().length > 1); });
+    B.en.forEach(e => {
+      if (!e.bar) return;
+      $('.bar>i', e.bar).style.width = (Math.max(0, e.hp) / e.max * 100) + '%';
+      $('.sts', e.bar).innerHTML = (e.stun ? '<b>멈춤</b>' : '') + (e.burn ? '<b>화상</b>' : '') +
+        (e.weak ? '<b>약화</b>' : '') + (e.charging ? '<b>힘 모으는 중!</b>' : '') +
+        (e.veilKey && !e.veilOff ? '<b>장막</b>' : '');
+      const mark=WORD_LINKS.current(e,B.turn);
+      if(mark){
+        const badge=document.createElement('b');
+        badge.className='linkStatus';badge.style.setProperty('--tint',mark.color);
+        badge.textContent=mark.tag+' '+(e.mark.turn+3-B.turn);
+        $('.sts',e.bar).appendChild(badge);
+      }
+      e.bar.classList.toggle('tgt', e === t && alive().length > 1);
+    });
   }
   let cardRes = null;
   const pocketButton = $('#battlePocket');
@@ -15174,10 +15494,10 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
       renderCards(); updateUI(); syncPocket(); $('#turnHint').textContent = text;
     });
   };
-  function openWords(inBattle=false) {
+  function openWords(inBattle=false,lead=null) {
     if (inBattle && (!cardRes || !ov.hidden)) return;
     AU.play('click');
-    WORD_BOOK.open({s:S,b:inBattle?B:null,modal,closeModal,save,trial:!!drill,
+    WORD_BOOK.open({s:S,b:inBattle?B:null,modal,closeModal,save,trial:!!drill,lead,library:drill?.id==='chain',
       after:()=>{ if (inBattle) { if (cardRes) renderCards(); } else openBook(); },
       cast:key=>chooseSpell(key,false)});
   }
@@ -15231,22 +15551,33 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
     const plan=$('#turnPlan');
     const found=WORDS.known(S);
     const quick=found.includes(S.pinnedSpell)?S.pinnedSpell:found[0];
-    const hint=B.support ? B.support+' 완료 · 공격을 골라요' :
+    const offer=WORD_LINKS.suggest(B,S);
+    const first=drill?.id==='chain' && B.turn===1 && !B.support;
+    const hint=offer ? (offer.blocked ? offer.blocked + (B.ink<WORDS.words[offer.key].cost?' · 一로 충전':'') :
+      offer.rule.tag+' '+offer.left+'턴 · '+offer.rule.name+' ×'+offer.rule.factor) :
+      first?'水力 다음에 雷光을 써 봐요':B.support ? B.support+' 완료 · 공격을 골라요' :
       (list.some(c=>!SPELLS.attack(c)) ? '보조 1회 → 공격 1회' : '공격할 글자를 눌러요');
     let action='<button id="endTurn">턴 마치기</button>';
     if (!B.support) {
-      action='<button id="wordMix" aria-label="단어 조합과 마법도감">단어 조합</button>';
-      if (quick) {
+      action='<button id="wordMix" aria-label="단어 조합과 마법도감">'+(drill?.id==='chain'?'마법도감':'단어 조합')+'</button>';
+      if (offer) {
+        const label=offer.found?offer.key+' · '+WORDS.words[offer.key].cost:offer.rule.clue+' 힌트';
+        action+='<button id="linkCast" style="--tint:'+offer.rule.color+'">↗ '+label+'</button>';
+      } else if (quick) {
         const h=WORDS.words[quick];
         action+='<button id="surge" aria-label="'+h.name+' 먹물 '+h.cost+'" aria-disabled="'+!!WORDS.lock(S,B,quick)+'">'+quick+' · '+h.cost+'</button>';
       }
     }
     plan.innerHTML='<strong>'+B.turn+'턴</strong><span id="turnHint" aria-live="polite">'+hint+'</span>'+
-      '<small>꾹 눌러 교체</small>'+action;
+      (offer||first?'':'<small>꾹 눌러 교체</small>')+action;
     if (B.support) $('#endTurn').onclick=()=>chooseSpell(null,false);
     else {
       $('#wordMix').onclick=()=>openWords(true);
-      if (quick) $('#surge').onclick=()=>chooseSpell(quick,false);
+      if (offer) $('#linkCast').onclick=()=>{
+        if (!offer.found || offer.blocked) openWords(true,offer);
+        else chooseSpell(offer.key,false);
+      };
+      else if (quick) $('#surge').onclick=()=>chooseSpell(quick,false);
     }
     plan.hidden=false;
     bmsg('');
@@ -15317,9 +15648,15 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
         const ts = h.all ? alive() : [target()];
         const to = h.all ? EN.worldToScreen(3, 1.2, 0.3) : pos(ts[0].obj, 0.55);
         const actors=ts.map(e=>e.obj);
+        const links=ts.map(e=>WORD_LINKS.match(e,ch,B.turn));
+        const joined=links.find(Boolean);
+        const team=WORD_LINKS.teamBonus(ch,S.party.length);
+        const cancelCharge=ch==='中止' && ts[0].charging;
+        let impacts;
+        if(team)for(const f of EN.BT.party.slice(1))EN.act.hop(f,.26);
         EN.camPush(.72,h.key?1:.8);
         if (INK_ART.supports(ch)) {
-          if (!AUTO) await INK_ART.play(hero,actors,ch);
+          if (!AUTO) impacts=await INK_ART.play(hero,actors,ch,links);
         } else {
           BATTLE_ART.cast(hero,actors,h.el);
           await glyphFly(ch,r.from,to);
@@ -15338,27 +15675,33 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
         if (h.beast) floatText(to.x, to.y - 90, h.beast + '!', 'crit');
         const hits = h.hits || 1;
         for (let k = 0; k < hits; k++) {
-          const tl = h.all ? alive() : [ts[0].hp > 0 && !ts[0].gone ? ts[0] : target()].filter(Boolean);
-          for (const t of tl) {
+          const tl = h.all ? ts.filter(e=>e.hp>0&&!e.gone) : [ts[0].hp > 0 && !ts[0].gone ? ts[0] : target()].filter(Boolean);
+          for (const [index,t] of tl.entries()) {
+            if(impacts&&index>0)await impacts[index];
+            const link=links[ts.indexOf(t)];
             const c = pos(t.obj, 0.55);
             if (!h.key) spellFx(ch, h.el, c.x, c.y);
             BATTLE_ART.impact(t.obj,h.el);
             let em = elMult(h.el, t.el), label = em >= 2.5 ? '먹물이 녹는다!' : em >= 2 ? '효과 만점!' : em < 1 ? '효과가 별로…' : '';
             if (t.veilKey && !t.veilOff && !h.pierce) { if (ch === t.veilKey) { t.veilOff = 2; label = t.veilKey === '風' ? '먹구름 장막을 걷어 냈다!' : '망각의 장막이 깨졌다!'; } else { em *= 0.25; label = '장막에 막혔다!'; } }
             if (h.flyBonus && t.fly) { em *= h.flyBonus; label = '땅으로 쿵!'; }
-            const dmg = Math.max(1, Math.round(h.pow * mult * em * rnd(0.92, 1.08)));
+            if(link){em*=link.factor;label=link.name+' ×'+link.factor}
+            if(cancelCharge){t.charging=false;label='필살기 취소!'}
+            const dmg = Math.max(1, Math.round((h.pow+team) * mult * em * rnd(0.92, 1.08)));
             hurtEnemy(t, dmg, hits > 1 ? '' : (label || (r.g.gold ? 'crit' : '')));
             if (hits > 1) floatText(c.x + 40, c.y - 60, NUM_READ[k] + '!', 'lbl');
+            if(!k && h.key) WORD_LINKS.landed(t,ch,B.turn);
             if (h.burn && t.hp > 0) t.burn = 2;
             if (h.weak && t.hp > 0) t.weak=Math.max(h.weak,t.weak);
-            if (h.stun && t.hp > 0 && Math.random() < h.stun) { t.stun = 1; setTimeout(() => { const cc = pos(t.obj, 0.95); floatText(cc.x, cc.y, ch === '上' ? '붕 떴다!' : '기절!', 'lbl'); }, 300); }
+            if (h.stun && t.hp > 0 && Math.random() < h.stun) { t.stun = 1; if(!cancelCharge)setTimeout(() => { const cc = pos(t.obj, 0.95); floatText(cc.x, cc.y, ch === '上' ? '붕 떴다!' : '기절!', 'lbl'); }, 300); }
             if (h.drain) healHero(dmg * h.drain);
           }
           if (!alive().length) break;
           await wait(hits > 1 ? 170 : (h.all ? 160 : 0));
         }
         if (h.pct) { healHero(B.max * h.pct); if (h.key) BATTLE_ART.rune(hero,'heal'); }
-        bmsg(`${ch} ${h.name}! ${r.g.t}`); break;
+        const extra=cancelCharge?'필살기를 끊었어요!':joined?joined.name+' 연계 ×'+joined.factor:team?'함께 모은 힘 +'+team:r.g.t;
+        bmsg(`${ch} ${h.name}! ${extra}`); break;
       }
       case 'big': B.big = h.mult; AU.play('buff'); FX.ring(hc.x, hc.y, '#ff8a6a', 50); FX.sparkle(hc.x, hc.y, '#ffb36a'); floatText(hc.x, hc.y - 40, `${ch}! 다음 공격 ${h.mult}배`, 'lbl'); bmsg(`${hunEum(ch)}(${ch})! 다음 공격의 힘이 ${h.mult}배!`); break;
       case 'power': B.power = 3; if (h.n) B.shield += h.n; AU.play('buff'); FX.ring(hc.x, hc.y, '#ffd23f', 50); FX.sparkle(hc.x, hc.y, '#ffd23f'); floatText(hc.x, hc.y - 40, ch + '! 힘이 불끈', 'lbl'); bmsg(`${hunEum(ch)}(${ch})! 다음 세 번의 공격이 1.5배!`); break;
@@ -15710,6 +16053,7 @@ ${window.claude && window.claude.use ? `<div class="field"><span>대화</span><d
   async function startDrill() {
     const {id,label,area,lv,deck,enemies,boss}=drill;
     Object.assign(S,{name:'하람',area,lv,learned:D.ORDER.slice(),deck:deck.slice(),diff:'normal'});
+    if(id==='chain')S.spellbook=WORD_LINKS.practice.slice();
     Object.assign(GEAR.ensure(S).stock,{ink:1,peach:1});
     applyGender();
     E.frozen=true;
