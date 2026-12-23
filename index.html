@@ -638,12 +638,25 @@ body:has(.playOverlay,.prizeOverlay) #rotate{display:none}
 #stick.using{background:#164752ac;border-color:#ffe189;cursor:grabbing}
 #act{right:calc(var(--inset) + var(--pad) + 18px);min-height:52px;padding:7px 14px;max-width:45vw;word-break:keep-all;line-height:1.2}
 #act[data-bed]{animation:none;min-width:min(152px,42vw);justify-content:center;touch-action:manipulation}
-#act[data-waking]{background:#a5efdb}
+#act:not([data-waking]) #sleepClock,#act[data-waking] kbd{display:none}
+#act[data-waking]{background:#a5efdb;flex-direction:column;gap:2px;padding:5px 10px 11px}
+#sleepClock{font-size:15px;line-height:1.2;color:#114c47;white-space:nowrap}
 #act[data-waking]::after{content:"";position:absolute;left:11%;right:11%;bottom:4px;height:4px;border-radius:4px;background:#12675b;transform:scaleX(var(--remaining,1));transform-origin:left}
-#hud .mbox{z-index:3}
+/* 펼친 메뉴의 빈 여백으로도 화면을 누르고, 조이스틱은 계속 잡을 수 있게 한다. */
+#hud .mbox{z-index:3;pointer-events:none}
+#hud .mbox :is(button,#mini){pointer-events:auto}
+#hud #stick{z-index:4}
+@media(max-height:420px),(max-width:440px){
+  #hbtns .btn.ib{width:49px;height:52px;border-radius:14px;font-size:13px}
+  #hbtns .btn.ib svg{width:23px;height:23px}
+  #hbtns #hBook{width:58px}
+}
+@media(min-width:740px) and (min-height:350px) and (max-width:1110px){
+  #hud .hrow #hbtns{max-width:254px}
+}
 #heading{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#113548db;border:1px solid #ffedb0;border-radius:24px;padding:4px 11px;display:flex;align-items:center;gap:8px;color:white;font:16px Jua;pointer-events:none}
 #heading i{color:#ffdb68;font:22px/1 sans-serif}
-#hud:has(#quest[open],#shrinkTag:not([hidden])) #heading,#hud:has(.hbtns:not(.closed)) #stick,#hud:has(.hbtns:not(.closed)) #act{visibility:hidden}
+#hud:has(#quest[open],#shrinkTag:not([hidden])) #heading{visibility:hidden}
 @media(max-width:860px){#heading{left:58%}#quest:not([open]){max-width:46vw}#act kbd,.ctrlhint{display:none}}
 @media(max-height:350px){#mini{width:92px}#hud{--pad:88px}}
 @media(orientation:portrait){#heading{left:12px;top:86px;transform:none}#act{max-width:48vw;font-size:16px}}
@@ -765,7 +778,7 @@ body:has(#act:not([hidden]),#stick.using) .tiptoast{pointer-events:none;visibili
     </details>
     <button class="btn ib rideB" id="hRide" type="button" hidden style="--bg:#c8f0ff" title="탈것 바꾸기 (R)"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span>걷기</span></button>
     <div class="mbox"><canvas id="mini" title="지도 크게 보기"></canvas><div class="hrow"><button class="btn ib menuT" id="hMenu" type="button" style="--bg:#ffe6a8" aria-expanded="false" aria-controls="hbtns" title="메뉴 (Q)"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="ham"><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></g><g class="xx"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></g></svg><span>메뉴</span><i class="dot"></i></button><button type="button" class="btn ib" id="hExit" title="밖으로 나가기" aria-label="밖으로 나가기" style="--bg:#ffdc70" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3H3v18h7M8 12h13m-5-5 5 5-5 5"/></svg><span>나가기</span></button><button type="button" class="btn ib" id="hZoom" title="탐험 거리 전환 (C)" aria-pressed="false" style="--bg:#bfece4"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="zoomPlus" d="M10 7v6"/></svg><span>가까이</span></button><button type="button" class="btn ib" id="hDoor" title="우리 집 앞까지 걷기" aria-pressed="false" style="--bg:#ffbd9b" hidden><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 10v11h16V10" fill="#fff4c5"/><path d="M1 11 12 2 23 11h-4l-7-5-7 5Z" fill="#df5c3e"/><path d="M10 21v-7h4v7" fill="#599d91"/></svg><span>우리 집</span></button><div class="hbtns closed" id="hbtns"><button class="btn ib" type="button" id="hSelf" style="--bg:#b8edd8" title="내 정보 (I)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="7" r="4" fill="#ffcf8f"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z" fill="#67b9ac"/><path d="m9 14 3 4 3-4"/></svg><span>내 정보</span><i class="dot"></i></button><button class="btn ib" id="hBook" type="button" style="--bg:#ffd9a0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1.5 6-1.5 8 0v14c-2-1.5-5-1.5-8 0z M20 5c-3-1.5-6-1.5-8 0v14c2-1.5 5-1.5 8 0z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>한자 도감</span><i class="dot"></i></button><button class="btn ib" id="hBag" type="button" style="--bg:#ffe0b8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14l-1 11H6z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>가방</span><i class="dot"></i></button><button class="btn ib" id="hQuest" type="button" style="--bg:#c8ecff"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M9 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>수첩</span></button><button class="btn ib" id="hPeople" type="button" style="--bg:#ffd0e4"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.5" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="16.5" cy="10" r="3" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M3 20c.5-4 3-6 6-6s5.5 2 6 6zM14 20c.3-2.5 1.2-4.3 2.5-5 2.5 0 4.2 2 4.5 5z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>친구</span><i class="dot"></i></button><button class="btn ib" id="hMap" type="button" style="--bg:#d4f5c2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#fff" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg><span>지도</span></button><button class="btn ib" id="hSet" type="button" style="--bg:#e6dcff"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>설정</span><i class="dot"></i></button></div></div></div>
-    <button class="actbtn" id="act" type="button" hidden><span></span><kbd>Space</kbd></button>
+    <button class="actbtn" id="act" type="button" hidden><span></span><small id="sleepClock"></small><kbd>Space</kbd></button>
     <div id="shrinkTag" hidden>작아진 상태!</div>
     <div class="ctrlhint">왼쪽 끌어 둘러보기 · 두 손가락 또는 휠로 거리 조절 · 눌러 이동</div>
   </div>
@@ -7170,6 +7183,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
   pad.onpointerdown=e=>{
     if(pointer!==null||E.frozen||e.button!==0)return;
     e.preventDefault();pointer=e.pointerId;pad.setPointerCapture(pointer);
+    if(E.heroPose==='lie')E.onStand();
     E.target=null;pad.classList.add('using');move(e);
   };
   pad.onpointermove=move;
@@ -9580,7 +9594,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     return s;
   }
   const hour = s => (s.time || 0) / 60;
-  function clockText(s) { const h = Math.floor(hour(s)), m = Math.floor((s.time % 60) / 10) * 10; return `${h < 12 ? '오전' : '오후'} ${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}`; }
+  function clockText(s, precise = false) { const h = Math.floor(hour(s)), m = precise ? Math.floor(s.time % 60) : Math.floor((s.time % 60) / 10) * 10; return `${h < 12 ? '오전' : '오후'} ${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}`; }
   function daylight(s) { const h = hour(s); if (h < 5) return 0.04; if (h < 7) return 0.04 + (h - 5) / 2 * 0.96; if (h < 17.5) return 1; if (h < 20) return 1 - (h - 17.5) / 2.5 * 0.85; if (h < 22) return 0.15 - (h - 20) / 2 * 0.11; return 0.04; }
   const isNight = s => { const h = hour(s); return h >= 20.5 || h < 5.5; };
   function newDay(s) { s.day++; s.today = {}; }
@@ -9820,17 +9834,24 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     return pos[0] === SPOT.myBed[0] && pos[1] === SPOT.myBed[1] ? bedside.slice() : pos;
   }
   function lie() {
-    const { E } = G();
+    const g = G(), E = g.E, s = ensure();
     if (E.heroPose === 'lie') { E.onStand(); return Promise.resolve(); }
     const sp = SPOT.myBed;
     E.target = null; E.vx = E.vz = 0;
     E.hero.position.set(sp[0], 0, sp[1]); E.hero.rotation.y = 0;
     E.heroPose = 'lie';
-    E.heroPoseOpt = { lieY: 0.68, sleep: false, started: performance.now(), duration: isNight(ensure()) ? 2600 : 3400 };
+    // 밤잠이 새벽을 지나도 잠든 시점의 목표 시각과 회복량을 유지한다.
+    const night = isNight(s);
+    const total = night ? (7 * 60 - s.time + 1440) % 1440 : 90;
+    E.heroPoseOpt = {
+      lieY: 0.68, sleep: false, night, total, slept: 0,
+      startTime: s.time, startEnergy: s.energy, last: performance.now() + 600
+    };
     E.onStand = () => {
       stand(bedside);
       // 일어나는 순간의 두 번째 탭이 새 잠을 시작하지 않도록 한다.
       E.bedReadyAt = performance.now() + 650;
+      g.save(); g.updateHud(); lights(s);
     };
     return Promise.resolve();
   }
@@ -9848,32 +9869,36 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     }
     if (E.heroPose !== 'lie') return;
     if (document.hidden || !document.getElementById('ov').hidden || !document.getElementById('rotate').hidden ||
-        !document.getElementById('hbtns').classList.contains('closed') || E.stick || E.target ||
+        E.stick || E.target ||
         E.keys.l || E.keys.r || E.keys.u || E.keys.d) {
       E.onStand();
       return;
     }
-    const rest = E.heroPoseOpt, night = isNight(s);
-    const elapsed = performance.now() - rest.started;
-    rest.sleep = elapsed >= 1200;
-    if (elapsed < rest.duration) return;
+    const rest = E.heroPoseOpt, now = performance.now();
+    if (now <= rest.last) return;
+    rest.sleep = true;
+    // 낮잠은 1초에 6분, 밤잠은 12분. 느린 프레임이나 화면 복귀 때 큰 도약은 막는다.
+    const seconds = Math.min(0.5, (now - rest.last) / 1000);
+    rest.last = now;
+    const before = rest.startTime + rest.slept;
+    rest.slept = Math.min(rest.total, rest.slept + seconds * (rest.night ? 12 : 6));
+    const time = rest.startTime + rest.slept;
+    if (before < 1440 && time >= 1440) newDay(s);
+    s.time = time % 1440;
+    const gain = rest.night ? 100 - rest.startEnergy : 55;
+    s.energy = Math.min(100, rest.startEnergy + gain * (rest.slept / rest.total));
+    if (rest.slept < rest.total) return;
 
-    // 먼저 자세와 입력을 복구한다. 다음 프레임에 같은 잠이 다시 시작될 수 없다.
+    // 중간에 일어나면 지난 시간과 그만큼 회복한 기운만 남고 완주 효과는 붙지 않는다.
+    if (rest.night) { s.time = 7 * 60; s.cond.well = 5; }
+    s.inkBoost = Math.max(s.inkBoost || 0, rest.night ? 5 : 2);
     E.onStand();
-    if (night) {
-      advanceTo(7 * 60);
-      s.energy = 100; s.inkBoost = Math.max(s.inkBoost || 0, 5); s.cond.well = 5;
-    } else {
-      advanceTo(s.time + 90);
-      s.energy = Math.min(100, s.energy + 55); s.inkBoost = Math.max(s.inkBoost || 0, 2);
-    }
-    g.save(); g.updateHud(); lights(s);
-    if (night) {
+    if (rest.night) {
       Object.values(fam).forEach(p => { p.evt = null; startAct(p, pick(scheduleFor(p.id, s)), s, true); });
       if (fam.mom) bark(fam.mom.en, pick(['잘 잤니? 아침 먹자~', '일어났어? 오늘도 힘내자!', '푹 잤구나! 얼굴이 반짝반짝하네.']), 3200);
       g.banner('아침 7시, 잘 잤어요!', '다음 전투 5번은 체력이 늘고 먹물을 가득 채우고 시작해요', 2600);
     } else {
-      g.banner('90분 낮잠 끝!', '기운 +55 · 다음 전투 2번 먹물 가득', 2000);
+      g.banner('90분 낮잠 끝!', `기운 ${Math.round(s.energy)} · 다음 전투 2번 먹물 가득`, 2000);
     }
   }
   async function eat(en) {
@@ -10300,7 +10325,7 @@ ${g.nameOf(id)}의 다음 대사:`;
   // 새날 아침: 오늘의 요일 한자
   let weekBusy = false;
   async function weekBanner(g) {
-    const S = g.S; if (AUTO || weekBusy || !S.flags.p_done || g.depth || g.E.frozen || S.weekShown === S.day) return;
+    const S = g.S; if (AUTO || weekBusy || g.E.heroPose === 'lie' || !S.flags.p_done || g.depth || g.E.frozen || S.weekShown === S.day) return;
     weekBusy = true; S.weekShown = S.day; const w = weekOf(S), h = window.DATA.HANJA[w.ch];
     try { await g.banner(`오늘은 ${w.ch}요일!`, `${h.hun} ${h.eum}(${w.ch}) · ${w.tip}`, 2800); } finally { weekBusy = false; }
   }
@@ -13451,7 +13476,7 @@ ${g.nameOf(id)}의 다음 대사:`;
     if (EN.mode === 'explore' && E.marker) EN.setMarker(at ? at[0] : null, at ? at[1] : null);
   }
   function updateHud() { const n = $('#hudStats'); if (n) n.textContent = `Lv ${S.lv} · 한자 ${S.learned.length}/${D.ORDER.length} · 잎 ${Object.values(S.leaves || {}).reduce((a, b) => a + b.length, 0)} · 기운 ${typeof S.energy === 'number' ? Math.round(S.energy) : 100}${S.cond && S.cond.well > 0 ? ' · 컨디션 최고' : S.cond && S.cond.full > 0 ? ' · 든든' : ''}${window.FAM && S.flags.p_done ? ' · ' + (window.SKY ? window.SKY.weekday().ch + '요일 ' : '') + (window.SKY && S.area !== 'home' && S.area !== 'arcade' ? window.SKY.icon() + ' ' : '') + window.FAM.clockText(S) : ''}`; }
-  const actBtn = $('#act');
+  const actBtn = $('#act'), sleepClock = $('#sleepClock');
   EN.onOverlay(() => {
     if (EN.mode === 'explore') {
       const ready = !depth && !E.frozen;
@@ -13461,7 +13486,9 @@ ${g.nameOf(id)}의 다음 대사:`;
       actBtn.toggleAttribute('data-waking', waking);
       if (waking) {
         const rest = E.heroPoseOpt;
-        actBtn.style.setProperty('--remaining', Math.max(0, 1 - (performance.now() - rest.started) / rest.duration));
+        actBtn.style.setProperty('--remaining', 1 - rest.slept / rest.total);
+        const info = FAM.clockText(S, true) + ' · 기운 ' + Math.round(S.energy);
+        if (sleepClock.textContent !== info) sleepClock.textContent = info;
       }
       if (n || waking) {
         const lbl = waking ? '일어나기' : n.kind === 'npc' ? `${nameOf(n.id)}에게 말 걸기` : n.kind === 'portal' ? (n.data.to === 'gp' ? '관평동으로 돌아가기' : `${n.data.label}(으)로 들어가기`) : n.kind === 'stele' ? (S.learned.includes(n.data.ch) ? '비석 읽기' : '글자 비석 조사하기') : n.kind === 'dir' ? '방위석 조사하기' : n.kind === 'obstacle' ? (S.learned.includes(n.data.need) ? `${n.data.need} 자 쓰기` : '살펴보기') : (window.LIFE && window.LIFE.label(n)) || '';
@@ -13932,7 +13959,9 @@ ${window.claude && window.claude.use ? `<div class="field"><span>대화</span><d
   }
   // 오른쪽 위 메뉴: 접었다 폈다 (마지막 상태를 기억)
   const menuBtn = $('#hMenu'), menuBox = $('#hbtns');
-  function setMenu(open, quiet) { menuBox.classList.toggle('closed', !open); menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); menuBtn.querySelector('span').textContent = open ? '닫기' : '메뉴'; if (open) menuBtn.classList.remove('has-dot'); try { localStorage.setItem('preview-95-hanja-menu', open ? '1' : '0'); } catch (e) { } if (!quiet) AU.play('click'); }
+  function setMenu(open, quiet) {
+    if (open && E.heroPose === 'lie') E.onStand();
+    menuBox.classList.toggle('closed', !open); menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); menuBtn.querySelector('span').textContent = open ? '닫기' : '메뉴'; if (open) menuBtn.classList.remove('has-dot'); try { localStorage.setItem('preview-95-hanja-menu', open ? '1' : '0'); } catch (e) { } if (!quiet) AU.play('click'); }
   menuBtn.onclick = () => setMenu(menuBox.classList.contains('closed'));
   try { setMenu(localStorage.getItem('preview-95-hanja-menu') === '1', true); } catch (e) { setMenu(false, true); }
   addEventListener('keydown', e => { if (e.code === 'KeyQ' && EN.mode === 'explore' && !E.camLook && !depth && !e.target.closest?.('input,textarea') && ov.hidden) setMenu(menuBox.classList.contains('closed')); });
