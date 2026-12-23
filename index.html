@@ -751,6 +751,35 @@ body:has(#act:not([hidden]),#stick.using) .tiptoast{pointer-events:none;visibili
 .guard.ready .tgt,.guard.ready .ring{border-color:#6fffee;box-shadow:0 0 0 3px #123553,0 0 19px #5affe6,inset 0 0 18px #63ffea}
 .guard.ready b{color:#92ffec;background:#10294de6;border-radius:22px;padding:.04em .55em;white-space:nowrap}
 @media (max-height:460px){.guard i{width:86px;height:86px}.guard b{top:48px;font-size:23px}}
+
+/* 프리뷰 전투 연습 */
+#drillNav{position:fixed;z-index:44;top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:4px;border:1px solid #f7d38d88;border-radius:16px;background:#112c35ed;color:#fdf3da;box-shadow:0 3px 10px #18233342;font:clamp(14px,2.4vmin,18px) Jua,sans-serif;white-space:nowrap}
+#drillNav span{padding:0 .6em;color:#bae7d8}
+#drillNav a{display:grid;place-items:center;min-height:35px;padding:0 .8em;border-radius:12px;color:inherit;text-decoration:none;background:#265058}
+#drillNav a[aria-current]{background:#ffdb89;color:#392726}
+#drillNav a:last-of-type{background:transparent}
+@media(max-width:540px){
+ #drillNav{top:max(24px,calc(env(safe-area-inset-top) + 21px))}
+ #drillNav span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#112c35ed;border-radius:8px 8px 0 0;line-height:21px}
+ #drillNav a{padding:0 .66em}
+}
+@media(max-width:740px){
+ .tmenu:has(#bDrill) .btn{min-width:0;padding-inline:.7em}
+}
+#drillHP{position:absolute;left:0;top:calc(100% + 3px);padding:4px 10px;background:#153139e8;border-radius:10px;color:#ffe19d}
+@media(min-width:541px){
+ #drillNav{left:max(8px,env(safe-area-inset-left));transform:none}
+}
+@media(min-width:541px) and (max-width:740px){
+ #drillNav a{padding:0 .55em}
+ #drillNav span{padding:0 .25em}
+}
+@media(max-width:540px){
+ #drillHP{left:50%;transform:translateX(-50%)}
+ body:has(#drillNav) #cards{gap:4px}
+ body:has(#drillNav) #cards .card{flex-shrink:1;min-width:0}
+ body:has(#drillNav) .card .hn{font-size:12px}
+}
 </style>
 <script>
 (() => {
@@ -7134,8 +7163,10 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     const fpos = n === 1 ? [[2.8, 0]] : n === 2 ? [[1.95, 1.05], [4.14, -0.65]] : [[1.35, 1.1], [3.28, -.86], [4.78, 1.1]];
     foeIds.forEach((id, i) => { const m = M.build(id); const [x, z] = fpos[i]; m.position.set(x, 0, z); m.rotation.y = -1.0; const big = opts.boss ? 1.45 : 1; m.scale.multiplyScalar(big); s.add(m); m.userData.home = [x, z]; BT.foes.push(m); });
     scene = s;
-    const asp = innerWidth / innerHeight, back = Math.max(10.5, 16.5 / asp);
-    cam.position.set(0.4, 4.2, back); BT.look = new T.Vector3(0, innerHeight < 500 ? -0.18 : 0.36, 0); cam.lookAt(BT.look); BT.camBase = cam.position.clone(); BT.shot={push:0,pan:0,hit:0,dx:0,sx:0,sy:0};
+    BT.look = new T.Vector3();
+    BT.camBase = new T.Vector3(.4,4.2,0);
+    BT.shot={push:0,pan:0,hit:0,dx:0,sx:0,sy:0};
+    applyBattleCamera();
     s.userData.sun.position.set(6, 16, 10); s.userData.sun.target.position.set(0, 0, 0);
     return BT;
   }
@@ -7243,6 +7274,9 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
   function applyBattleCamera(){
     const {shot,camBase:b,look}=BT;
     if(!shot)return;
+    // 전투를 연 뒤 태블릿을 돌려도 동료와 적 모두 화면 안에 둔다.
+    b.z=Math.max(10.5,16.5/cam.aspect);
+    look.y=innerHeight<500 ? -.18 : .36;
     const {push,dx,sx,sy}=shot;
     cam.position.set(b.x+dx+sx,b.y-.28*push+sy,b.z-1.04*push);
     cam.lookAt(look.x+dx*.54,look.y,look.z);
@@ -13118,8 +13152,22 @@ ${g.nameOf(id)}의 다음 대사:`;
 
   // ---------- 상태와 저장 ----------
   // 플레이어 세 칸. 1번 칸은 예전 저장 자리를 그대로 쓴다
+  // 프리뷰 전용. 저장 칸에 들어가지 않고 기존 전투와 같은 쓰기·방어·아이템 처리를 사용한다.
+  const drills = [
+    { id:'battle', label:'먹방울', area:'gp', enemies:['inkblob'], deck:['一','大','火'], lv:1 },
+    { id:'pair', label:'두 마리', area:'gp', enemies:['ashbat','dryreed'], deck:['一','水','火','止','心'], lv:2 },
+    { id:'hanbal', label:'한발', area:'river', enemies:['hanbal'], boss:1, deck:['一','水','大','力','心','止'], lv:3 }
+  ];
+  const drillId = window.ADVENTURE_PREVIEW && new URLSearchParams(location.search).get('practice');
+  const drill = drills.find(d=>d.id===drillId);
+  function drillUrl(id) {
+    const url = new URL(location.href);
+    if(id) url.searchParams.set('practice',id);
+    else url.searchParams.delete('practice');
+    return url.href;
+  }
   const BASEKEY = window.ADVENTURE_PREVIEW ? 'hanja-preview-95' : 'hanja-adventure-2', SLOTS = 3;
-  let slot = 1; try { slot = Math.min(SLOTS, Math.max(1, +(localStorage.getItem(BASEKEY + ':cur') || 1) || 1)); } catch (e) { }
+  let slot = 1; if (!drill) try { slot = Math.min(SLOTS, Math.max(1, +(localStorage.getItem(BASEKEY + ':cur') || 1) || 1)); } catch (e) { }
   const keyOf = n => n === 1 ? BASEKEY : BASEKEY + ':p' + n, docOf = n => n === 1 ? 'save2' : 'save2_p' + n;
   let KEY = keyOf(slot), dbApi = null, userId = null;
   const fresh = () => ({ v: 2, ver: VERSION, name: '하람', diff: 'easy', bgm: true, sfx: true, voice: false, flags: {}, learned: [], party: [], lv: 1, xp: 0, gifts: [], met: [], foes: [], diary: [], deck: [], area: 'gp', pos: null, saved: 0, best: 0, packs: [], rides: [], ride: null, bag: [], coins: 0, energy: 100, inkBoost: 0, caught: {}, home: { fish: [], bugs: [], plush: [], slots: {}, wall: 'cream', floor: 'oak' }, time: 540, day: 1, fam: {}, cond: {}, today: {}, aiChat: true });
@@ -13145,6 +13193,7 @@ ${g.nameOf(id)}의 다음 대사:`;
     return area === 'home' && pos && window.FAM ? FAM.homePosition(pos) : pos;
   }
   function save() {
+    if (drill) return;
     S.saved = Date.now(); S.ver = VERSION; S.packs = PK.packs;
     if (EN.mode === 'explore' && EN.E.hero) S.pos = savedPosition(S.area, [EN.E.hero.position.x, EN.E.hero.position.z]);
     const serialized = JSON.stringify(S);
@@ -13744,7 +13793,7 @@ ${g.nameOf(id)}의 다음 대사:`;
       } else actBtn.hidden = true;
       $('#shrinkTag').hidden = !E.shrink;
     } else actBtn.hidden = true;
-    if (EN.mode === 'battle' && B) for (const e of B.en) { if (!e.bar) continue; if (e.hp <= 0 || e.gone) { e.bar.hidden = true; continue; } const p = EN.toScreen(e.obj, 1.08); e.bar.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-100%)`; }
+    if (EN.mode === 'battle' && B) for (const e of B.en) { if (!e.bar) continue; if (e.hp <= 0 || e.gone) { e.bar.hidden = true; continue; } const p = EN.toScreen(e.obj, 1.08); e.bar.style.transform = `translate(${p.x}px,${Math.max(48,p.y)}px) translate(-50%,-100%)`; }
   });
   setInterval(() => { if (EN.mode === 'explore' && !depth) save(); }, 8000);
 
@@ -13828,6 +13877,7 @@ ${g.nameOf(id)}의 다음 대사:`;
     $('#inkd').innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < B.ink ? '' : 'e'}"></i>`).join('');
     $('#bufs').innerHTML = (B.big > 1 ? `<b>${B.big === 3 ? '萬 3배' : '大 2배'}</b>` : '') + (B.power ? `<b>力 ×${B.power}</b>` : '') + (B.shield ? `<b>방패 ${B.shield}</b>` : '') + (B.block ? `<b>門 막기</b>` : '') + (B.regen ? `<b>회복 ${B.regen}</b>` : '') + (B.xpMul > 1 ? '<b>學 경험치 2배</b>' : '');
     const t = target();
+    if (drill) $('#drillHP').textContent = t ? t.name + ' · ' + Math.ceil(t.hp) + '/' + t.max : '남은 적 없음';
     B.en.forEach(e => { if (!e.bar) return; $('.bar>i', e.bar).style.width = (Math.max(0, e.hp) / e.max * 100) + '%'; $('.sts', e.bar).innerHTML = (e.stun ? '<b>멈춤</b>' : '') + (e.burn ? '<b>화상</b>' : '') + (e.weak ? '<b>작아짐</b>' : '') + (e.charging ? '<b>힘 모으는 중!</b>' : '') + (e.veilKey && !e.veilOff ? '<b>장막</b>' : ''); e.bar.classList.toggle('tgt', e === t && alive().length > 1); });
   }
   let cardRes = null;
@@ -14043,6 +14093,7 @@ ${g.nameOf(id)}의 다음 대사:`;
   }
   async function victory() {
     await wait(500); AU.play('win');
+    if (drill) return 'win';
     const beforeCoins = S.coins || 0;
     if (window.LIFE) window.LIFE.victory(B);
     const coins = S.coins - beforeCoins;
@@ -14060,6 +14111,7 @@ ${g.nameOf(id)}의 다음 대사:`;
   }
   async function defeat() {
     AU.play('lose'); M.setMood(EN.BT.party[0], 'hurt');
+    if (drill) return;
     await ask(`<div class="result"><div class="big" style="color:#5a3a22">앗, 쓰러졌어요…</div><p>붓돌이: “괜찮아! 글자는 틀려도 다시 쓰면 돼. 한 번 더 해 보자!”</p><p style="font-size:15px">팁: 적이 힘을 모을 때는 山·門 방패, 체력이 낮을 땐 心·人·母를 써 보세요.</p></div>`, [{ t: '다시 도전!', v: 1, c: 'red' }]);
     await fade(true);
   }
@@ -14272,6 +14324,46 @@ ${window.claude && window.claude.use ? `<div class="field"><span>대화</span><d
   addEventListener('resize', checkRotate);
 
   // ---------- 시작 ----------
+  async function startDrill() {
+    const {id,label,area,lv,deck,enemies,boss}=drill;
+    Object.assign(S,{name:'하람',area,lv,learned:deck.slice(),deck:deck.slice(),diff:'normal'});
+    Object.assign(GEAR.ensure(S).stock,{ink:1,peach:1});
+    applyGender();
+    E.frozen=true;
+    E.area=PK.areas[area];
+    $('#loading').hidden=true;
+    checkRotate();
+    document.title=label+' 연습 · 한자 마법 대모험';
+    const nav=document.createElement('nav');
+    nav.id='drillNav';
+    nav.setAttribute('aria-label','전투 연습');
+    nav.innerHTML='<span>연습 · 저장 안 됨</span>';
+    for(const d of drills){
+      const link=document.createElement('a');
+      link.href=drillUrl(d.id);
+      link.textContent=d.label;
+      if(d===drill)link.setAttribute('aria-current','page');
+      nav.appendChild(link);
+    }
+    const exit=document.createElement('a');
+    exit.href=drillUrl();
+    exit.textContent='나가기';
+    nav.appendChild(exit);
+    const hp=document.createElement('div');
+    hp.id='drillHP';
+    nav.appendChild(hp);
+    document.body.appendChild(nav);
+    const result=await fight({id,enemies,boss},0);
+    $('#bui').hidden=true;
+    $('#ehps').replaceChildren();
+    const next=drills[(drills.indexOf(drill)+1)%drills.length];
+    const action=await ask(`<div class="result"><div class="big">${result==='win'?'승리!':'다시 도전해 볼까?'}</div>
+      <p>${label} 연습 · ${B.turn}턴 · 체력 ${Math.max(0,B.hp)}/${B.max} · 먹물 ${B.ink}/10</p>
+      <p>연습 결과는 모험에 저장되지 않아요.</p></div>`,
+      [{t:'한 번 더',v:id,c:'gold'},{t:next.label+' 연습',v:next.id},{t:'시작 화면',v:null}]);
+    location.replace(drillUrl(action));
+  }
+
   async function boot(hot) {
     if (!window.HANJA_STROKES) {
       try { const r = await fetch('chars.json'); window.HANJA_STROKES = await r.json(); } catch (e) { window.HANJA_STROKES = {}; }
@@ -14279,6 +14371,13 @@ ${window.claude && window.claude.use ? `<div class="field"><span>대화</span><d
     if (D.ORDER.some(ch => !D.HANJA[ch].readOnly && !window.HANJA_STROKES[ch]?.strokes?.length)) {
       $('#loading').textContent = '획순 자료를 열지 못했어요. 한 파일로 만든 모험판이나 게임 주소를 열어 주세요.';
       return;
+    }
+    if (drill) return startDrill();
+    if (window.ADVENTURE_PREVIEW) {
+      const button=document.createElement('button');
+      button.type='button'; button.className='btn'; button.id='bDrill'; button.textContent='전투 연습';
+      button.onclick=()=>location.assign(drillUrl('battle'));
+      $('.tmenu').appendChild(button);
     }
     let local = null; try { local = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
     const h = migrate(hot && hot.v ? hot : null), l = migrate(local);
