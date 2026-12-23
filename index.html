@@ -910,6 +910,85 @@ body:has(#act:not([hidden]),#stick.using) .tiptoast{pointer-events:none;visibili
  #cards.fullDeck .rackRow{gap:2px}
  #cards.fullDeck .card .hn{font-size:11px}
 }
+
+/* 단어 조합과 수집 */
+#turnPlan #wordMix,#bkWords{background:linear-gradient(125deg,#eaffcf,#71e8cd);border-color:#d4fff4;color:#073b42}
+#turnPlan #surge{background:linear-gradient(125deg,#f3e8ff,#dcbeff);color:#3e2157}
+#turnPlan #wordMix,#turnPlan #surge{min-height:34px}
+@media(max-width:610px){#turnPlan:has(#wordMix) small{display:none}#turnPlan button{padding-inline:6px}}
+@media(max-width:440px){#turnPlan:has(#surge) #turnHint{max-width:9em}#turnPlan{gap:4px}}
+#ov>.codexModal{width:min(910px,100%);height:min(616px,100%);min-height:0;min-width:0}
+.codex{--ink:#18343b;--gold:#e8c480;display:grid;grid-template-columns:1.22fr 1fr;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"nav nav" "cab art";gap:10px;width:100%;height:100%;padding:12px;min-height:0;background:#103940;color:#fff4d6;border:2px solid var(--gold);border-radius:22px;box-shadow:inset 0 0 0 4px #174750,0 9px 30px #10132988;font:17px/1.2 Jua,sans-serif}
+.codex button{font:inherit;color:inherit;cursor:pointer;background:#1e5059;border:1px solid #80b7b7a6;border-radius:11px;padding:.43em .75em;touch-action:manipulation;white-space:nowrap}
+.codex button:focus-visible{outline:3px solid #ff8853;outline-offset:-2px}
+.codex button:disabled{opacity:.55;cursor:default}
+.codex button:active:not(:disabled){filter:brightness(1.15)}
+.codex header,.wordTools,.wordActions,.formula{display:flex;align-items:center;gap:6px}
+.codex header{grid-area:nav}
+.codex header span{font-size:.85em}
+.codex header small{color:#b3dfdc;margin-left:auto}
+.codex header [aria-pressed=true],.wordTools [aria-pressed=true],.wordActions button:last-child{background:linear-gradient(#ffe9a1,#ffbc60);color:#522919;border-color:#fff1ca;box-shadow:0 2px #954f33}
+#wordClose{background:#0e2b34}
+.cabinet,.codex article{min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;border-radius:14px}
+.cabinet{grid-area:cab;background:#0a2933}
+.wordTools{flex:none;padding:8px;font-size:.92em}
+.wordTools span{margin-right:auto;color:#b8dbdc}
+.tiles{flex:1;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));align-content:start;padding:3px 8px 10px;scrollbar-width:thin}
+.tiles button{padding:5px 0 7px;background:linear-gradient(160deg,#fffcf2,#ffedc0);border:1px solid #d6ae64;color:#3e2830;box-shadow:0 2px #9c623b;font-size:14px;min-width:0}
+.tiles button b,.formula button[data-slot],.inscription h3 b{display:block;font:900 30px/1.24 'Noto Serif KR',serif}
+.tiles button[aria-pressed=true]{background:linear-gradient(#b9ffe1,#6bd8c5);border-color:#e1fffe;color:#053436;box-shadow:0 2px #37887f}
+.tiles.catalog{grid-template-columns:repeat(auto-fill,minmax(91px,1fr))}
+.tiles.catalog button{border-top:4px solid var(--hue)}
+.tiles.catalog small{display:block;color:#71432c;margin-top:3px;font-size:13px}
+.tiles p{grid-column:1/-1;text-align:center;margin:10px}
+.codex article{grid-area:art;background:linear-gradient(#fffcf0,#ffedc7);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+.theatre{position:relative;min-height:96px;flex:1 0 auto;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 110%,#248299,#123960 55%,#201d45);overflow:hidden}
+.theatre::before{content:'';position:absolute;inset:0;background:radial-gradient(#fffce577 1px,transparent 1.5px) 3px 7px/57px 47px,radial-gradient(#ffe69e99 .8px,transparent 1.3px) 19px 23px/33px 61px}
+.theatre canvas{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.formula{position:relative;color:#ffe69e;font-size:27px;gap:12px}
+.formula button[data-slot]{font-size:clamp(28px,6vmin,52px);width:1.7em;height:1.85em;line-height:1;padding:0;border:2px solid #ffdf99;color:#ffebbd;box-shadow:0 6px 14px #020b2055,inset 0 0 0 3px #0a2436,inset 0 0 0 4px #bb8b50;background:#143b49}
+.formula:has(#replay){position:absolute;top:4px;right:5px}
+#replay{background:#122a44ba;font-size:13px;color:#fff1b4;padding:4px 8px}
+.inscription{padding:12px 15px 2px;text-align:center}
+.inscription h3{margin:0 0 6px;font-size:20px;font-weight:400}
+.inscription h3 b{display:inline;font-size:1.24em}
+.inscription h3 small{font-size:.75em;color:#91411e;white-space:nowrap}
+.inscription p{margin:5px 0;line-height:1.32;word-break:keep-all}
+.inscription .benefits{color:#136158;font-size:.94em}
+.wordActions{padding:9px 12px 14px;justify-content:center}
+.wordActions button:first-child{color:#fff9ec}
+.wordActions button{min-height:41px}
+@media(max-height:505px),(max-width:680px){
+ .codex{font-size:15px;padding:7px;gap:6px;grid-template-columns:1fr 1.12fr;border-radius:14px}
+ .codex button{padding:.38em .58em}
+ .tiles{grid-template-columns:repeat(auto-fill,minmax(51px,1fr));gap:5px;padding:3px 5px 10px}
+ .wordTools{padding:4px 6px}
+ .tiles.catalog{grid-template-columns:repeat(auto-fill,minmax(71px,1fr))}
+ .tiles button{padding:3px 0 4px;font-size:12px}
+ .tiles button b{font-size:24px}
+ .inscription{padding:5px 9px 0}
+ .inscription h3{font-size:17px;margin:0 0 3px}
+ .inscription p{margin:2px 0;line-height:1.22}
+ .wordActions{padding:5px 6px 8px}
+ .wordActions button{min-height:34px}
+ .theatre{min-height:73px}
+}
+@media(max-width:560px) and (orientation:portrait){
+ .codex{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"nav" "cab" "art"}
+ .theatre{min-height:clamp(83px,17dvh,155px)}
+ .codex header small{display:none}
+ #wordClose{margin-left:auto}
+ .codex article{max-height:46dvh}
+ .tiles{grid-template-columns:repeat(auto-fill,minmax(49px,1fr))}
+}
+@media(max-width:380px),(max-height:350px){
+ .codex{font-size:14px}
+ .codex header button{padding:6px}
+ .theatre{min-height:62px}
+ .inscription h3{font-size:16px}
+ .wordTools{font-size:13px}
+}
+.castArt{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:28}
 </style>
 <script>
 (() => {
@@ -1072,10 +1151,10 @@ var HanziWriter=function(){"use strict";var t,e,r;const i="undefined"==typeof wi
     '友': H('벗', '우', '우정의 힘', { k: 'ult', cost: 10, desc: '모든 친구가 함께 공격하는 필살기! 먹물이 가득 차야 써요.', origin: '두 사람의 손(又)이 서로 맞잡은 모양이에요. 서로 돕는 친구를 뜻해요.', words: ['우정(友情)', '친우(親友)', '교우(交友)'] })
   };
   const ORDER = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '人', '大', '小', '寸', '學', '校', '敎', '室', '門', '先', '年', '父', '母', '兄', '弟', '女', '日', '月', '白', '國', '民', '韓', '上', '下', '東', '西', '南', '北', '中', '王', '火', '力', '水', '心', '靑', '止', '木', '生', '山', '土', '金', '長', '軍', '風', '雷', '萬', '光', '外', '友'];
-  // 한국어문회 전국한자능력검정시험 배정 급수 (雷는 확인하지 못해 표시하지 않음)
+  // 한국어문회 전국한자능력검정시험 배정 급수 (雷는 한자로 공개 급수표 대조)
   const GRADE = {};
   '一二三四五六七八九十人大小寸學校敎室門先年父母兄弟女日月白國民韓軍東西南北中王火水木土金生山長萬外'.split('').forEach(c => GRADE[c] = '8급');
-  Object.assign(GRADE, { '力': '7급Ⅱ', '上': '7급Ⅱ', '下': '7급Ⅱ', '心': '7급', '光': '6급Ⅱ', '風': '6급Ⅱ', '友': '5급Ⅱ', '止': '5급', '靑': '8급' });
+  Object.assign(GRADE, { '力': '7급Ⅱ', '上': '7급Ⅱ', '下': '7급Ⅱ', '心': '7급', '光': '6급Ⅱ', '風': '6급Ⅱ', '友': '5급Ⅱ', '止': '5급', '靑': '8급', '雷': '3급Ⅱ' });
   const FIELD = { burn: '태우기', push: '밀기', water: '물 뿌리기', grow: '덩굴 키우기', fill: '길 메우기', light: '밝히기', wind: '바람 불기', gate: '문 열기', shrink: '작아지기', up: '올라가기' };
 
   // 적: fly는 날아다니는 적 (下에 약함)
@@ -5612,32 +5691,39 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
       };
     });
   }
-  // 水力의 두 물결은 글자가 닿는 순간(.56초)에 하나로 합쳐진다.
-  function tide(hero,targets){
+  // 띠와 입자들은 실제 3D 공간을 돈다. 물결의 마루와 회오리는 마당 높이를 기준으로 잡는다.
+  function weave(hero,targets,h,duration,inks){
     if(reduce)return;
-    for(const obj of targets){
-      const from=hero.position.clone(),to=obj.position.clone();
-      from.y+=.9;to.y+=(obj.userData.h||1.45)*obj.scale.y*.5;
-      show(.84,g=>{
-        const crescents=Array.from({length:3},(_,i)=>add(g,hoop,i===1?white:'#55dcff',.8));
-        const spray=Array.from({length:34},(_,i)=>add(g,gem,['#64dfff','#268eff',white][i%3]));
-        return k=>{
-          const t=smooth(k*1.5),v=Math.sin(Math.PI*k);
-          g.position.lerpVectors(from,to,t);
-          g.position.y+=.56*Math.sin(t*Math.PI);
-          crescents.forEach((p,i)=>{
-            p.position.x=(i-1)*.4*v;p.rotation.set(k+i*.3,1.02+i*.15,k*4);
-            const fade=1-smooth((k-.77-i*.04)/.15);
-            p.scale.setScalar(Math.max(.001,((.5+i*.27)*v+Math.max(0,k-.67)*4)*fade));
-          });
-          spray.forEach((p,i)=>{
-            const a=k*10+i*.37,r=(.68+.22*Math.sin(i))*v;
-            p.position.set(-.08*(i%17)*v,r*Math.cos(a),r*Math.sin(a));
-            p.rotation.set(a,0,-.3);p.scale.set(.31*v,.086*v,.09*v);
-          });
-        };
-      });
-    }
+    const from=hero.position.clone();from.y+=.89;
+    const end=targets.reduce((v,o)=>v.add(o.position),new T.Vector3()).multiplyScalar(1/targets.length);
+    end.y+=.76;
+    const wind=h.shape==='gale',sea=h.shape==='wave',flame=h.el==='火';
+    const phase=h.key.charCodeAt(0)+.1*h.key.charCodeAt(1);
+    show(duration,g=>{
+      const hoops=Array.from({length:3},(_,i)=>add(g,hoop,inks[1+i%2],.68));
+      const spray=Array.from({length:42},(_,i)=>add(g,gem,i%4?inks[1+i%2]:white));
+      const mark=add(g,wave,inks[2],.7);
+      return k=>{
+        const t=smooth((k-.08)/.56),v=Math.sin(Math.PI*k),burst=smooth((k-.61)/.39);
+        g.position.lerpVectors(from,end,t);
+        mark.rotation.x=-Math.PI/2;mark.position.y=.06-g.position.y;
+        mark.scale.setScalar(Math.max(.001,(.44+burst*3)*v));
+        hoops.forEach((p,i)=>{
+          const height=(i-1)*.52;
+          p.position.set(wind?0:-.34*i,wind?height+.29:0,0);
+          p.rotation.set(wind?1.39:sea?.24:i+k,wind?.08:1.07,i*.5);
+          p.scale.setScalar(Math.max(.001,(wind?.6+.32*i:.85+.17*i)*v));
+        });
+        spray.forEach((p,i)=>{
+          const u=i/spray.length,a=phase+u*33+k*(wind?12:6);
+          const width=(.72+.28*Math.sin(i*8)+burst)*v;
+          if(wind)p.position.set(Math.cos(a)*width*(.3+u),u*2.82-.51,Math.sin(a)*width*(.3+u));
+          else p.position.set(-u*2.66*v,Math.cos(a)*width+(sea?.5:0),Math.sin(a)*width*(sea?1.7:1));
+          p.rotation.set(a,u,flame?.3:-.24);
+          p.scale.set((flame?.34:.14)*v,(sea?.109:.057)*v,.054*v);
+        });
+      };
+    });
   }
   function impact(m,el,guard=false){
     if(skip)return;
@@ -5753,7 +5839,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
       frame(w.open,1.2,1),frame(w.center,1,1),frame(w.close,.8,1),frame(w.end,.66,.28)],
       {duration:duration*w.end,easing:'linear',fill:'forwards'});
   }
-  window.BATTLE_ART={strike,cast,tide,rune,impact,react,pose,guardGrade,guardCue};
+  window.BATTLE_ART={strike,cast,weave,rune,impact,react,pose,guardGrade,guardCue};
 })();
 
 </script>
@@ -13347,6 +13433,793 @@ ${g.nameOf(id)}의 다음 대사:`;
 
 </script>
 <script>
+// 표제어는 직접 정한다. 독음은 첫소리와 유월·시월처럼 달라지는 경우가 있어 따로 둔다.
+// 같은 전술은 같은 비용 규칙을 쓰고, 그림과 속성은 낱말의 뜻으로 정한다.
+(() => {
+  const shapes = {
+    blaze:['불꽃','火'], vent:['화산','火'], fireline:['불길','火'],
+    wave:['파도','水'], rain:['물방울','水'], spring:['샘물','水'],
+    gale:['회오리','風'], feather:['깃바람','風'], storm:['벼락','雷'],
+    beam:['햇살','日'], moon:['달빛','光'], nova:['별빛','光'],
+    ridge:['바위','土'], wall:['성벽','土'], crystal:['수정','金'],
+    blades:['검무','金'], grove:['새싹','木'], blossom:['꽃비','木'],
+    scroll:['붓결',null], ring:['울림',null], ribbon:['인연',null], star:['별자리',null]
+  };
+  const moves = {
+    dart:{cost:2,pow:29}, fan:{cost:3,pow:27,all:1},
+    twin:{cost:3,pow:20,hits:2}, flurry:{cost:4,pow:16,hits:3},
+    heavy:{cost:4,pow:52}, comet:{cost:5,pow:64,cd:1},
+    pierce:{cost:4,pow:37,pierce:1}, sweep:{cost:4,pow:39,all:1},
+    erupt:{cost:5,pow:42,all:1,burn:1,cd:1}, spread:{cost:4,pow:31,all:1,burn:1},
+    ignite:{cost:4,pow:48,burn:1}, spark:{cost:3,pow:33,burn:1},
+    tide:{cost:4,pow:38,all:1,shield:1,cd:1},
+    shelter:{cost:4,pow:32,shield:2,cd:1}, guard:{cost:3,pow:31,shield:1},
+    calm:{cost:3,pow:28,weak:2}, squall:{cost:4,pow:32,all:1,weak:2},
+    tempest:{cost:5,pow:41,all:1,weak:2,flyBonus:1.4,cd:1},
+    shock:{cost:4,pow:39,stun:.5}, thunder:{cost:5,pow:37,all:1,stun:.35},
+    bind:{cost:5,pow:32,stun:1,cd:2},
+    leaf:{cost:2,pow:21,pct:.12}, bloom:{cost:4,pow:30,pct:.32},
+    circle:{cost:4,pow:24,all:1,pct:.18}, share:{cost:5,pow:29,all:1,pct:.25,shield:1,cd:1},
+    ink:{cost:2,pow:20,inkGain:1}, pool:{cost:3,pow:23,inkGain:2,cd:1},
+    dawn:{cost:4,pow:28,all:1}, shine:{cost:4,pow:34}, gleam:{cost:3,pow:24}
+  };
+  const words=Object.create(null);
+  function add(key,name,shape,move,meaning) {
+    if (words[key] || !moves[move] || !shapes[shape] || key.length!==2 || ![...key].every(c=>DATA.HANJA[c])) throw Error('단어 자료 '+key);
+    const [motif,element]=shapes[shape], h=moves[move];
+    // 날짜는 해와 달로 그리되 먹물에 대한 빛의 약점 보너스는 주지 않는다.
+    const el=/^[一二三四五六七八九十][月日]$/.test(key)?null:element;
+    const text=[h.all?'모든 적 공격':'한 적 공격'];
+    if(h.hits)text.push(h.hits+'연타');
+    if(h.burn)text.push('화상 2턴');
+    if(h.shield)text.push('받는 피해 70% 감소 '+h.shield+'회');
+    if(h.pct)text.push('체력 '+Math.round(h.pct*100)+'% 회복');
+    if(h.weak)text.push('적 공격력 40% 감소 '+h.weak+'턴');
+    if(h.stun)text.push(h.stun===1?'한 턴 멈춤':'멈출 확률 '+Math.round(100*h.stun)+'%');
+    if(h.inkGain)text.push('먹물 +'+h.inkGain);
+    if(h.pierce)text.push('장막 관통');
+    if(h.flyBonus)text.push('날아다니는 적에게 '+h.flyBonus+'배');
+    if(h.cd)text.push('사용 후 '+h.cd+'턴 대기');
+    words[key]={...h,key,name,shape,move,meaning,motif,el,k:'atk',desc:text.join(' · ')};
+  }
+  const list=`
+火力 화력 blaze ignite 불이 내는 힘
+火山 화산 vent erupt 땅속의 마그마가 솟아 나와 생긴 산
+山火 산화 fireline spread 산에 난 불, 곧 산불
+大火 대화 fireline erupt 크게 번진 불
+火光 화광 blaze spark 불에서 나오는 빛
+水火 수화 blaze twin 물과 불을 아울러 이르는 말
+水力 수력 wave tide 흐르는 물이나 떨어지는 물이 내는 힘
+水上 수상 wave fan 물의 표면이나 물 위
+水中 수중 rain bind 물속
+水門 수문 wave sweep 물의 흐름을 조절하는 문
+水生 수생 grove leaf 물에서 나고 자람
+生水 생수 spring bloom 땅에서 솟아난 깨끗한 물
+山水 산수 spring share 산과 물이 어우러진 경치
+水土 수토 spring guard 물과 흙, 또는 그 고장의 자연환경
+水軍 수군 wave flurry 옛날에 바다와 강을 지키던 군대
+水月 수월 moon dawn 물에 비친 달
+水光 수광 rain fan 물 위에 비치는 빛
+大水 대수 wave sweep 크게 불어난 물
+中水 중수 rain dart 한 번 쓴 물을 깨끗이 처리해 다시 쓰는 물
+風力 풍력 gale squall 바람이 미는 힘
+大風 대풍 gale tempest 세차게 부는 큰 바람
+東風 동풍 feather fan 동쪽에서 불어오는 바람
+西風 서풍 feather calm 서쪽에서 불어오는 바람
+南風 남풍 feather circle 남쪽에서 불어오는 바람
+北風 북풍 gale bind 북쪽에서 불어오는 바람
+山風 산풍 gale fan 산에서 불어오는 바람
+風光 풍광 feather pool 눈앞에 펼쳐진 자연의 경치
+風水 풍수 gale tide 바람과 물 등 땅의 생김새를 살피는 일
+風土 풍토 feather guard 한 고장의 날씨와 땅의 성질
+風月 풍월 feather dawn 맑은 바람과 밝은 달
+風雷 풍뢰 storm thunder 바람과 우레
+雷光 뇌광 storm thunder 번개가 칠 때 번쩍이는 빛
+雷火 뇌화 storm ignite 번개가 떨어져 생긴 불
+光力 광력 beam heavy 빛의 세기
+日光 일광 beam dawn 해에서 오는 빛
+月光 월광 moon circle 달에서 비쳐 오는 빛
+白光 백광 nova shine 하얗게 빛나는 빛
+金光 금광 beam shine 금빛으로 반짝이는 빛
+日月 일월 star share 해와 달
+白日 백일 beam gleam 환하게 밝은 대낮
+日中 일중 beam shine 해가 높이 뜬 한낮
+日日 일일 star ink 하루하루, 날마다
+月日 월일 moon gleam 달과 날
+月中 월중 moon gleam 한 달 동안
+年月 연월 star guard 해와 달, 지나가는 세월
+年中 연중 star guard 한 해 동안
+年年 연년 star pool 해마다
+生年 생년 blossom leaf 태어난 해
+生日 생일 blossom bloom 태어난 날
+年長 연장 grove guard 나이가 더 많음
+長年 장년 grove shelter 오랜 세월
+靑年 청년 grove twin 젊은 나이의 사람
+靑山 청산 grove circle 나무가 푸르게 우거진 산
+山中 산중 ridge guard 산속
+山上 산상 ridge sweep 산의 위쪽
+山下 산하 ridge calm 산 아래
+山門 산문 wall guard 산에 있는 절의 큰 문
+山木 산목 grove guard 산에서 자라는 나무
+山土 산토 ridge dart 산에서 나는 흙
+土山 토산 ridge heavy 흙으로 된 산
+金山 금산 crystal heavy 금이 나는 산
+大山 대산 ridge comet 크고 높은 산
+小山 소산 ridge dart 작은 산
+山外 산외 ridge pierce 산의 바깥
+土木 토목 wall shelter 땅을 다듬고 다리나 길을 놓는 일
+土中 토중 ridge bind 흙 속
+國土 국토 wall shelter 나라의 땅
+大木 대목 grove shelter 큰 나무
+木門 목문 grove guard 나무로 만든 문
+木人 목인 grove twin 나무로 깎은 사람 모양
+金力 금력 crystal heavy 돈이 가진 힘
+白金 백금 crystal pierce 은백색의 귀한 금속
+金門 금문 crystal shelter 금빛으로 장식한 문
+人力 인력 ring twin 사람이 몸을 움직여 내는 힘
+力學 역학 ring heavy 힘과 물체의 움직임을 연구하는 학문
+心力 심력 ring bloom 마음을 써서 애쓰는 힘
+國力 국력 wall comet 나라가 가진 힘
+軍力 군력 blades flurry 군대의 힘
+學力 학력 scroll pool 공부해서 쌓은 실력
+大力 대력 ring heavy 아주 큰 힘
+一心 일심 ring calm 하나로 모은 마음
+中心 중심 ring guard 한가운데, 또는 가장 중요한 부분
+心中 심중 ring calm 마음속
+小心 소심 ring guard 겁이 많고 조심스러움
+心友 심우 ribbon bloom 속마음을 나누는 친구
+心學 심학 scroll pool 마음을 살피고 닦는 학문
+人心 인심 ribbon circle 사람들이 품은 마음
+民心 민심 ribbon share 백성의 마음
+外心 외심 ring pierce 삼각형의 세 꼭짓점에서 같은 거리에 있는 점
+心火 심화 blaze spark 마음속에서 치미는 화
+心門 심문 ring guard 마음의 문
+心外 심외 ring calm 생각하지 못했던 뜻밖의 일
+中止 중지 ring bind 하던 일을 도중에 그만둠
+止水 지수 spring calm 흐르지 않고 고요한 물
+光年 광년 star comet 빛이 일 년 동안 나아가는 거리
+光學 광학 beam pierce 빛의 성질을 연구하는 학문
+月下 월하 moon calm 달빛 아래
+大金 대금 crystal flurry 아주 많은 돈
+年金 연금 crystal pool 일정한 나이 등이 되면 정기적으로 받는 돈
+中年 중년 star shelter 청년과 노년 사이의 나이
+學長 학장 scroll heavy 대학의 한 단과 대학을 이끄는 사람
+三國 삼국 blades flurry 세 나라, 우리 역사에서는 고구려와 백제와 신라
+大國 대국 wall comet 영토가 넓거나 힘이 센 나라
+小國 소국 wall dart 크기가 작은 나라
+國外 국외 feather sweep 한 나라의 범위 밖
+大韓 대한 wall share 대한민국을 줄여 부르는 말
+寸心 촌심 ring leaf 작고 소중한 마음, 자기 마음을 낮추어 이르는 말
+學校 학교 scroll share 함께 배우고 가르치는 곳
+學年 학년 scroll guard 학교에서 공부하는 한 해의 단계
+學生 학생 scroll ink 학교에서 배우는 사람
+學友 학우 ribbon circle 함께 공부하는 친구
+學兄 학형 scroll twin 함께 공부하는 친구를 높여 부르는 말
+敎學 교학 scroll twin 가르치고 배움
+敎室 교실 scroll guard 학교에서 수업하는 방
+校門 교문 wall guard 학교를 드나드는 문
+校長 교장 scroll shelter 학교를 이끄는 선생님
+校友 교우 ribbon twin 같은 학교를 다니거나 나온 친구
+校外 교외 feather fan 학교 밖
+校風 교풍 feather circle 학교마다 다른 분위기나 전통
+下校 하교 feather ink 수업을 마치고 학교에서 집으로 돌아감
+大學 대학 scroll comet 고등학교를 마치고 전문 분야를 배우는 곳
+中學 중학 scroll twin 초등학교를 마친 뒤 다니는 중학교
+先生 선생 scroll bloom 먼저 배워서 다른 사람을 가르치는 분
+先人 선인 scroll guard 우리보다 앞선 시대에 살았던 사람
+先王 선왕 wall guard 지금 임금의 바로 앞 임금
+門下 문하 scroll pool 스승에게 가르침을 받는 자리
+門外 문외 wall pierce 문 밖
+大門 대문 wall shelter 집으로 들어가는 큰 문
+中門 중문 wall guard 대문과 안채 사이에 있는 문
+東門 동문 wall twin 동쪽으로 난 문
+西門 서문 wall calm 서쪽으로 난 문
+南門 남문 wall fan 남쪽으로 난 문
+北門 북문 wall bind 북쪽으로 난 문
+門生 문생 scroll ink 가르침을 받는 제자
+室外 실외 feather fan 건물의 바깥
+室長 실장 scroll guard 한 부서를 맡아 이끄는 사람
+王室 왕실 wall shelter 임금과 그 집안
+王國 왕국 wall sweep 임금이 다스리는 나라
+國王 국왕 blades heavy 한 나라를 다스리는 임금
+大王 대왕 blades comet 훌륭한 임금을 높여 부르는 말
+女王 여왕 blades sweep 여자 임금
+王女 왕녀 blossom shine 왕의 딸
+國民 국민 ribbon share 한 나라에 속한 사람들
+國學 국학 scroll pool 자기 나라의 역사와 문화를 연구하는 학문
+國軍 국군 blades flurry 나라를 지키는 군대
+軍人 군인 blades twin 군대에서 나라를 지키는 사람
+大軍 대군 blades sweep 많은 병사로 이루어진 군대
+友軍 우군 blades guard 전투에서 같은 편인 군대
+外國 외국 feather fan 자기 나라가 아닌 다른 나라
+外人 외인 feather pierce 다른 나라 사람이나 바깥사람
+韓國 한국 ribbon share 우리나라 대한민국을 줄인 말
+韓日 한일 star twin 한국과 일본
+日韓 일한 star twin 일본과 한국
+韓中 한중 star twin 한국과 중국
+中韓 중한 star twin 중국과 한국
+韓人 한인 ribbon guard 한국 사람
+中國 중국 ridge heavy 우리나라 서쪽에 있는 나라
+民國 민국 ribbon guard 국민이 주인인 나라
+人民 인민 ribbon fan 나라를 이루는 사람들
+母國 모국 ribbon share 자기가 태어나고 자란 나라
+父母 부모 ribbon share 아버지와 어머니
+父女 부녀 ribbon twin 아버지와 딸
+母女 모녀 blossom circle 어머니와 딸
+兄弟 형제 blades twin 형과 아우
+父兄 부형 ribbon guard 아버지와 형, 또는 학생의 보호자
+兄長 형장 ribbon guard 형을 높여 부르는 말
+長女 장녀 blossom bloom 맏딸
+女人 여인 blossom circle 어른 여자
+友人 우인 ribbon bloom 친구를 뜻하는 말
+大人 대인 ring heavy 몸과 마음이 자란 어른
+小人 소인 ring dart 작은 사람 또는 자신을 낮춰 이르는 말
+人生 인생 star bloom 사람이 살아가는 한평생
+生人 생인 spring leaf 살아 있는 사람
+生母 생모 blossom bloom 자기를 낳은 어머니
+生父 생부 ribbon guard 자기를 낳은 아버지
+生長 생장 grove bloom 살아 있는 것이 자라남
+長生 장생 grove share 오래도록 삶
+一生 일생 grove circle 태어나서 살아가는 한평생
+生生 생생 grove leaf 끊임없이 새로 생겨남
+人人 인인 ribbon fan 사람마다
+萬人 만인 ribbon sweep 아주 많은 사람, 모든 사람
+萬年 만년 star share 만 년, 아주 오랜 세월
+萬一 만일 star guard 혹시 일어날지 모르는 경우
+一萬 일만 star comet 천이 열인 수
+一日 일일 beam ink 하루 또는 달의 첫째 날
+一月 일월 moon ink 한 해의 첫 번째 달
+一寸 일촌 ribbon guard 부모와 자식 사이의 촌수
+三寸 삼촌 ribbon twin 나와 부모님의 형제자매 사이의 촌수
+四寸 사촌 ribbon circle 부모님의 형제자매가 낳은 자녀와 나의 사이
+六寸 육촌 ribbon bloom 부모님 사촌의 자녀와 나의 사이
+八寸 팔촌 ribbon share 부모님 육촌의 자녀와 나의 사이
+大小 대소 ring twin 큰 것과 작은 것
+中小 중소 ring guard 중간 크기와 작은 크기
+大中 대중 ring heavy 큰 것과 중간 크기
+上下 상하 ring twin 위와 아래
+上中 상중 ring heavy 위와 가운데
+中下 중하 ring calm 가운데와 아래
+上水 상수 spring bloom 마실 수 있게 깨끗이 한 수돗물
+下水 하수 wave sweep 쓰고 난 물이나 빗물이 흘러가는 물길
+水下 수하 wave bind 물 아래
+上山 상산 ridge heavy 산으로 올라감
+下山 하산 ridge fan 산에서 내려옴
+上人 상인 ring guard 덕이 높은 스님
+下人 하인 ring calm 옛날 남의 집에서 심부름하던 사람
+上王 상왕 wall guard 자리를 물려준 임금
+王上 왕상 wall guard 임금을 높여 이르는 말
+長大 장대 ridge heavy 길고 큼
+長兄 장형 ribbon guard 맏형
+東西 동서 feather twin 동쪽과 서쪽
+南北 남북 gale twin 남쪽과 북쪽
+東南 동남 feather sweep 동쪽과 남쪽 사이의 방향
+東北 동북 storm shock 동쪽과 북쪽 사이의 방향
+西南 서남 feather circle 서쪽과 남쪽 사이의 방향
+西北 서북 gale squall 서쪽과 북쪽 사이의 방향
+南東 남동 feather fan 남쪽과 동쪽 사이의 방향
+南西 남서 feather twin 남쪽과 서쪽 사이의 방향
+北東 북동 storm thunder 북쪽과 동쪽 사이의 방향
+北西 북서 gale fan 북쪽과 서쪽 사이의 방향
+北上 북상 gale heavy 북쪽으로 올라감
+南下 남하 feather sweep 남쪽으로 내려감
+中東 중동 ridge fan 아시아 서쪽과 아프리카 북동쪽에 걸친 지역
+東山 동산 ridge guard 동쪽에 있는 산
+西山 서산 beam calm 서쪽에 있는 산
+南山 남산 grove guard 남쪽에 있는 산
+北山 북산 ridge heavy 북쪽에 있는 산
+中外 중외 feather twin 안과 밖
+`;
+  for(const line of list.trim().split('\n')){
+    const [key,name,shape,move,...meaning]=line.split(' ');
+    add(key,name,shape,move,meaning.join(' '));
+  }
+  // 달과 날짜, 햇수, 큰 수. 천체의 수와 별자리 모양도 숫자를 따라 바뀐다.
+  const digits='一二三四五六七八九十', sounds='일이삼사오육칠팔구십';
+  const days=['하루','이틀','사흘','나흘','닷새','엿새','이레','여드레','아흐레','열흘'];
+  const months=['일월','이월','삼월','사월','오월','유월','칠월','팔월','구월','시월'];
+  const tactics=['ink','twin','fan','calm','bloom','guard','flurry','shock','circle','sweep'];
+  for(let i=0;i<10;i++){
+    const d=digits[i], n=i+1, sound=sounds[i];
+    if(i>0){
+      add(d+'月',months[i],'moon',tactics[i],'한 해의 '+n+'번째 달');
+      add(d+'日',sound+'일','beam',tactics[(i+1)%10],days[i]+', 또는 달의 '+n+'번째 날');
+      if(i<9)add(d+'十',sound+'십','ring',tactics[(i+2)%10],'10이 '+n+'개인 수, '+(10*n));
+      add(d+'萬',sound+'만','star',tactics[(i+3)%10],'만이 '+n+'개인 수, '+n+'만');
+    }
+    if(i<9) add('十'+d,'십'+sound,'star',tactics[i],'열에 '+n+'을 더한 수, '+(10+n));
+    add(d+'年',sound+'년','star',tactics[(i+6)%10],n+'년 동안, 달로는 '+n*12+'개월');
+  }
+  const all=Object.values(words);
+  function known(s){
+    if(!Array.isArray(s.spellbook))return [];
+    const learned=new Set(s.learned);
+    return [...new Set(s.spellbook)].filter(k=>typeof k==='string'&&words[k]&&[...k].every(c=>learned.has(c)));
+  }
+  function discover(s,key){
+    if(!words[key]||![...key].every(c=>s.learned.includes(c)))return false;
+    const found=known(s);
+    if(found.includes(key))return false;
+    s.spellbook=[key,...found];
+    return true;
+  }
+  function unavailable(b,key){
+    const h=words[key];
+    if(!b)return '전투에서 사용해요';
+    if(b.support)return '다음 턴에 사용해요';
+    if(b.cds[key])return b.cds[key]+'턴 뒤에 사용해요';
+    if(b.ink<h.cost)return '먹물 '+(h.cost-b.ink)+'칸 부족';
+    return '';
+  }
+  function lock(s,b,key){
+    if(!known(s).includes(key))return '먼저 조합해 보세요';
+    return unavailable(b,key);
+  }
+  window.WORDS={words,all,shapes,known,discover,lock,unavailable};
+})();
+
+</script>
+<script>
+// 3D 전투 카메라와 매 프레임 같은 좌표로 투영한다. 도감에서도 같은 궤적을 재생한다.
+(() => {
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const {sin,cos,PI}=Math, tau=PI*2;
+  const sat=x=>Math.min(1,Math.max(0,x));
+  const ease=x=>sat(x)**2*(3-2*sat(x));
+  const rand=i=>{const n=sin(17.218*i+53.7)*4158.67;return n-Math.floor(n)};
+  const inks={
+    blaze:['#b91b1e','#ff6120','#ffdb4b'],vent:['#772644','#ff4d1c','#ffd64a'],fireline:['#ba2315','#ff8533','#ffef95'],
+    wave:['#124eb3','#00bfff','#92fff5'],spring:['#007b91','#28d8bf','#cdffef'],rain:['#2744c6','#57adff','#d9ffff'],
+    gale:['#006977','#3edabb','#cbfff0'],feather:['#216692','#80e5e6','#eefff4'],storm:['#5321a9','#b06cff','#fff492'],
+    beam:['#d86824','#ffb830','#fffccc'],moon:['#5136b5','#9b9bff','#ccffff'],nova:['#335ec6','#5de2ff','#ffffff'],
+    ridge:['#703e42','#d58a4c','#ffcf83'],wall:['#713539','#dd8e36','#ffe783'],crystal:['#7d508e','#ff9e50','#ffe5a7'],
+    blades:['#6f3655','#ffc473','#fff9dd'],grove:['#22612e','#50ce64','#ebff80'],blossom:['#b1286b','#ff8baf','#fff4d2'],
+    scroll:['#231c49','#68cbd9','#fff7c8'],ring:['#9c3657','#ff9861','#ffee98'],ribbon:['#a02780','#ff739c','#ffffb3'],star:['#5032a2','#a980ff','#fff7bc']
+  };
+  const basic={火:'blaze',水:'wave',雷:'storm',風:'gale',木:'grove',金:'blades',土:'ridge',日:'beam',白:'nova',光:'nova'};
+  function single(ch) {
+    const h=DATA.HANJA[ch];return {...h,shape:basic[h.el]||'scroll'};
+  }
+  function size(cv,w,h){
+    const scale=Math.min(2,devicePixelRatio||1,Math.sqrt(1500000/(w*h)));
+    if(cv.width!==Math.round(w*scale)||cv.height!==Math.round(h*scale)){
+      cv.width=Math.max(1,Math.round(w*scale));cv.height=Math.max(1,Math.round(h*scale));
+    }
+    const c=cv.getContext('2d');c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,w,h);
+    return c;
+  }
+  function render(c,h,ch,from,to,r,k,book){
+    const strong=!!h.key,kind=h.shape,[dark,mid,lit]=inks[kind],white='#fffef4';
+    const seed=ch.charCodeAt(0)*3+ch.charCodeAt(ch.length-1)*13;
+    const v=rand(seed), count='一二三四五六七八九十'.indexOf(ch[0])+1;
+    const t=ease((k-.08)/.56),end=sat((k-.64)/.36),life=1-ease((k-.77)/.23);
+    const dx=to.x-from.x,dy=to.y-from.y;
+    const dist=Math.max(.1,Math.hypot(dx,dy)),angle=Math.atan2(dy,dx);
+    const unit=Math.min(r,dist*.39), len=dist/unit;
+    if(!(unit>0))return;
+    c.save();
+    c.translate(from.x,from.y);c.rotate(angle);c.scale(unit,unit);
+    const dot=(x,y,w,col,b=w,a=0)=>{
+      c.fillStyle=col;c.beginPath();c.ellipse(x,y,Math.abs(w),Math.abs(b),a,0,tau);c.fill();
+    };
+    const glow=(x,y,w,col)=>{
+      if(w<=0)return;
+      const g=c.createRadialGradient(x,y,0,x,y,w);
+      g.addColorStop(0,col+'ca');g.addColorStop(.4,col+'61');g.addColorStop(1,col+'00');dot(x,y,w,g);
+    };
+    const stroke=(col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.stroke()};
+    const fill=col=>{c.fillStyle=col;c.fill()};
+    const poly=(p,col,outline)=>{
+      c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();fill(col);if(outline)stroke(outline,.016);
+    };
+    const line=(p,col,w)=>{c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));stroke(col,w)};
+    const arc=(x,y,r,a,b,color,w)=>{c.beginPath();c.arc(x,y,r,a,b);stroke(color,w)};
+    const sparkle=(x,y,a,col)=>{
+      poly([[x-a,y],[x-a*.17,y-a*.17],[x,y-a*1.47],[x+a*.18,y-a*.18],[x+a,y],[x+a*.17,y+a*.17],[x,y+a*1.47],[x-a*.17,y+a*.17]],col);
+    };
+    const flame=(x,y,w,l,a,phase)=>{
+      c.save();c.translate(x,y);c.rotate(a);
+      for(let j=0;j<4;j++){
+        const s=w*(1-j*.21),b=sin(phase+j*.7)*s,h=l*(1-j*.15);
+        c.beginPath();c.moveTo(0,s*.66);
+        c.bezierCurveTo(-s*1.3,s*.42,-s,-h*.38,-s*.6,-h*.67);
+        c.quadraticCurveTo(-s*.4,-h*.38,-s*.21,-h*.44);
+        c.bezierCurveTo(-s*.13,-h*.69,b,-h*.82,b*.7,-h);
+        c.bezierCurveTo(b*.1+s*.8,-h*.67,s*.28,-h*.5,s*.61,-h*.33);
+        c.lineTo(s*.85,-h*.5);c.quadraticCurveTo(1.23*s,s*.55,0,s*.66);
+        fill([dark,mid,lit,white][j]);
+      }
+      c.restore();
+    };
+    c.lineJoin='round';c.lineCap='round';
+    const scale=strong?.91+.09*v:.61;
+    // 첫 붓자리에서 두 글자가 결합하며 인장이 열린다.
+    const sigil=(1-ease((k-.32)/.38))*ease(k/.09);
+    if(sigil>0){
+      c.save();c.globalAlpha=sigil;c.rotate(-angle);
+      const radius=(.44+.27*t)*scale;
+      glow(0,0,1.45*scale,mid);
+      arc(0,0,radius,0,tau,lit,.038);
+      for(let i=0;i<8;i++){
+        const a=i*tau/8+k*2;
+        arc(0,0,radius+.074,a,a+.55,white,.021);
+      }
+      dot(0,0,radius*.91,dark+'dd');
+      c.font='900 '+(strong?.36:.45)+'px "Noto Serif KR",serif';
+      c.fillStyle=white;c.textAlign='center';c.textBaseline='middle';c.fillText(ch,0,.022);
+      c.restore();
+    }
+    const x=t*len, arcY=-(.13+.19*v)*sin(t*PI);
+    c.save();c.globalAlpha=life*ease(k/.16);c.translate(x,arcY);
+    c.scale(scale,scale);const back=Math.min(x/scale,4.4);
+    glow(0,0,1.42,mid);
+    if(kind==='blaze'){
+      // 火는 손바닥 크기 불씨, 火力은 속도에 따라 길어지는 불기둥.
+      if(strong){
+        for(let j=0;j<3;j++){
+          const w=(.62-j*.15)*(1+.23*sin(12*k));
+          const track=side=>Array.from({length:38},(_,i)=>{
+            const u=i/37;
+            return [-u*back,side*w*(1-u)**.68*(.86+.16*sin(u*17-k*26))+.13*u*sin(15*u-24*k+j)];
+          });
+          poly([...track(1),...track(-1).reverse()],[dark,mid,lit][j]);
+        }
+        for(let i=0;i<18;i++){
+          const u=rand(i+seed),l=.53+rand(i)*.72;
+          flame(-back*u,(i%2?1:-1)*(.42+.16*sin(i+k*22))*(1-u),.19*(1-u*.55),l,-1.2-(i%2)*.63,k*35+i);
+        }
+        for(let j=0;j<3;j++)arc(-.2,0,.76+.11*j,-.83+j*.1,.73-j*.1,[lit,white,mid][j],.04);
+      }
+      flame(0,0,.66,strong?2.2:1.28,-PI/2,k*23);
+      dot(.11,0,.34,white,.25);
+    }else if(kind==='wave'&&strong){
+      // 파도의 안쪽 빈 공간, 말려 올라가는 흰 물마루와 포말을 분리한다.
+      c.save();c.rotate(-angle);c.translate(-.2,.14);
+      const swell=.68+.34*sin(PI*t*.92)+end*.36;c.scale(swell,swell);
+      const wave=(off,s)=>{
+        c.save();c.translate(-off,.13*off);c.scale(s,s);
+        const g=c.createLinearGradient(0,-1.6,0,.85);
+        [white,lit,mid,dark].forEach((a,i)=>g.addColorStop([0,.25,.58,1][i],a));
+        c.beginPath();c.moveTo(-3,.58);c.bezierCurveTo(-1.55,.53,-1.7,-1.16,-.47,-1.48);
+        c.bezierCurveTo(.35,-1.7,1.03,-1.16,.82,-.45);
+        c.bezierCurveTo(.52,-1.07,-.32,-.67,-.09,-.07);
+        c.quadraticCurveTo(.13,.49,1.13,.44);
+        c.quadraticCurveTo(-.6,1.03,-3,.58);fill(g);stroke('#bdf9ff',.023);
+        for(let j=0;j<6;j++){
+          c.beginPath();c.moveTo(-2.58+j*.23,.64);c.bezierCurveTo(-1.24,.39,-1.48+j*.15,-1.2+j*.09,-.41+j*.046,-1.32+j*.081);
+          stroke(j%2?'#207ce0':'#adffff',j%2?.027:.042);
+        }
+        for(let i=0;i<30;i++){
+          const a=-2.65+i*.084;
+          const X=-.03+.92*cos(a),Y=-.52+.94*sin(a);
+          dot(X,Y,.12+.07*sin(i+k*17),i%2?white:'#c6fcff');
+          const d=.16+.39*rand(i);
+          dot(X+d*cos(a)+k*.14,Y+d*sin(a),.016+rand(i+1)*.035,white);
+        }
+        for(let j=0;j<15;j++)dot(-1.68+.17*j,.54+.09*sin(j+k*20),.109,white,.053);
+        c.restore();
+      };
+      wave(1.27,.62);wave(0,1);c.restore();
+    }else if(['vent','fireline','ridge','wall','crystal'].includes(kind)){
+      c.rotate(-angle);
+      const lava=kind==='vent'||kind==='fireline';
+      for(let i=-3;i<=3;i++){
+        const f=ease((k-.19-Math.abs(i)*.064)/.22);
+        const height=(.98+.85*rand(i+seed))*(kind==='vent'?1-.19*Math.abs(i):1)*f;
+        const u=i*.32,y=.7-height,lean=i*.093;
+        if(kind==='fireline'){
+          flame(u,.42,.28,height*.86,lean-.22,k*23+i);continue;
+        }
+        const top=u+lean;
+        if(kind==='wall'){
+          for(let a=0;a<4;a++) {
+            const l=y+height*a/4;
+            poly([[u-.17,l],[u+.17,l],[u+.17,l+height*.24],[u-.17,l+height*.24]],a%2?dark:mid,lit);
+          }
+        }else{
+          poly([[u-.34,.66],[top-.14,y+.27],[top,y],[top+.21,y+.21],[u+.27,.66]],dark,lit);
+          poly([[u-.34,.66],[top-.14,y+.27],[top,y],[u-.02,.55]],mid);
+          poly([[top-.14,y+.27],[top,y],[top+.21,y+.21],[top+.05,y+.34]],lit);
+        }
+        if(lava)flame(top,y+.09,.17,(.62+rand(i)*.8)*f,lean,k*22+i);
+      }
+      if(lava)for(let i=0;i<19;i++){
+        const age=(rand(i)+k*1.8)%1;
+        dot((rand(i+1)-.5)*age*3,-.6-4.3*age*(1-age),.05+rand(i)*.04,lit);
+      }
+    }else if(kind==='gale'){
+      c.rotate(-angle);const H=strong?2.45:1.79;
+      for(let i=0;i<10;i++){
+        const u=i/9,y=.76-u*H,W=(.19+.97*u)*(.93+.13*sin(k*21+u*4)),a=k*16+i*.84;
+        const off=.2*sin(u*4+k*6);
+        dot(off,y,W,mid+'33',W*.21);
+        c.beginPath();c.ellipse(off,y,W,W*.24,-.17,a,a+4.24);
+        stroke(dark,.108);stroke(i%3?lit:white,.066);
+        const j=a+2;
+        dot(off+W*1.31*cos(j),y-.32*sin(j),.118,i%2?'#e2ff85':white,.041,j);
+      }
+    }else if(kind==='storm'){
+      for(let j=0;j<3;j++){
+        const pts=Array.from({length:16},(_,i)=>{
+          const u=i/15,q=rand(Math.floor(k*13)*101+i+j*61);
+          return [j?(j===1?1:-1)*.92*(1-u)+(.5-q)*.43:-back*(1-u),j?-2.39*(1-u)+(q-.5)*.28:(q-.5)*.6*sin(u*PI)];
+        });
+        line(pts,dark,.18);line(pts,mid,.108);line(pts,white,.05);
+        for(const i of [4,9]){
+          const [a,b]=pts[i];line([[a,b],[a+.3,b-.33],[a+.36,b-.21],[a+.72,b-.52]],lit,.024);
+        }
+      }
+      sparkle(0,0,.58,white);
+    }else if(kind==='grove'||kind==='blossom'){
+      c.rotate(-angle);
+      for(let j=-2;j<=2;j++){
+        const size=(1.3+rand(j+seed)*.66)*(.64+.36*t),a=j*.39+.13*sin(8*k+j);
+        c.save();c.translate(0,.67);c.rotate(a);
+        c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-.23,-size*.52,0,-size);stroke(dark,.082);stroke(mid,.041);
+        for(let i=0;i<6;i++)dot((i%2?1:-1)*.14-.09,-size*(.22+i*.12),.21,i%2?mid:lit,.074,i%2?-.64:.64);
+        if(kind==='blossom'){
+          for(let i=0;i<5;i++){const r=tau*i/5+k;dot(.16*cos(r),-size+.16*sin(r),.17,i%2?lit:mid,.1,r)}
+          dot(0,-size,.084,'#ffd764');
+        }
+        c.restore();
+      }
+    }else if(kind==='beam'||kind==='nova'||kind==='moon'||kind==='star'){
+      const n=count||Math.floor(6+v*6);
+      if(kind==='beam'||kind==='nova'){
+        for(const [w,col] of [[.22,mid],[.083,white]])line([[-back,0],[0,0]],col,w);
+        for(let i=0;i<12;i++){
+          const a=i*PI/6+k*2, l=i%2?.83:1.23;
+          poly([[0,0],[l*cos(a),l*sin(a)],[.5*cos(a+.18),.5*sin(a+.18)]],i%2?mid:lit);
+        }
+        dot(0,0,.44,white);
+      }else if(kind==='moon'){
+        c.save();c.rotate(k*3);
+        c.beginPath();c.arc(0,0,.95,-1.33,1.33,true);
+        c.bezierCurveTo(-.74,.63,-.73,-.63,.227,-.923);fill(lit);stroke(white,.04);
+        c.restore();
+      }
+      const points=[];
+      for(let i=0;i<n;i++){
+        const a=i*tau/n+k*2,v=kind==='star'?.89:1.03;
+        const p=[v*cos(a),v*sin(a)];points.push(p);sparkle(...p,.145,white);
+      }
+      if(kind==='star'){line(points.concat([points[0]]),lit,.028);sparkle(0,0,.63,white)}
+    }else if(kind==='blades'||kind==='scroll'){
+      for(let i=0;i<(strong?3:1);i++){
+        c.save();c.rotate(k*5+i*2.1);
+        c.beginPath();c.moveTo(-1.33,.34);c.bezierCurveTo(-1,-.83,.74,-1.67,1.23,-.29);
+        c.bezierCurveTo(.47,-.99,-.46,-.4,-1.33,.34);
+        fill(i===1?mid:dark);stroke(lit,.055);
+        arc(0,0,1.11,-2.84,-.72,white,.034);
+        c.restore();
+      }
+    }else if(kind==='ring'){
+      const n=count||5;
+      for(let i=0;i<n;i++)arc(0,0,.27+i/n*.92,k*5+i,k*5+i+5.3,i%2?lit:white,.047);
+      sparkle(0,0,.46,lit);
+    }else{
+      for(let i=0;i<(strong?4:2);i++){
+        const pts=Array.from({length:27},(_,j)=>[-j*back/26,.49*sin(k*14+j*.21+i*1.8)*sin(j*.11)]);
+        line(pts,i%2?lit:mid,.12);line(pts,white,.022);
+      }
+      if(kind==='feather'){
+        for(let i=0;i<9;i++)dot(-i*.21,.38*sin(i+k*13),.29,lit,.068,-.55);
+      }else if(kind==='ribbon'){
+        for(let j=0;j<2;j++)dot(0,0,.61,j?white:lit,.19,j?.81:-.81);
+      }else{
+        dot(0,-.12,.4,mid,.58,-.59);dot(.09,-.19,.26,lit,.38,-.59);dot(.15,-.23,.12,white);
+      }
+    }
+    c.restore();
+    // 잔광은 낱말마다 고정된 방향으로 흩어지고, 파편은 포물선을 그린다.
+    if(k>.14){
+      c.globalAlpha=life*ease(k/.23);
+      for(let i=0;i<(strong?39:14);i++){
+        const u=(k*1.45+rand(seed+i))%1,a=rand(seed-i)*tau;
+        const z=(strong?1.38:.83)*u,trail=Math.min(x,3)*u;
+        const px=x-trail+cos(a)*z,py=arcY+sin(a)*z+(kind==='blaze'?-1:.3)*u*u;
+        const w=(.02+rand(i)*.055)*(1-u);
+        if(i%5)dot(px,py,w,i%2?lit:mid,w*1.85,a);
+        else sparkle(px,py,w*2,white);
+      }
+    }
+    if(end>0){
+      c.translate(len,0);
+      c.globalAlpha=1-end;glow(0,0,scale*1.58,lit);
+      for(let i=0;i<(strong?30:14);i++){
+        const a=tau*rand(seed+i),s=scale*(1.35+rand(i+42))*end;
+        const x=cos(a)*s,y=sin(a)*s+end*end*.77;
+        line([[x*.83,y*.79],[x,y]],i%2?lit:mid,.047);
+        if(i%3===0)sparkle(x,y,.14*(1-end),white);
+      }
+      arc(0,0,.14+scale*1.69*end,0,tau,lit,.08*(1-end));
+    }
+    c.restore();
+  }
+  function preview(canvas,h) {
+    let frame=0,start=performance.now();
+    const stop=()=>{cancelAnimationFrame(frame);canvas.width=1;canvas.height=1};
+    function step(now){
+      if(!canvas.isConnected)return;
+      const w=canvas.clientWidth,y=canvas.clientHeight;
+      if(!w||!y)return;
+      const c=size(canvas,w,y),age=(now-start)/1700;
+      // 충돌 후 빈 화면이 되면 인장부터 살짝 다시 펼쳐 대표 장면에 멈춘다.
+      const t=reduced?.48:age<=1?age:.48*ease((age-1)/.45);
+      render(c,h,h.key,{x:w*.12,y:y*.57},{x:w*.81,y:y*.57},Math.min(y*.275,w*.167),t,true);
+      if(!reduced&&age<1.45)frame=requestAnimationFrame(step);
+    }
+    step(start);return stop;
+  }
+  function play(hero,targets,ch){
+    const h=WORDS.words[ch]||single(ch),combo=!!h.key;
+    const cue={火:'fire',水:'water',風:'wind',雷:'thunder',木:'leaf',金:'crit',光:'buff'};
+    if(combo)AU.play(cue[h.el]||'cast');
+    if(reduced)return Promise.resolve();
+    const cv=document.createElement('canvas');cv.className='castArt';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+    const duration=combo?1.15:.81;
+    if(combo)BATTLE_ART.weave(hero,targets,h,duration,inks[h.shape]);
+    else BATTLE_ART.cast(hero,targets,h.el);
+    return new Promise(resolve=>{
+      let hit=false;
+      ENGINE.tween(duration,k=>{
+        const c=size(cv,innerWidth,innerHeight),r=Math.min(108,innerHeight*.138,innerWidth*.128);
+        const start=ENGINE.toScreen(hero,.58);
+        const pts=targets.map(o=>ENGINE.toScreen(o,.53));
+        if(combo){
+          c.fillStyle='rgba(12,15,45,'+(.24*sin(k*PI))+')';c.fillRect(0,0,innerWidth,innerHeight);
+        }
+        // 파도와 소용돌이는 한 덩어리로 밀려오고, 낙뢰는 표적별로 갈라진다.
+        const shared=['wave','gale','fireline','vent','wall'].includes(h.shape);
+        const goals=shared?[pts.reduce((p,t)=>({x:p.x+t.x/pts.length,y:p.y+t.y/pts.length}),{x:0,y:0})]:pts;
+        for(const p of goals)render(c,h,ch,start,p,r*(shared&&pts.length>1?1.25:1),k,false);
+        if(!hit&&k>=.64){hit=true;resolve()}
+      }).then(()=>{cv.remove();resolve()});
+    });
+  }
+  window.INK_ART={preview,play,color:h=>inks[h.shape][1],supports:ch=>!!WORDS.words[ch]||!!basic[DATA.HANJA[ch]?.el]};
+})();
+
+</script>
+<script>
+// 도감과 전투가 같은 조합기를 사용한다. 글자 선택은 무료이고 실제 주문만 먹물을 쓴다.
+(() => {
+  const {words,all,known,discover,lock}=WORDS;
+  const H=DATA.HANJA;
+  function open({s,b,modal,closeModal,save,cast,after,trial}) {
+    const found=()=>known(s);
+    const letters=Array.from(new Set([...s.deck,...s.learned])).filter(c=>H[c]&&s.learned.includes(c));
+    const possible=all.filter(h=>[...h.key].every(c=>letters.includes(c)));
+    const m=modal(`<section class="codex" role="dialog" aria-label="단어마법" aria-modal="true">
+      <header><button data-tab="mix">조합하기</button><button data-tab="list">마법도감 <span></span></button>
+      <small></small><button id="wordClose" aria-label="닫기">닫기</button></header>
+      <div class="cabinet"><div class="wordTools"></div><div class="tiles"></div></div>
+      <article><div class="theatre"><canvas aria-hidden="true"></canvas><div class="formula"></div></div>
+        <div class="inscription" aria-live="polite"></div><div class="wordActions"></div></article>
+    </section>`,'codexModal');
+    const $=sel=>m.querySelector(sel), grid=$('.tiles'), tools=$('.wordTools');
+    const tip=$('.inscription'), slots=$('.formula'), buttons=$('.wordActions');
+    let selection='',active=null,tab='mix',clue='',filter='all',stop=()=>{};
+    const close=()=>{stop();closeModal(m);after?.()};
+    function free(){
+      const owned=new Set(found());
+      return possible.filter(h=>!owned.has(h.key));
+    }
+    const button=(id,name,disabled=false)=>'<button id="'+id+'"'+(disabled?' disabled':'')+'>'+name+'</button>';
+    function header(){
+      for (const t of m.querySelectorAll('[data-tab]'))t.setAttribute('aria-pressed',t.dataset.tab===tab);
+      $('header span').textContent=found().length+'/'+all.length;
+      $('header small').textContent=trial?'연습 · 저장 안 됨':('지금 발견 가능 '+free().length+'개');
+    }
+    function tile(c){
+      const h=H[c];
+      return `<button data-letter="${c}" aria-pressed="${selection.includes(c)}"><b>${c}</b>${h.hun} ${h.eum}</button>`;
+    }
+    function showList(){
+      const keys=found();
+      const filtered=keys.filter(k=>filter==='all'||(filter==='ready'?!WORDS.unavailable(b,k):words[k].all));
+      grid.classList.toggle('catalog',tab==='list');
+      if(tab==='list'){
+        tools.innerHTML=[['all','전체'],['area','전체 공격'],...(b?[['ready','지금 사용']]:[])].map(([v,n])=>
+          `<button data-sort="${v}" aria-pressed="${filter===v}">${n}</button>`).join('');
+        grid.innerHTML=filtered.map(k=>`<button data-word="${k}" aria-pressed="${active?.key===k}" style="--hue:${INK_ART.color(words[k])}">
+          <b>${k}</b>${s.pinnedSpell===k?'★ ':''}${words[k].name}<small>먹물 ${words[k].cost}</small></button>`).join('')||
+          '<p>'+(keys.length?'여기에 맞는 주문이 없어요.':'발견한 마법이 없어요. 조합하기에서 글자를 둘 골라 보세요.')+'</p>';
+      }else{
+        tools.innerHTML='<span>배운 한자 '+letters.length+'자</span>'+button('clue','힌트',!free().length)+button('erase','다시');
+        grid.innerHTML=letters.map(tile).join('')||'<p>한자를 배우면 여기에서 조합할 수 있어요.</p>';
+      }
+    }
+    function writeResult(newWord){
+      const h=active,k=h.key, blocked=lock(s,b,k);
+      slots.innerHTML=`<button id="replay" aria-label="연출 다시 보기">${newWord?'✦ 새 마법 발견':'▶ 다시 보기'}</button>`;
+      tip.innerHTML=`<h3><b>${k}</b> ${h.name} <small>먹물 ${h.cost} · 위력 ${h.pow}${h.hits?'×'+h.hits:''}</small></h3>
+        <p>${h.meaning}</p><p class="benefits">${h.motif} · ${h.desc}</p>`;
+      buttons.innerHTML=button('pinWord',s.pinnedSpell===k?'★ 고정됨':'☆ 고정')+
+        (b?button('castWord',blocked||'두 글자 쓰기',!!blocked):button('mixMore','더 조합하기'));
+      $('#pinWord').onclick=()=>{
+        s.pinnedSpell=s.pinnedSpell===k?null:k;save();AU.play('click');
+        $('#pinWord').textContent=s.pinnedSpell===k?'★ 고정됨':'☆ 고정';
+        if(tab==='list')showList();
+      };
+      if(b)$('#castWord').onclick=()=>{
+        if(lock(s,b,k))return;
+        close();cast(k);
+      };
+      else $('#mixMore').onclick=()=>reset('mix');
+      const replay=()=>{stop();stop=INK_ART.preview($('canvas'),h)};
+      $('#replay').onclick=replay;
+      replay();
+    }
+    function display(message='',fresh=false){
+      stop();header();
+      for(const btn of grid.querySelectorAll('button'))btn.setAttribute('aria-pressed',btn.dataset.word?active?.key===btn.dataset.word:selection.includes(btn.dataset.letter));
+      if(active){writeResult(fresh);return}
+      if(tab==='list'){
+        slots.replaceChildren();
+        tip.innerHTML='<h3>'+(found().length?'다른 목록도 살펴봐요':'첫 마법을 찾아볼까요?')+'</h3><p>글자 두 개를 골라 합치면 이곳에 기록돼요.</p>';
+        buttons.innerHTML=button('mixMore','조합하러 가기');
+        $('#mixMore').onclick=()=>reset('mix');
+        return;
+      }
+      const empty=selection.length===0;
+      slots.innerHTML=[0,1].map(i=>`<button data-slot="${i}" aria-label="${i+1}번째 글자 비우기">${selection[i]||'?'}</button>`).join('<span>＋</span>');
+      const pair=selection.length===2;
+      const readings=[...selection].map(c=>H[c].hun+' '+H[c].eum).join(' ＋ ');
+      tip.innerHTML='<h3>'+(readings||'어떤 마법이 될까?')+'</h3><p>'+
+        (message||clue||(pair?'합치기를 눌러 낱말을 확인해요.':empty?'글자 두 개를 순서대로 골라요. 같은 글자도 두 번 고를 수 있어요.':'다음 글자를 골라 보세요.'))+'</p>'+
+        '<p class="benefits">'+(trial?'연습에서 찾은 마법은 모험에 저장되지 않아요.':!possible.length?'한자를 더 배워서 돌아와요.':'발견은 무료예요. 전투에서 두 글자를 다 쓰면 먹물이 들어요.')+'</p>';
+      buttons.innerHTML=button('reverseWord','순서 바꾸기',!pair)+button('compose','합치기',!pair);
+      $('#reverseWord').onclick=()=>{selection=[...selection].reverse().join('');clue='';display()};
+      $('#compose').onclick=()=>{
+        if(!words[selection]){
+          AU.play('click');display('아직 이 조합에는 주문이 없어요. 다른 짝이나 반대 순서로 해 봐요.');return;
+        }
+        const fresh=discover(s,selection);
+        if(fresh)save();
+        active=words[selection];
+        AU.play(fresh?'learn':'click');display('',fresh);
+      };
+    }
+    function reset(mode){
+      tab=mode;selection='';clue='';filter='all';active=mode==='list'?words[found()[0]]:null;
+      showList();grid.scrollTop=0;display();
+    }
+    grid.onclick=e=>{
+      const t=e.target.closest('button');if(!t)return;
+      if(t.dataset.letter){
+        if(active){selection='';clue=''}
+        active=null;selection=selection.length===2?selection[0]+t.dataset.letter:selection+t.dataset.letter;
+        AU.play('stroke',selection.length);
+      }else{active=words[t.dataset.word];AU.play('click')}
+      display();
+    };
+    tools.onclick=e=>{
+      const t=e.target.closest('button');if(!t)return;
+      if(t.dataset.sort){filter=t.dataset.sort;showList();grid.scrollTop=0;active=words[grid.querySelector('[data-word]')?.dataset.word];display();return}
+      if(t.id==='erase'){selection='';active=null;clue='';display();return}
+      if(t.id==='clue'){
+        const left=free();
+        const matches=left.filter(h=>h.key[0]===selection[0]&&h.key!==active?.key);
+        const pool=matches.length?matches:left;
+        if(!pool.length)return;
+        const h=pool[Math.floor(Math.random()*pool.length)];
+        selection=h.key[0];active=null;clue='힌트 · '+h.meaning+' (둘째 글자는 ‘'+H[h.key[1]].eum+'’)';display();
+      }
+    };
+    slots.onclick=e=>{
+      const t=e.target.closest('[data-slot]');if(!t)return;
+      selection=[...selection].filter((_,i)=>i!==+t.dataset.slot).join('');clue='';display();
+    };
+    for(const t of m.querySelectorAll('[data-tab]'))t.onclick=()=>reset(t.dataset.tab);
+    $('#wordClose').onclick=close;m.onkeydown=e=>{if(e.key==='Escape')close()};
+    reset('mix');$('#wordClose').focus({preventScroll:true});
+  }
+  window.WORD_BOOK={open};
+})();
+
+</script>
+<script>
 // 같은 분류표를 선택창과 교체 도감, 행동 판정에서 함께 쓴다.
 (() => {
   const D = window.DATA;
@@ -13360,12 +14233,11 @@ ${g.nameOf(id)}의 다음 대사:`;
   ].map(([name,color,kinds,path]) => ({name,color,kinds:kinds.split(' '),
     icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'}));
   const group = c => groups.find(g => g.kinds.includes(D.HANJA[c].k));
-  const attack = c => c === '水力' || group(c) === groups[0];
-  const surge = {k:'atk',el:'水',name:'수력',cost:4,pow:38,all:1,desc:'흐르는 물의 힘으로 모든 적을 치고, 다음 한 번의 피해를 줄여요. 두 글자를 다 쓰면 먹물이 들어요.'};
-  const spell = c => c === '水力' ? surge : D.HANJA[c];
+  const attack = c => !!WORDS.words[c] || group(c) === groups[0];
+  const spell = c => WORDS.words[c] || D.HANJA[c];
   function explain(ch,b,target,element) {
     const h=spell(ch), hit=attack(ch);
-    const notes=[ch==='水力'?'두 글자 공격':group(ch).name, '먹물 '+h.cost];
+    const notes=[h.key?'단어 공격':group(ch).name, '먹물 '+h.cost];
     if (h.pow) notes.push('기본 위력 '+h.pow+(h.hits?' × '+h.hits:''));
     if (h.k==='heal') notes.push('최대 체력의 '+Math.round(h.pct*100)+'%');
     if (h.k==='atk' && !h.all && target) {
@@ -13375,7 +14247,7 @@ ${g.nameOf(id)}의 다음 대사:`;
     }
     if (hit && (b.big>1 || b.power)) notes.push('강화 '+b.big*(b.power?1.5:1)+'배');
     const extra=hit?'':(b.hp===b.max && h.k==='heal'?'지금은 체력이 가득 찼어요.':'뒤이어 공격할 수 있어요.');
-    return {summary:notes.join(' · '),desc:h.desc.split('탐험')[0].trim(),extra};
+    return {summary:notes.join(' · '),desc:h.desc.split('탐험')[0].trim(),extra:h.key?h.meaning:extra};
   }
   function shelves(list,card) {
     return groups.map(g => {
@@ -13639,7 +14511,23 @@ ${g.nameOf(id)}의 다음 대사:`;
     };
   })();
   function flash(col = '#fff', ms = 260) { const f = $('#flash'); f.style.background = col; f.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: ms }); }
-  function floatText(x, y, text, cls = '') { const d = document.createElement('div'); d.className = 'flt ' + cls; d.textContent = text; document.body.appendChild(d); const dx = (Math.random() - 0.5) * 40; d.animate([{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(.3)`, opacity: 0 }, { transform: `translate(${x + dx * 0.4}px,${y - 46}px) translate(-50%,-50%) scale(1.4)`, opacity: 1, offset: 0.16 }, { transform: `translate(${x + dx * 0.6}px,${y - 38}px) translate(-50%,-50%) scale(.92)`, offset: 0.3 }, { transform: `translate(${x + dx * 0.8}px,${y - 52}px) translate(-50%,-50%) scale(1.05)`, opacity: 1, offset: 0.62 }, { transform: `translate(${x + dx}px,${y - 92}px) translate(-50%,-50%) scale(.9)`, opacity: 0 }], { duration: 1250, easing: 'ease-out' }).onfinish = () => d.remove(); }
+  function floatText(x, y, text, cls = '') {
+    const d = document.createElement('div');
+    d.className = 'flt ' + cls;
+    d.textContent = text;
+    document.body.appendChild(d);
+    const dx = (Math.random() - .5) * 40;
+    const damage = /^-\d+$/.test(text);
+    const frame = (side, lift, scale, opacity, offset) => ({
+      transform: `translate(${x + dx * side}px,${y - lift}px) translate(-50%,-50%) scale(${scale})`,
+      opacity, offset
+    });
+    d.animate(reduced ? [frame(0,34,1,1,0),frame(0,34,1,1,.7),frame(0,34,1,0,1)] : [
+      damage ? frame(0,12,.86,1,0) : frame(0,0,.3,0,0),
+      frame(.4,46,1.4,1,.16),frame(.6,38,.92,1,.3),
+      frame(.8,52,1.05,1,.62),frame(1,92,.9,0,1)
+    ], { duration: 1250, easing: 'ease-out' }).onfinish = () => d.remove();
+  }
   function glyphFly(ch, from, to) { if (AUTO) return Promise.resolve(); return new Promise(res => { const g = document.createElement('div'); g.className = 'glyph'; g.textContent = ch; document.body.appendChild(g); const mid = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - 110 }; g.animate([{ transform: `translate(${from.x}px,${from.y}px) translate(-50%,-50%) scale(1.5)`, opacity: 1 }, { transform: `translate(${mid.x}px,${mid.y}px) translate(-50%,-50%) scale(1.15) rotate(-12deg)`, opacity: 1, offset: 0.5 }, { transform: `translate(${to.x}px,${to.y}px) translate(-50%,-50%) scale(.55) rotate(8deg)`, opacity: 0.85 }], { duration: reduced ? 150 : 560, easing: 'cubic-bezier(.45,0,.6,1)' }).onfinish = () => { g.remove(); res(); }; }); }
   function banner(text, sub, ms = 1700) { if (AUTO) { LOG.push('[알림] ' + text + (sub ? ' / ' + sub : '')); return Promise.resolve(); } if(!ov.hidden)return Promise.resolve(); document.querySelector('.banner')?.finish?.(); const b = document.createElement('div'); b.className = 'banner'; b.innerHTML = `<div>${esc(text)}${sub ? `<small>${esc(sub)}</small>` : ''}</div>`; document.body.appendChild(b); const anim=b.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: 0.12 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: ms, easing: 'ease-out' }); return new Promise(resolve=>{ b.finish=anim.onfinish=()=>{ b.remove();resolve(); }; }); }
 
@@ -14286,18 +15174,34 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
       renderCards(); updateUI(); syncPocket(); $('#turnHint').textContent = text;
     });
   };
+  function openWords(inBattle=false) {
+    if (inBattle && (!cardRes || !ov.hidden)) return;
+    AU.play('click');
+    WORD_BOOK.open({s:S,b:inBattle?B:null,modal,closeModal,save,trial:!!drill,
+      after:()=>{ if (inBattle) { if (cardRes) renderCards(); } else openBook(); },
+      cast:key=>chooseSpell(key,false)});
+  }
   async function writeSpell(ch) {
     const preview=SPELLS.explain(ch,B,target(),elMult);
-    if (ch !== '水力') return writePad(ch,{preview});
-    const a = await writePad('水',{preview,title:'水力 수력 · 1/2', prompt:'흐르는 물의 힘! 水부터 써 보세요.'});
-    if (a.cancel) return a;
-    const b = await writePad('力',{preview,title:'水力 수력 · 2/2', prompt:'力을 더하면 모든 적을 치고 방패가 생겨요.'});
-    if (b.cancel) return b;
-    const gold = a.g.gold && b.g.gold;
-    return {from:b.from,g:{gold,m:(a.g.m+b.g.m)/2,t:gold?'두 글자 명필!':'수력 완성!'}};
+    const h=WORDS.words[ch];
+    if (!h) return writePad(ch,{preview});
+    const results=[];
+    for (const [i,c] of [...ch].entries()) {
+      const title=ch+' '+h.name+' · '+(i+1)+'/2';
+      const prompt=i?'마지막 글자를 완성하면 발동해요.':'먼저 '+c+'부터 써 보세요.';
+      const r=await writePad(c,{preview,title,prompt});
+      if (r.cancel) return r;
+      results.push(r);
+    }
+    const [a,b]=results, gold=a.g.gold && b.g.gold;
+    return {from:b.from,g:{gold,m:(a.g.m+b.g.m)/2,t:gold?'두 글자 명필!':h.name+' 완성!'}};
   }
   function chooseSpell(ch,locked) {
     if (!cardRes || !ov.hidden) return;
+    if (WORDS.words[ch]) {
+      const reason=WORDS.lock(S,B,ch);
+      if (reason) { $('#turnHint').textContent=reason; return; }
+    }
     if (locked) {
       const h = SPELLS.spell(ch);
       const reason = B.support && !SPELLS.attack(ch) ? '이미 보조 주문을 썼어요' :
@@ -14323,17 +15227,27 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
       if (!reduced) button.animate([{transform:'scale(.84)',filter:'brightness(1.8)'},{transform:'none',filter:'none'}],360);
     }});
   });
-  function turnPlan(list,usable) {
+  function turnPlan(list) {
     const plan=$('#turnPlan');
-    const pair=['水','力'].every(c=>list.includes(c));
+    const found=WORDS.known(S);
+    const quick=found.includes(S.pinnedSpell)?S.pinnedSpell:found[0];
     const hint=B.support ? B.support+' 완료 · 공격을 골라요' :
       (list.some(c=>!SPELLS.attack(c)) ? '보조 1회 → 공격 1회' : '공격할 글자를 눌러요');
-    const action=B.support ? '<button id="endTurn">턴 마치기</button>' : pair ?
-      '<button id="surge" aria-label="수력, 먹물 4, 전체 공격과 방패" aria-disabled="'+!usable('水力')+'">水力 수력 · 4</button>' : '';
+    let action='<button id="endTurn">턴 마치기</button>';
+    if (!B.support) {
+      action='<button id="wordMix" aria-label="단어 조합과 마법도감">단어 조합</button>';
+      if (quick) {
+        const h=WORDS.words[quick];
+        action+='<button id="surge" aria-label="'+h.name+' 먹물 '+h.cost+'" aria-disabled="'+!!WORDS.lock(S,B,quick)+'">'+quick+' · '+h.cost+'</button>';
+      }
+    }
     plan.innerHTML='<strong>'+B.turn+'턴</strong><span id="turnHint" aria-live="polite">'+hint+'</span>'+
       '<small>꾹 눌러 교체</small>'+action;
     if (B.support) $('#endTurn').onclick=()=>chooseSpell(null,false);
-    else if (pair) $('#surge').onclick=()=>chooseSpell('水力',!usable('水力'));
+    else {
+      $('#wordMix').onclick=()=>openWords(true);
+      if (quick) $('#surge').onclick=()=>chooseSpell(quick,false);
+    }
     plan.hidden=false;
     bmsg('');
   }
@@ -14348,7 +15262,7 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
     };
     if (t?.veilKey && !t.veilOff && S.learned.includes(t.veilKey) && !list.includes(t.veilKey)) list.push(t.veilKey);
     if (!list.some(c => usable(c) && D.HANJA[c].k === 'atk') && !list.includes('一')) list.unshift('一');
-    turnPlan(list,usable);
+    turnPlan(list);
     $('#cards').classList.toggle('fullDeck',list.length>=9);
     $('#cards').innerHTML = SPELLS.shelves(list, c => {
       const h = D.HANJA[c], cd = B.cds[c] || 0, col = h.el ? D.EL_COL[h.el] : KIND_COL[h.k] || '#6b4426';
@@ -14378,7 +15292,7 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
   }
   function healHero(n) { if (!B) return; const h = EN.BT.party[0]; n = Math.round(n * (has('iseul') ? 1.5 : 1)); n = Math.min(n, B.max - B.hp); B.hp += n; const c = pos(h, 0.5); floatText(c.x, c.y, '+' + n, 'heal'); FX.hearts(c.x, c.y); updateUI(); }
   function spellFx(ch, el, x, y) {
-    if (el === '火') { AU.play('fire'); FX.fire(x, y, 1.2); } else if (el === '水') { AU.play('water'); FX.water(x, y, 1.2); } else if (el === '木') { AU.play('hit'); FX.leaves(x, y, 1.2); } else if (el === '土') { AU.play('hit'); FX.rocks(x, y, 1.1); } else if (el === '金') { AU.play('crit'); FX.shards(x, y); } else if (el === '雷') { AU.play('thunder'); FX.bolt(x, y); flash('#fffbe0'); } else if (el === '光' || el === '白' || el === '日') { AU.play('crit'); FX.sparkle(x, y, '#fff4b8', 20); } else if (el === '風') AU.play('wind'); else { AU.play('hit'); FX.slash(x, y); }
+    if (el === '火') { AU.play('fire'); FX.fire(x, y, 1.2); } else if (el === '水') { AU.play('water'); FX.water(x, y, 1.2); } else if (el === '木') { AU.play('hit'); FX.leaves(x, y, 1.2); } else if (el === '土') { AU.play('hit'); FX.rocks(x, y, 1.1); } else if (el === '金') { AU.play('crit'); FX.shards(x, y); } else if (el === '雷') { AU.play('thunder'); if (!reduced) FX.bolt(x, y); } else if (el === '光' || el === '白' || el === '日') { AU.play('crit'); FX.sparkle(x, y, '#fff4b8', 20); } else if (el === '風') AU.play('wind'); else { AU.play('hit'); FX.slash(x, y); }
   }
   function enemyFx(el, x, y) { if (el === '火') { AU.play('fire'); FX.fire(x, y, 0.9); } else if (el === '水') { AU.play('water'); FX.water(x, y, 0.9); } else if (el === '木') { AU.play('hit'); FX.leaves(x, y, 0.9); } else if (el === '金') { AU.play('hit'); FX.shards(x, y); } else if (el === '土') { AU.play('hit'); FX.rocks(x, y, 0.8); } else { AU.play('ink'); FX.ink(x, y); } }
   async function castSpell(ch, r) {
@@ -14402,21 +15316,33 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
         mult *= B.attack; if (h.el === '火' && has('bulssi')) mult *= 1.5;
         const ts = h.all ? alive() : [target()];
         const to = h.all ? EN.worldToScreen(3, 1.2, 0.3) : pos(ts[0].obj, 0.55);
-        if (ch === '水力') { B.shield++; BATTLE_ART.tide(hero,ts.map(e=>e.obj)); }
-        else BATTLE_ART.cast(hero,ts.map(e=>e.obj),h.el);
-        EN.camPush(.72, .8);
-        await glyphFly(ch, r.from, to);
-        if (!AUTO && ch !== '水力') window.LeafBook.seal(ch, to);
-        if (ch === '水力') { BATTLE_ART.rune(hero,'shield'); floatText(hc.x,hc.y-44,'물방패 +1','lbl'); }
+        const actors=ts.map(e=>e.obj);
+        EN.camPush(.72,h.key?1:.8);
+        if (INK_ART.supports(ch)) {
+          if (!AUTO) await INK_ART.play(hero,actors,ch);
+        } else {
+          BATTLE_ART.cast(hero,actors,h.el);
+          await glyphFly(ch,r.from,to);
+          if (!AUTO) window.LeafBook.seal(ch,to);
+        }
+        if (h.shield) {
+          B.shield+=h.shield;
+          BATTLE_ART.rune(hero,'shield');floatText(hc.x,hc.y-44,'방패 +'+h.shield,'lbl');
+        }
         if (h.pow * mult > 40 || h.all) EN.camShake(h.el === '雷' ? 0.5 : 0.25);
-        if (h.el === '光' || h.el === '日' || h.el === '白') { FX.rays(to.x, to.y); flash('#fff8d0', 400); }
-        if (h.el === '風') FX.wind(ts.map(t => pos(t.obj).x), to.y);
+        // 단어는 이미 표적을 따라가는 그림과 명중 파편이 있다. 전체 화면 섬광을 겹치지 않는다.
+        if (!h.key && !reduced) {
+          if (h.el === '光' || h.el === '日' || h.el === '白') FX.rays(to.x, to.y);
+          if (h.el === '風') FX.wind(ts.map(t => pos(t.obj).x), to.y);
+        }
         if (h.beast) floatText(to.x, to.y - 90, h.beast + '!', 'crit');
         const hits = h.hits || 1;
         for (let k = 0; k < hits; k++) {
           const tl = h.all ? alive() : [ts[0].hp > 0 && !ts[0].gone ? ts[0] : target()].filter(Boolean);
           for (const t of tl) {
-            const c = pos(t.obj, 0.55); spellFx(ch, h.el, c.x, c.y); BATTLE_ART.impact(t.obj,h.el);
+            const c = pos(t.obj, 0.55);
+            if (!h.key) spellFx(ch, h.el, c.x, c.y);
+            BATTLE_ART.impact(t.obj,h.el);
             let em = elMult(h.el, t.el), label = em >= 2.5 ? '먹물이 녹는다!' : em >= 2 ? '효과 만점!' : em < 1 ? '효과가 별로…' : '';
             if (t.veilKey && !t.veilOff && !h.pierce) { if (ch === t.veilKey) { t.veilOff = 2; label = t.veilKey === '風' ? '먹구름 장막을 걷어 냈다!' : '망각의 장막이 깨졌다!'; } else { em *= 0.25; label = '장막에 막혔다!'; } }
             if (h.flyBonus && t.fly) { em *= h.flyBonus; label = '땅으로 쿵!'; }
@@ -14424,13 +15350,14 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
             hurtEnemy(t, dmg, hits > 1 ? '' : (label || (r.g.gold ? 'crit' : '')));
             if (hits > 1) floatText(c.x + 40, c.y - 60, NUM_READ[k] + '!', 'lbl');
             if (h.burn && t.hp > 0) t.burn = 2;
+            if (h.weak && t.hp > 0) t.weak=Math.max(h.weak,t.weak);
             if (h.stun && t.hp > 0 && Math.random() < h.stun) { t.stun = 1; setTimeout(() => { const cc = pos(t.obj, 0.95); floatText(cc.x, cc.y, ch === '上' ? '붕 떴다!' : '기절!', 'lbl'); }, 300); }
             if (h.drain) healHero(dmg * h.drain);
           }
           if (!alive().length) break;
           await wait(hits > 1 ? 170 : (h.all ? 160 : 0));
         }
-        if (h.pct) healHero(B.max * h.pct);
+        if (h.pct) { healHero(B.max * h.pct); if (h.key) BATTLE_ART.rune(hero,'heal'); }
         bmsg(`${ch} ${h.name}! ${r.g.t}`); break;
       }
       case 'big': B.big = h.mult; AU.play('buff'); FX.ring(hc.x, hc.y, '#ff8a6a', 50); FX.sparkle(hc.x, hc.y, '#ffb36a'); floatText(hc.x, hc.y - 40, `${ch}! 다음 공격 ${h.mult}배`, 'lbl'); bmsg(`${hunEum(ch)}(${ch})! 다음 공격의 힘이 ${h.mult}배!`); break;
@@ -14580,12 +15507,13 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
   }
   function openBook() {
     const m = modal(`<div class="mcard" role="dialog" aria-label="한자 도감"><button class="btn sm mclose" type="button" id="bkX">닫기</button><h2>한자 도감 <small>${S.learned.length}/${D.ORDER.length}</small></h2>
-<div class="row" style="justify-content:flex-start;margin:0 0 10px"><button class="btn sm gold" type="button" id="bkTest">모의 8급 시험</button>${window.EXAM ? `<button class="btn sm red" type="button" id="bkExam">실전 모의고사 50문항${S.examBest ? ` · 최고 ${S.examBest}점` : ''}</button>${S.flags.exam_pass ? '<button class="btn sm" type="button" id="bkCert">합격증</button>' : ''}` : ''}<span class="note">★ 글자가 전투 붓통에 들어가요 (최대 ${DECK_MAX}개). 글자를 누르면 연습, 별을 누르면 넣고 빼기.</span></div>
+<div class="row" style="justify-content:flex-start;margin:0 0 10px"><button class="btn sm" id="bkWords" type="button">마법도감 · ${WORDS.known(S).length}/${WORDS.all.length}</button><button class="btn sm gold" type="button" id="bkTest">모의 8급 시험</button>${window.EXAM ? `<button class="btn sm red" type="button" id="bkExam">실전 모의고사 50문항${S.examBest ? ` · 최고 ${S.examBest}점` : ''}</button>${S.flags.exam_pass ? '<button class="btn sm" type="button" id="bkCert">합격증</button>' : ''}` : ''}<span class="note">★ 글자가 전투 붓통에 들어가요 (최대 ${DECK_MAX}개). 글자를 누르면 연습, 별을 누르면 넣고 빼기.</span></div>
 ${window.LeafBook.strip(S)}
 <div class="hgrid">${D.ORDER.map(c => { const l = S.learned.includes(c), h = D.HANJA[c], g = D.GRADE[c]; return `<div class="hcell ${l ? '' : 'no'}"><button class="hmain" type="button" data-c="${c}" ${l ? '' : 'disabled'}><span class="hz">${l ? c : '?'}</span><span class="hn">${l ? esc(h.hun + ' ' + h.eum) : '???'}</span>${g ? `<span class="gr">${g}</span>` : ''}</button>${l ? `<button class="star ${S.deck.includes(c) ? 'on' : ''}" type="button" data-s="${c}" aria-label="${c} 붓통에 넣기">★</button>` : ''}</div>`; }).join('')}</div>
 <div class="wheel">${wheelSVG()}<p><b>오행 상성</b> — 화살표 방향으로 이겨요. 물(水)은 불(火)을, 불은 쇠(金)를, 쇠는 나무(木)를, 나무는 흙(土)을, 흙은 물을 이겨요. 빛(光)·흰빛(白)·햇빛(日)은 먹물(墨) 괴물에게 강해요. 방위 글자도 오행을 따라요: 東=木, 西=金, 南=火, 北=水, 中=土.</p></div>
-<p class="note">급수는 한국어문회 전국한자능력검정시험 배정 급수예요. 山(메 산)은 ‘뫼 산’, 長(긴 장)은 ‘길 장’이라고도 해요. 雷(우레 뢰)는 8급보다 높은 급수의 글자예요.</p></div>`);
+<p class="note">급수는 한국어문회 전국한자능력검정시험 배정 급수예요. 山(메 산)은 ‘뫼 산’, 長(긴 장)은 ‘길 장’이라고도 해요. 마법도감에서 배운 글자 두 개를 골라 단어마법을 발견해 보세요.</p></div>`);
     $('#bkX', m).onclick = () => { AU.play('click'); closeModal(m); };
+    $('#bkWords',m).onclick=()=>{closeModal(m);openWords()};
     $('#bkTest', m).onclick = () => { AU.play('click'); closeModal(m); mockTest(); };
     if ($('#bkExam', m)) $('#bkExam', m).onclick = async () => { AU.play('click'); closeModal(m); await window.EXAM.run(); updateHud(); };
     if ($('#bkCert', m)) $('#bkCert', m).onclick = () => { AU.play('click'); closeModal(m); window.EXAM.cert(S.certScore); };
