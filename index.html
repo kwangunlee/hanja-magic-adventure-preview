@@ -637,6 +637,9 @@ body:has(.playOverlay,.prizeOverlay) #rotate{display:none}
 #stick.using b{transition:none}
 #stick.using{background:#164752ac;border-color:#ffe189;cursor:grabbing}
 #act{right:calc(var(--inset) + var(--pad) + 18px);min-height:52px;padding:7px 14px;max-width:45vw;word-break:keep-all;line-height:1.2}
+#act[data-bed]{animation:none;min-width:min(152px,42vw);justify-content:center;touch-action:manipulation}
+#act[data-waking]{background:#a5efdb}
+#act[data-waking]::after{content:"";position:absolute;left:11%;right:11%;bottom:4px;height:4px;border-radius:4px;background:#12675b;transform:scaleX(var(--remaining,1));transform-origin:left}
 #hud .mbox{z-index:3}
 #heading{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#113548db;border:1px solid #ffedb0;border-radius:24px;padding:4px 11px;display:flex;align-items:center;gap:8px;color:white;font:16px Jua;pointer-events:none}
 #heading i{color:#ffdb68;font:22px/1 sans-serif}
@@ -9548,6 +9551,8 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
   function label(en) {
     if (en.kind === 'ride') return `${G().EN.RIDE_NAME[en.id]} 줍기`;
     if (en.kind === 'bug') return `${D().BUGS[en.id].name} 잡기`;
+    if (en.kind === 'spot' && en.data.type === 'sleep' && window.FAM)
+      return FAM.isNight(G().S) ? '아침 7시까지 자기' : '낮잠 자기 · 90분';
     if (en.kind === 'spot') return en.data.label || '';
     if (window.ENT_LABEL && window.ENT_LABEL[en.kind]) return window.ENT_LABEL[en.kind](en);
     return '';
@@ -9664,7 +9669,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
 
   // ---------- 식구 한 사람의 하루 ----------
   const fam = {};   // id → { en, act, phase, path, until, ... }
-  let homeReady = false, lastArea = '', lastK = -1, lastLamps = null, sitT = 0, lieT = 0, sleeping = false, nagAt = 0, chkAt = 0, mealEnt = null, tvObj = null;
+  let homeReady = false, lastArea = '', lastK = -1, lastLamps = null, sitT = 0, nagAt = 0, chkAt = 0, mealEnt = null, tvObj = null;
   function scheduleFor(id, s) { let h = hour(s); if (h < 6.5) h += 24; const sc = SCHED[id] || []; for (const [a, b, acts] of sc) if (h >= a && h < b) return acts; return sc.length ? sc[sc.length - 1][2] : ['tidy']; }
   function spotFor(id, actId) {
     const A = ACT[actId]; if (actId === 'sleep') return SPOT[SLEEP_SPOT[id]]; if (actId === 'meal') return SPOT[MEAL_SEAT[id]];
@@ -9740,7 +9745,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
 
   // ---------- 집 안 매 장면 ----------
   function setupHome(s) {
-    const g = G(), E = g.E; clearBubbles(); Object.keys(fam).forEach(k => delete fam[k]); mealEnt = null; sitT = lieT = 0; sleeping = false;
+    const g = G(), E = g.E; clearBubbles(); Object.keys(fam).forEach(k => delete fam[k]); mealEnt = null; sitT = 0;
     tvObj = E.tick.find(o => o.userData.tvScreen) || null;
     E.ents.filter(e => e.kind === 'npc' && e.data.ai).forEach(en => { en.ai = { moving: false, pose: null }; const p = fam[en.id] = { id: en.id, en, act: null, barkAt: performance.now() + rnd(3000, 9000) }; if (!AUTO) startAct(p, pick(scheduleFor(en.id, s)), s, true); });
     lastK = -1; lastLamps = null; homeReady = true;
@@ -9749,7 +9754,8 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     if (greeter && !AUTO) setTimeout(() => { bark(greeter.en, pick(isNight(s) ? ['이 밤에 어디 갔다 왔니?', '늦었다! 얼른 씻고 자렴.'] : ['왔니? 어서 와!', '우리 모험가 왔구나!', '배고프지? 손 씻고 와~'])); greeter.en.ai.wave = true; }, 900);
   }
   function lights(s) {
-    const g = G(), k = daylight(s), lamps = k < 0.6 && !sleeping;
+    const g = G(), asleep = g.E.heroPose === 'lie' && g.E.heroPoseOpt.sleep;
+    const k = asleep ? Math.min(daylight(s), 0.45) : daylight(s), lamps = k < 0.6 && !asleep;
     if (Math.abs(k - lastK) > 0.02 || lamps !== lastLamps) { g.EN.setDaylight(k, lamps); lastK = k; lastLamps = lamps; }
     const tvOn = Object.values(fam).some(p => p.phase === 'do' && p.A && p.A.tv) || (g.E.heroPose && sitT > 0);
     if (tvObj) tvObj.userData.on = tvOn;
@@ -9799,7 +9805,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
   }
 
   // ---------- 쉬기: 소파에 앉기, 침대에 눕기 ----------
-  function stand(pos) { const g = G(), E = g.E; E.heroPose = null; E.heroPoseOpt = null; E.onStand = null; if (pos) { E.hero.position.set(pos[0], 0, pos[1]); E.trail.forEach(tr => { tr[0] = pos[0]; tr[1] = pos[1]; }); } sitT = lieT = 0; sleeping = false; }
+  function stand(pos) { const g = G(), E = g.E; E.heroPose = null; E.heroPoseOpt = null; E.onStand = null; if (pos) { E.hero.position.set(pos[0], 0, pos[1]); E.trail.forEach(tr => { tr[0] = pos[0]; tr[1] = pos[1]; }); } sitT = 0; }
   function sit() {
     const g = G(), E = g.E, sp = SPOT.sofaC; E.target = null; E.vx = E.vz = 0;
     E.hero.position.set(sp[0], 0, sp[1]); E.hero.rotation.y = sp[2]; E.heroPose = 'tv'; E.heroPoseOpt = { seatY: 0.14 }; sitT = 0.001; E.sitBoost = false;
@@ -9808,39 +9814,67 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     if (fam.sib && !fam.sib.evt && fam.sib.act !== 'sleep' && Math.random() < 0.5) { startAct(fam.sib, 'tvkid', ensure()); bark(fam.sib.en, '나도 같이 볼래!'); }
     return Promise.resolve();
   }
+  // 침대 위에서 저장된 예전 기록도 걸을 수 있는 침대 옆에서 이어간다.
+  const bedside = [-11.9, -6.2];
+  function homePosition(pos) {
+    return pos[0] === SPOT.myBed[0] && pos[1] === SPOT.myBed[1] ? bedside.slice() : pos;
+  }
   function lie() {
-    const g = G(), E = g.E, sp = SPOT.myBed; E.target = null; E.vx = E.vz = 0;
-    E.hero.position.set(sp[0], 0, sp[1]); E.hero.rotation.y = 0; E.heroPose = 'lie'; E.heroPoseOpt = { lieY: 0.68, sleep: false }; lieT = 0.001;
-    E.onStand = () => { if (sleeping) return; stand([-11.9, -6.2]); };
-    heroBark(isNight(ensure()) ? '이제 자야지… 하암~' : '잠깐 낮잠 잘까?');
+    const { E } = G();
+    if (E.heroPose === 'lie') { E.onStand(); return Promise.resolve(); }
+    const sp = SPOT.myBed;
+    E.target = null; E.vx = E.vz = 0;
+    E.hero.position.set(sp[0], 0, sp[1]); E.hero.rotation.y = 0;
+    E.heroPose = 'lie';
+    E.heroPoseOpt = { lieY: 0.68, sleep: false, started: performance.now(), duration: isNight(ensure()) ? 2600 : 3400 };
+    E.onStand = () => {
+      stand(bedside);
+      // 일어나는 순간의 두 번째 탭이 새 잠을 시작하지 않도록 한다.
+      E.bedReadyAt = performance.now() + 650;
+    };
     return Promise.resolve();
   }
-  async function heroRestTick(dt, s) {
+  // 다른 탭을 보는 동안 잠들거나 복귀할 때 시간이 건너뛰지 않게 한다.
+  document.addEventListener('visibilitychange', () => {
+    const E = G()?.E;
+    if (document.hidden && E?.heroPose === 'lie') E.onStand();
+  });
+  function heroRestTick(dt, s) {
     const g = G(), E = g.E;
     if (E.heroPose === 'tv' && sitT > 0) {
       sitT += dt; s.energy = Math.min(100, (s.energy || 0) + dt * 3.5);
       if (sitT > 5 && !E.sitBoost) { E.sitBoost = true; s.inkBoost = Math.max(s.inkBoost || 0, 3); g.save(); g.updateHud(); heroBark('기운이 솟는다! (다음 전투 3번 먹물 가득)', 3000); }
       if ((Math.floor(sitT) % 2) === 0) g.updateHud();
     }
-    if (E.heroPose === 'lie' && lieT > 0 && !sleeping) {
-      lieT += dt; if (lieT > 1.2) E.heroPoseOpt.sleep = true;
-      if (lieT > (isNight(s) ? 2.6 : 3.4)) { sleeping = true; await (isNight(s) ? nightSleep() : nap()); }
+    if (E.heroPose !== 'lie') return;
+    if (document.hidden || !document.getElementById('ov').hidden || !document.getElementById('rotate').hidden ||
+        !document.getElementById('hbtns').classList.contains('closed') || E.stick || E.target ||
+        E.keys.l || E.keys.r || E.keys.u || E.keys.d) {
+      E.onStand();
+      return;
     }
-  }
-  async function nightSleep() {
-    const g = G(), s = ensure(); g.E.frozen = true; clearBubbles();
-    g.EN.setDaylight(0.02, false); lastLamps = false; await g.wait(700); await g.fade(true);
-    if (hour(s) >= 5.5) newDay(s); s.time = 7 * 60; s.energy = 100; s.inkBoost = Math.max(s.inkBoost || 0, 5); s.cond.well = 5; s.today = {}; g.save();
-    Object.values(fam).forEach(p => { p.evt = null; startAct(p, pick(scheduleFor(p.id, s)), s, true); });
-    await g.wait(900); sleeping = false; lastK = -1; lights(s); await g.fade(false); g.E.frozen = g.depth > 0; g.updateHud();
-    const m = fam.mom; if (m) bark(m.en, pick(['잘 잤니? 아침 먹자~', '일어났어? 오늘도 힘내자!', '푹 잤구나! 얼굴이 반짝반짝하네.']), 3200);
-    await g.banner('푹 잤다! 컨디션 최고!', '다음 전투 5번은 체력이 늘고 먹물을 가득 채우고 시작해요', 2600);
-  }
-  async function nap() {
-    const g = G(), s = ensure(); g.E.frozen = true; g.EN.setDaylight(Math.min(lastK, 0.45), false); await g.wait(500); await g.fade(true);
-    s.time += 90; if (s.time >= 1440) { s.time -= 1440; newDay(s); } s.energy = Math.min(100, s.energy + 55); s.inkBoost = Math.max(s.inkBoost || 0, 2); g.save();
-    await g.wait(600); sleeping = false; lastK = -1; lights(s); await g.fade(false); g.E.frozen = g.depth > 0; g.updateHud();
-    await g.banner('꿀 같은 낮잠!', '기운 +55 · 다음 전투 2번 먹물 가득', 2000);
+    const rest = E.heroPoseOpt, night = isNight(s);
+    const elapsed = performance.now() - rest.started;
+    rest.sleep = elapsed >= 1200;
+    if (elapsed < rest.duration) return;
+
+    // 먼저 자세와 입력을 복구한다. 다음 프레임에 같은 잠이 다시 시작될 수 없다.
+    E.onStand();
+    if (night) {
+      advanceTo(7 * 60);
+      s.energy = 100; s.inkBoost = Math.max(s.inkBoost || 0, 5); s.cond.well = 5;
+    } else {
+      advanceTo(s.time + 90);
+      s.energy = Math.min(100, s.energy + 55); s.inkBoost = Math.max(s.inkBoost || 0, 2);
+    }
+    g.save(); g.updateHud(); lights(s);
+    if (night) {
+      Object.values(fam).forEach(p => { p.evt = null; startAct(p, pick(scheduleFor(p.id, s)), s, true); });
+      if (fam.mom) bark(fam.mom.en, pick(['잘 잤니? 아침 먹자~', '일어났어? 오늘도 힘내자!', '푹 잤구나! 얼굴이 반짝반짝하네.']), 3200);
+      g.banner('아침 7시, 잘 잤어요!', '다음 전투 5번은 체력이 늘고 먹물을 가득 채우고 시작해요', 2600);
+    } else {
+      g.banner('90분 낮잠 끝!', '기운 +55 · 다음 전투 2번 먹물 가득', 2000);
+    }
   }
   async function eat(en) {
     const g = G(), s = ensure(), mi = en.data.meal, food = pick(MENU[MEALS[mi][2]]);
@@ -10054,7 +10088,7 @@ ${g.nameOf(id)}의 다음 대사:`;
   function onTick(dt, t) {
     const g = G(); if (!g || !g.E.hero) return; const s = ensure();
     if (g.E.area && g.E.area.id !== lastArea) { lastArea = g.E.area.id; homeReady = false; clearBubbles(); townState.clear(); }
-    if (!g.depth && !g.E.frozen) { s.time += dt * (window.SKY ? window.SKY.rate(s.time) : MIN_PER_SEC); if (s.time >= 1440) { s.time -= 1440; newDay(s); } }
+    if (!g.depth && !g.E.frozen && g.E.heroPose !== 'lie') { s.time += dt * (window.SKY ? window.SKY.rate(s.time) : MIN_PER_SEC); if (s.time >= 1440) { s.time -= 1440; newDay(s); } }
     if (s.area === 'home') homeTick(dt, t, s); else townTick(dt, t, s);
     updateBubbles();
     if ((hudT -= dt) < 0) { hudT = 2; g.updateHud(); }
@@ -10067,7 +10101,7 @@ ${g.nameOf(id)}의 다음 대사:`;
   const force = k => { const now = performance.now(), s = ensure(); if (k === 'fight' && fam.sib) fam.sib.evt = { k: 'fight', giveUp: now + 15000 }; if (k === 'cry' && fam.baby) { fam.baby.evt = { k: 'cry', until: s.time + 40 }; const h = fam.mom || fam.dad; if (h) setTimeout(() => { if (fam.baby.evt) h.evt = { k: 'soothe' }; }, 3000); } };
   // 시간 건너뛰기 (벤치에서 기다리기 등): 지정한 시각까지
   function advanceTo(min) { const s = ensure(); let add = min - s.time; if (add <= 0) add += 1440; s.time += add; while (s.time >= 1440) { s.time -= 1440; newDay(s); } return add; }
-  window.FAM = { barkAt: (en, text) => bark(en, text), ensure, clockText, sit, lie, eat, talk, chat, isNight, hour, dbg, force, advanceTo, onPractice: () => { ensure().today.practiced = 1; } };
+  window.FAM = { barkAt: (en, text) => bark(en, text), ensure, clockText, homePosition, sit, lie, eat, talk, chat, isNight, hour, dbg, force, advanceTo, onPractice: () => { ensure().today.practiced = 1; } };
 })();
 
 </script>
@@ -12835,9 +12869,12 @@ ${g.nameOf(id)}의 다음 대사:`;
     if (r.flags['tr:sprout1'] && !r.flags.sprout1) r.flags.sprout1 = 1;      // 예전 저장: 새싹 완료 표시가 없던 버그 보정
     return r;
   }
+  function savedPosition(area, pos) {
+    return area === 'home' && pos && window.FAM ? FAM.homePosition(pos) : pos;
+  }
   function save() {
     S.saved = Date.now(); S.ver = VERSION; S.packs = PK.packs;
-    if (EN.mode === 'explore' && EN.E.hero) S.pos = [EN.E.hero.position.x, EN.E.hero.position.z];
+    if (EN.mode === 'explore' && EN.E.hero) S.pos = savedPosition(S.area, [EN.E.hero.position.x, EN.E.hero.position.z]);
     const serialized = JSON.stringify(S);
     try {
       localStorage.setItem(KEY, serialized);
@@ -13196,6 +13233,7 @@ ${g.nameOf(id)}의 다음 대사:`;
     const resume = id === 'gp' && S.flags['tr:intro'] && !S.flags.p_done && !depth;
     S.area = id;
     EN.loadArea(A, S, spawn || 'start');
+    pos = savedPosition(id, pos);
     if(pos && E.house && EN.blocked(pos[0],pos[1])){
       const {x,z}=E.house.position,[w,d]=E.house.userData.box;
       if(Math.abs(pos[0]-x)<w/2+.25&&Math.abs(pos[1]-z)<d/2+.25)pos=E.area.spawns.home;
@@ -13269,13 +13307,28 @@ ${g.nameOf(id)}의 다음 대사:`;
     if ((e.key === 'Enter' || e.key === ' ') && !dlg.hidden) { e.preventDefault(); dlgClick && dlgClick(); return; }
     if (EN.mode !== 'explore' || depth || E.camLook || e.target.closest?.('input')) return;
     if (e.target.closest?.('#quest summary,#groveNote') && (e.key === 'Enter' || e.key === ' ')) return;
-    if (e.key === ' ' || e.key === 'Enter' || e.code === 'KeyE') { const n = EN.nearest(); if (n) { e.preventDefault(); interact(n); } }
+    if (e.key === ' ' || e.key === 'Enter' || e.code === 'KeyE') {
+      if (E.heroPose === 'lie' || EN.nearest()) {
+        e.preventDefault();
+        useAction(e);
+      }
+    }
     if (e.code === 'KeyI' && !e.repeat) $('#hSelf').click();
     if (e.code === 'KeyC' && !e.repeat) $('#hZoom').click();
     if (e.code === 'KeyM') openMap();
     if (e.code === 'KeyB') openBook();
   });
-  $('#act').onclick = () => { const n = EN.nearest(); if (n && !depth) interact(n); };
+  function nearbyAction() {
+    const n = EN.nearest();
+    return n?.data?.type === 'sleep' && performance.now() < E.bedReadyAt ? null : n;
+  }
+  function useAction(e) {
+    if (depth || E.frozen || !ov.hidden || EN.mode !== 'explore') return;
+    if (E.heroPose === 'lie') { if (!e.repeat) E.onStand(); return; }
+    const n = nearbyAction();
+    if (n && !(e.repeat && n.data?.type === 'sleep')) interact(n);
+  }
+  $('#act').onclick = useAction;
 
   // 현관 매트, 근처 행동 버튼, 상단 나가기는 동일한 귀환 경로를 사용한다.
   let crossingDoor=false;
@@ -13287,6 +13340,7 @@ ${g.nameOf(id)}의 다음 대사:`;
   async function interact(en) {
     if (depth||crossingDoor) return;
     if(en.kind==='spot'&&(en.data.type==='enter'||en.data.type==='exit')){
+      if (E.heroPose === 'lie') E.onStand();
       crossingDoor=true;
       E.target=null;E.vx=E.vz=0;
       try{await LIFE.interact(en)}
@@ -13400,9 +13454,17 @@ ${g.nameOf(id)}의 다음 대사:`;
   const actBtn = $('#act');
   EN.onOverlay(() => {
     if (EN.mode === 'explore') {
-      const n = !depth && !E.frozen ? EN.nearest() : null;
-      if (n) {
-        const lbl = n.kind === 'npc' ? `${nameOf(n.id)}에게 말 걸기` : n.kind === 'portal' ? (n.data.to === 'gp' ? '관평동으로 돌아가기' : `${n.data.label}(으)로 들어가기`) : n.kind === 'stele' ? (S.learned.includes(n.data.ch) ? '비석 읽기' : '글자 비석 조사하기') : n.kind === 'dir' ? '방위석 조사하기' : n.kind === 'obstacle' ? (S.learned.includes(n.data.need) ? `${n.data.need} 자 쓰기` : '살펴보기') : (window.LIFE && window.LIFE.label(n)) || '';
+      const ready = !depth && !E.frozen;
+      const waking = ready && E.heroPose === 'lie';
+      const n = ready && !waking ? nearbyAction() : null;
+      actBtn.toggleAttribute('data-bed', waking || n?.data?.type === 'sleep');
+      actBtn.toggleAttribute('data-waking', waking);
+      if (waking) {
+        const rest = E.heroPoseOpt;
+        actBtn.style.setProperty('--remaining', Math.max(0, 1 - (performance.now() - rest.started) / rest.duration));
+      }
+      if (n || waking) {
+        const lbl = waking ? '일어나기' : n.kind === 'npc' ? `${nameOf(n.id)}에게 말 걸기` : n.kind === 'portal' ? (n.data.to === 'gp' ? '관평동으로 돌아가기' : `${n.data.label}(으)로 들어가기`) : n.kind === 'stele' ? (S.learned.includes(n.data.ch) ? '비석 읽기' : '글자 비석 조사하기') : n.kind === 'dir' ? '방위석 조사하기' : n.kind === 'obstacle' ? (S.learned.includes(n.data.need) ? `${n.data.need} 자 쓰기` : '살펴보기') : (window.LIFE && window.LIFE.label(n)) || '';
         if (actBtn.dataset.l !== lbl) { actBtn.dataset.l = lbl; actBtn.querySelector('span').textContent = lbl; }
         actBtn.hidden = false;
       } else actBtn.hidden = true;
