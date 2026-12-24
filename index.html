@@ -1179,9 +1179,11 @@ body:has(#act:not([hidden]),#stick.using) .tiptoast{pointer-events:none;visibili
 .mfKeys{display:flex;flex-direction:column;gap:.9vh;width:min(17%,11vh)}
 .mfKeys button{height:8.5vh;border-radius:1.25vh;font-size:min(5.6vh,4vw);box-shadow:inset 0 0 0 1px #8aceee}
 .mfDrums,.mfNotes,.mfChoicesArt{display:flex;justify-content:center;width:100%;gap:1.25vh}
+/* 빠른 연타에도 판정 위치를 고정한다. WebKit에서 서로 다른 그림자 목록을 보간하지 않는다. */
+.mfShell .mfDrums button{transition:none}
 .mfBoard .mfDrums button{width:min(23%,21vh);border-radius:50%;aspect-ratio:1;color:var(--ink);box-shadow:0 1.1vh #77364c,inset 0 0 0 1vh #232945,inset 0 0 0 1.37vh currentColor;background:radial-gradient(#4e3952,#161533)}
 .mfDrums b{font:700 min(7.2vh,4vw)/1.1 serif;display:block}.mfDrums small{font-size:min(3vh,2vw);color:inherit}
-.mfDrums button.lit,.mfDrums button:active{background:var(--ink);box-shadow:0 0 28px var(--ink);color:#132849;transform:translateY(1vh)}
+.mfDrums button.lit,.mfDrums button:active{background:var(--ink);box-shadow:0 0 24px var(--ink),inset 0 0 0 .7vh #fff4c1;color:#132849;transform:none}
 .mfBoard .mfReplay{font-size:.94em;padding:.47em 1.4em}.mfReplay:disabled{opacity:.6}
 .mfNotes i{display:grid;place-items:center;color:#ffdf8b;width:7.8vh;aspect-ratio:1;border-radius:30%;font:700 5.5vh/1 serif;background:#16203c}
 .mfNotes i.hit{color:#8affcb;background:#166872}
@@ -1200,6 +1202,23 @@ body:has(#act:not([hidden]),#stick.using) .tiptoast{pointer-events:none;visibili
 @media(prefers-reduced-motion:no-preference){.mfBoard.oops{animation:mfOops .21s}.mfWin .mfFrame{transition:transform .38s ease-out}}
 @media(max-aspect-ratio:3/2){.mfShell{font-size:clamp(14px,2.07vw,22px)}.mfTalk{width:29vw;left:4vw}.mfGames{right:2.4vw;width:61vw}.mfShell .mfList button{padding:0 .7em;gap:.7em}.mfList b{font-size:1.07em}.mfFrame{right:3vw;width:60.5vw}.mfList strong{font-size:.65em}.mfTalk h2{font-size:4.4vw}.mfTools{gap:.4em}.mfShell .mfTools button{padding:.6em .62em}.mfPairs button:before{font-size:4.6vh}}
 @media(max-height:365px){.mfShell{font-size:13.5px}.mfTalk p{min-height:3.6em;line-height:1.26}.mfPaper{padding:1.08em 1.5em}.mfChoices button{padding:.66em}.mfList b{font-size:1.05em}.mfDaily{margin:.38em 0}.mfDaily p{line-height:1.19}.mfWelcome .mfSave{margin-top:.55em}}
+
+/* 가방에서 한 개만 골라 선물하거나 정리하기 */
+.giftCard{width:min(610px,94vw);text-align:center}
+.giftCard header,.giftCard .row,.giftArt{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.giftCard header{justify-content:space-between}
+.giftCard h2{font-size:clamp(20px,4.9vh,28px);margin:5px 0}
+.giftCard p{margin:7px auto 14px;max-width:29em;line-height:1.36;word-break:keep-all}
+.giftArt{border-radius:17px;background:radial-gradient(ellipse,#fff9db,#f6ddab);box-shadow:inset 0 2px 6px #743c211c}
+.giftArt b{color:#b14c37;font-size:42px}
+.giftArt img{width:min(24vh,128px);height:min(24vh,128px);object-fit:contain;filter:drop-shadow(0 4px 2px #61301036)}
+.giftPeople{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(152px,100%),1fr));gap:8px}
+.giftPeople button{display:flex;align-items:center;gap:6px;border-radius:15px;border:2px solid #835033;box-shadow:0 3px #683b2b;background:linear-gradient(#fffff5,#ffedca);color:#42251a;font-size:16px;padding:5px;cursor:pointer;word-break:keep-all}
+.giftPeople button:active{transform:translateY(2px);box-shadow:none}
+.giftPeople img{width:50px;height:50px;background:#f6dca6;border-radius:50%}
+.giftPeople small{display:block;color:#8b3c20;font-size:13px}
+@media(prefers-reduced-motion:no-preference){.giftArt img{animation:mfPop .36s ease-out}}
+.giftCard button:disabled{opacity:.55;pointer-events:none}
 </style>
 <script>
 (() => {
@@ -7271,7 +7290,11 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     if (E.target) { E.tapRing.position.set(E.target.x, 0.05+groundY(E.target.z), E.target.z); E.tapRing.rotation.x=-Math.PI/2+Math.atan(E.area.slope||0); E.tapRing.material.opacity = 0.9; E.tapRing.scale.setScalar(1); }
   }
 
-  function nearest() { const h = E.hero.position; let best = null, bd = 1e9; for (const en of E.ents) { if (en.kind === 'foe' || en.kind === 'trigger' || en.hidden) continue; const d = Math.hypot(h.x - en.x, h.z - en.z); if (d < en.r && d < bd) { bd = d; best = en; } } return best; }
+  function nearest() {
+    const h = E.hero.position, exit=E.exitSpot;
+    // 현관 매트에서는 지나가는 가족이 행동 버튼을 가로채지 않도록 한다.
+    if(exit&&!exit.hidden&&Math.abs(h.x-exit.x)<=1.32&&Math.hypot(h.x-exit.x,h.z-exit.z)<exit.r)return exit;
+    let best = null, bd = 1e9; for (const en of E.ents) { if (en.kind === 'foe' || en.kind === 'trigger' || en.hidden) continue; const d = Math.hypot(h.x - en.x, h.z - en.z); if (d < en.r && d < bd) { bd = d; best = en; } } return best; }
 
 
   // 옆에 서면 눈이 먼저 따라가고 고개가 뒤따른다. 등 뒤를 지날 때는 정면으로 돌아온다.
@@ -10031,6 +10054,123 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
 
 </script>
 <script>
+// 가방에 있는 물건 한 개만 최종 확인 때 꺼낸다. 수집 기록은 그대로 둔다.
+(() => {
+  const family=['mom','dad','sib','baby'];
+  const replies={
+    mom:'우리 아이가 골라 준 거네. 침대 옆에 두고 매일 볼게!',
+    dad:'낚시 갈 때마다 이 친구도 같이 데려가야겠다!',
+    sib:'오늘은 꼭 안고 잘래!',baby:'폭신폭신! 꼬옥 안아 줄래!',
+    kkaebi:'이 인형도 메밀묵 좋아할까? 그릇 하나 더 꺼내야지!',
+    kong:'다음엔 내 인형이랑 같이 소풍 가자!',
+    butdol:'붓끝으로 살살 간질이면 얘도 웃을까?',
+    elder:'이 친구에게 어울리는 이름을 붓으로 써 봐야겠구나.',
+    baker:'가게에 오는 아이들에게도 보여 줘야겠다!',
+    bulssi:'꼬리 불은 조심할게. 살며시 안아 줘야지!',
+    iseul:'물이 튀지 않는 예쁜 돌 위에 앉혀 줄게.',
+    bau:'내 손바닥에 쏙 들어와. 참 작고 귀엽다!',
+    hwiri:'종이를 접어서 작은 모자를 만들어 줄래!'
+  };
+  function recipients(s){
+    const met=new Set([...(s.met||[]),...(s.party||[])]);
+    const friends=Object.keys(DATA.PEOPLE).filter(id=>id!=='hero'&&met.has(id));
+    if(s.flags.home_visit||s.flags.got_bag)friends.push(...family);
+    return [...new Set(friends)];
+  }
+  function take(s,item,to){
+    const i=s.bag.indexOf(item);
+    if(i<0||s!==GAME_API.S)return false;
+    if(to&&(item.k!=='plush'||!recipients(s).includes(to)))return false;
+    s.bag.splice(i,1);
+    if(to){
+      const sent=s.plushGifts||(s.plushGifts={});
+      sent[to]={id:item.id,count:(sent[to]?.count||0)+1};
+      if(to==='sib'&&!s.flags.gift_sib){
+        s.home.plush.push(item.id);s.home.slots.s6=item.id;
+        s.flags.gift_sib=1;s.coins+=3;
+      }
+    }
+    GAME_API.save();
+    return true;
+  }
+  function open(parent,s,item,label,image,onChange){
+    if(parent.hidden||!parent.isConnected)return;
+    const g=GAME_API,plush=item.k==='plush';
+    const name=id=>DATA.PEOPLE[id]?.name||g.nameOf(id);
+    const icon='<img alt="" src="'+image+'">';
+    const face=id=>'<img alt="" src="'+g.EN.portrait(id,'happy')+'">';
+    const btn=(key,text,style='')=>'<button type="button" class="btn '+style+'" data-do="'+key+'">'+text+'</button>';
+    parent.hidden=true;
+    const m=g.modal('<section class="mcard giftCard" role="dialog" aria-modal="true" aria-labelledby="giftTitle"></section>','bagChoice');
+    const card=m.firstChild;
+    let changed=false,mode='pick',person=null;
+    function draw(body){
+      card.innerHTML=body;card.scrollTop=0;
+      // 같은 자리를 연달아 두드려 확인까지 넘어가는 일을 막는다.
+      const confirm=card.querySelector('[data-do=drop],[data-do=send]');
+      if(confirm){
+        confirm.disabled=true;
+        setTimeout(()=>{if(confirm.isConnected)confirm.disabled=false},380);
+      }
+    }
+    function show(title,caption,buttons,id){
+      draw('<div class="giftArt">'+icon+(id?'<b>›</b>'+face(id):'')+'</div><h2 id="giftTitle">'+title+'</h2><p>'+caption+'</p><div class="row">'+buttons+'</div>');
+    }
+    function pick(){
+      mode='pick';person=null;
+      show(label+(item.cm?' · '+item.cm+'cm':''),plush?'우리 집 꾸미기로 옮기거나, 만난 친구와 가족에게 선물할 수 있어.':'놓아줘도 도감 기록은 남아. 집에 데려가서 키울 수도 있어.',
+        btn('cancel','그대로 두기')+(plush?btn('friends','선물하기','gold')+btn('discard','버리기','sm'):btn('release','놓아주기','red')));
+    }
+    function friends(){
+      mode='friends';person=null;
+      const choices=recipients(s).map(id=>{
+        const count=s.plushGifts?.[id]?.count;
+        return '<button type="button" data-to="'+id+'">'+face(id)+'<span>'+name(id)+(count?'<small>선물 '+count+'번</small>':'')+'</span></button>';
+      });
+      draw('<header><h2 id="giftTitle">누구에게 줄까?</h2>'+btn('back','뒤로','sm')+'</header><p>'+label+' 한 개를 선물해.</p><div class="giftPeople">'+choices.join('')+'</div>');
+    }
+    function close(){
+      g.closeModal(m);
+      if(changed){g.closeModal(parent);onChange()}else parent.hidden=false;
+    }
+    function confirmGift(id){
+      mode='send';person=id;
+      const bonus=id==='sib'&&!s.flags.gift_sib;
+      show(name(id)+'에게 줄까?',label+' 한 개를 선물하면 돌려받을 수 없어.'+(bonus?' 동생 방에 인형이 놓이고 동전 3개를 받아.':''),
+        btn('friends','다시 고르기')+btn('send','선물할래','gold'),id);
+    }
+    function finish(){
+      const id=person,bonus=id==='sib'&&!s.flags.gift_sib;
+      if(!take(s,item,id))return close();
+      changed=true;g.updateHud();
+      if(!id)return close();
+      if(bonus&&s.area==='home')g.refreshArea();
+      g.AU.play('leaf');
+      show(name(id)+'에게 선물했어!',bonus?'“내 방에 둘게! 이건 내 용돈 동전 세 개야!”':'“'+(replies[id]||'나를 생각해서 골라 줬구나. 고마워, 잘 간직할게!')+'”',btn('done','가방으로','gold'),id);
+    }
+    card.onclick=e=>{
+      const b=e.target.closest('button');
+      if(!b||!card.contains(b))return;
+      const k=b.dataset.do;
+      g.AU.play('click');
+      if(changed){if(k==='done')close();return}
+      if(k==='cancel')return close();
+      if(k==='back')return pick();
+      if(k==='friends'&&plush)return friends();
+      if(mode==='friends'&&b.dataset.to)return confirmGift(b.dataset.to);
+      if(k==='discard'&&mode==='pick'){
+        mode='discard';
+        return show(label+' 한 개를 버릴까?','버리면 되찾을 수 없어. 수집 도감 기록은 남아.',btn('back','아니, 둘래')+btn('drop','한 개 버리기','red'));
+      }
+      if((k==='drop'&&mode==='discard')||(k==='send'&&mode==='send')||(k==='release'&&!plush))finish();
+    };
+    pick();
+  }
+  window.BAG_ACTIONS={open,take};
+})();
+
+</script>
+<script>
 /* 한자 마법 대모험 — 생활 놀이: 가방, 수집 도감, 낚시, 곤충 채집, 인형뽑기, 집 꾸미기, 쉬기, 탈것
    game.js 가 window.GAME_API 를 열어 주면, 이 파일은 그것을 불러 쓴다. (game.js 보다 먼저 읽힌다) */
 (function () {
@@ -10213,7 +10353,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     const g = G(), s = ensure();
     if (!s.flags.got_rod) return say([['say', 'butdol', '물고기가 보이는데 낚싯대가 없네. 5단지 우리 집에 가서 아빠께 여쭤 보자!']]);
     if (!s.flags.got_bag) return say([['say', 'butdol', '잡은 물고기를 넣을 가방이 없어. 집에 가서 엄마께 받아 오자!']]);
-    if (s.bag.length >= BAG_MAX) return say([['say', 'butdol', '가방이 꽉 찼어. 집에 가서 어항에 넣고 오자!']]);
+    if (s.bag.length >= BAG_MAX) return say([['say', 'butdol', '가방이 꽉 찼어. 메뉴에서 가방을 열고 한 칸 비워 줘.']]);
     const place=en.data.place || s.area;
     const choose=()=>chooseFish(place);
     freeze(true);
@@ -10230,7 +10370,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     const g = G(), s = ensure();
     if (!s.flags.got_net) return say([['say', 'butdol', `${D().BUGS[en.id].name}다! 잠자리채가 있으면 잡을 수 있을 텐데… 집에 가서 동생에게 빌려 보자!`]]);
     if (!s.flags.got_bag) return say([['say', 'butdol', '잡은 곤충을 넣을 가방이 없어. 집에 가서 엄마께 받아 오자!']]);
-    if (s.bag.length >= BAG_MAX) return say([['say', 'butdol', '가방이 꽉 찼어. 집에 가서 곤충 채집통에 넣고 오자!']]);
+    if (s.bag.length >= BAG_MAX) return say([['say', 'butdol', '가방이 꽉 찼어. 메뉴에서 가방을 열고 한 칸 비워 줘.']]);
     const E=g.E;
     if(E.frozen||!E.ents.includes(en))return;
     freeze(true);
@@ -10246,7 +10386,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
   async function claw(mid) {
     const g = G(), s = ensure(), mc = D().MACHINES[mid];
     if (!s.flags.got_bag) return say([['say', 'owner', '뽑은 인형을 넣어 갈 가방이 없구나. 집에서 가방을 챙겨 오렴!']]);
-    if (s.bag.length >= BAG_MAX) return say([['say', 'owner', '가방이 꽉 찼네! 집에 인형을 두고 다시 오렴.']]);
+    if (s.bag.length >= BAG_MAX) return say([['say', 'owner', '가방이 꽉 찼네! 메뉴에서 가방을 열고 한 칸 비워 줘.']]);
     freeze(true);
     try {
       do {
@@ -10302,25 +10442,25 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
   function openBag(tab = 'bag') {
     const g = G(), s = ensure();
     if (!s.flags.got_bag) { window.PROFILE.open('pocket'); return; }
-    const L = D(), atHome = s.area === 'home';
+    const L = D();
     const cell = (it, i) => `<button class="icell" type="button" data-i="${i}"><img src="${iconOf(it)}" alt=""><b>${itemName(it)}</b><small>${it.cm ? it.cm + 'cm' : it.k === 'plush' ? '인형' : '곤충'}</small></button>`;
     const dex = (title, obj, pre, mk) => `<h3>${title} <small>${Object.keys(obj).filter(id => s.caught[pre + id]).length}/${Object.keys(obj).length}</small></h3><div class="igrid">${Object.entries(obj).map(([id, v]) => { const got = s.caught[pre + id]; return `<div class="icell ${got ? '' : 'unk'}"><img src="${pre==='p:'?TOYS.icon(id):pre==='f:'?PLAY.fishIcon(id):g.EN.icon(mk(id))}" alt=""><b>${got ? (v.name || v) : '???'}</b><small>${got ? (pre === 'f:' ? '최고 ' + got + 'cm' : got + '번') : stars(v.rare || 1)}</small></div>`; }).join('')}</div>`;
     const m = g.modal(`<div class="mcard bag" role="dialog" aria-label="가방" style="width:min(760px,calc(100vw - 24px))"><button class="btn sm mclose" type="button" data-x>닫기</button>
-      <h2>${tab === 'bag' ? '내 가방' : '수집 도감'}</h2>
+      <h2>${tab === 'bag' ? '내 가방 <small>'+s.bag.length+' / '+BAG_MAX+'</small>' : '수집 도감'}</h2>
       <div class="tabs"><button class="btn sm" type="button" data-pocket>주머니</button><button class="btn sm ${tab === 'bag' ? 'gold' : ''}" type="button" data-t="bag">가방</button><button class="btn sm ${tab === 'dex' ? 'gold' : ''}" type="button" data-t="dex">수집 도감</button>${window.WILD ? `<button class="btn sm" type="button" data-album>관찰 사진첩</button>` : ''}</div>
       <p class="bstat2">동전 <b>${s.coins}</b>개 · 기운 <b>${Math.round(s.energy)}</b>/100${s.inkBoost ? ` · 먹물 가득 ${s.inkBoost}번` : ''}${s.rides.length ? ' · 탈것 ' + s.rides.map(r => g.EN.RIDE_NAME[r]).join(', ') : ''}</p>
       ${tab === 'bag' ? `<div class="igrid">${s.bag.map(cell).join('')}${Array.from({ length: BAG_MAX - s.bag.length }, () => '<div class="icell empty"></div>').join('')}</div>
-        <p class="note">${atHome ? '집에서는 어항·채집통·내 방 꾸미기에서 꺼내 둘 수 있어요.' : '가방이 차면 5단지 우리 집에 두고 와요. 물건을 누르면 놓아줄 수 있어요.'}</p>`
+        <p class="note">물고기와 곤충은 놓아줄 수 있어요. 인형을 누르면 선물하거나 버릴 수 있어요.</p>`
         : dex('물고기', L.FISH, 'f:', id => 'fish_' + id) + dex('곤충', L.BUGS, 'b:', id => 'bug_' + id) + dex('인형', Object.fromEntries(Object.entries(L.PLUSH).map(([k, v]) => [k, { name: v }])), 'p:', id => id)}</div>`);
     m.querySelector('[data-x]').onclick = () => { g.AU.play('click'); g.closeModal(m); };
     m.querySelector('[data-pocket]').onclick = () => { g.closeModal(m); window.PROFILE.open('pocket'); };
     m.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { g.AU.play('click'); g.closeModal(m); openBag(b.dataset.t); });
     const ab = m.querySelector('[data-album]'); if (ab) ab.onclick = () => { g.AU.play('click'); g.closeModal(m); window.WILD.openAlbum(); };
-    m.querySelectorAll('[data-i]').forEach(b => b.onclick = async () => {
-      const it = s.bag[+b.dataset.i]; if (!it) return; g.AU.play('click');
-      const v = await g.ask(`<img class="cicon" src="${iconOf(it)}" alt=""><h2>${itemName(it)}</h2><p>${it.k === 'plush' ? '집에 가져가 내 방을 꾸며 봐요.' : '집에 가져가 키울 수도 있고, 여기서 놓아줄 수도 있어요.'}</p>`, [{ t: '그대로 두기', v: 0 }, ...(it.k !== 'plush' ? [{ t: '놓아주기', v: 1, c: 'red' }] : [])]);
-      if (v === 1) { s.bag.splice(+b.dataset.i, 1); g.save(); g.banner('훨훨, 잘 가!', itemName(it), 1100); }
-      g.closeModal(m); openBag('bag');
+    m.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+      const it=s.bag[+b.dataset.i];
+      if(!it||m.hidden)return;
+      g.AU.play('click');
+      BAG_ACTIONS.open(m,s,it,itemName(it),iconOf(it),()=>openBag('bag'));
     });
   }
 
@@ -10330,7 +10470,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     if (bug && !s.flags.show_bug) { await say([['say', 'sib', `와! ${itemName(bug)}! 진짜 잡았네! 나도 키울래!`, 'surprised'], ['flag', 'show_bug'], ['say', 'sib', '거실 곤충 채집통에 넣어 주면 매일 들여다볼게!', 'happy']]); return; }
     if (plush && !s.flags.gift_sib) {
       const v = await g.ask(`<img class="cicon" src="${iconOf(plush)}" alt=""><p>${itemName(plush)}을 동생에게 줄까요?</p>`, [{ t: '선물할래요', v: 1, c: 'red' }, { t: '다음에', v: 0 }]);
-      if (v === 1) { s.bag.splice(s.bag.indexOf(plush), 1); s.home.plush.push(plush.id); s.home.slots.s6 = plush.id; s.flags.gift_sib = 1; s.coins += 3; g.save(); await say([['say', 'sib', '우와아! 진짜 나 주는 거야? 고마워! 내 방에 둘게! 이건 내 용돈 동전 세 개야!', 'happy']]); g.refreshArea(); g.updateHud(); return; }
+      if (v === 1 && !s.flags.gift_sib && BAG_ACTIONS.take(s,plush,'sib')) { await say([['say', 'sib', '우와아! 진짜 나 주는 거야? 고마워! 내 방에 둘게! 이건 내 용돈 동전 세 개야!', 'happy']]); g.refreshArea(); g.updateHud(); return; }
     }
     const nb = Object.keys(s.caught).filter(k => k[0] === 'b').length;
     await say([['say', 'sib', !s.flags.caught_bug ? '공원 꽃밭에 나비가 많대! 곤충 가까이 가서 잡아 봐!' : nb < 4 ? `곤충을 ${nb}종류나 잡았어? 도깨비숲에는 밤에 빛나는 반딧불이도 있대!` : `벌써 ${nb}종류! 우리 곤충 박사 해도 되겠다!`, 'happy']]);
@@ -15792,7 +15932,7 @@ ${g.nameOf(id)}의 다음 대사:`;
   function advance(part){
     if(!live)return;
     if(part>live.fraction)live.burst=1;
-    live.fraction=Math.max(live.fraction,part);
+    live.fraction=Math.max(0,Math.min(part,1));
   }
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   E.ticks.push((dt,t)=>{
@@ -15801,17 +15941,19 @@ ${g.nameOf(id)}의 다음 대사:`;
     const a=live,k=a.fraction>=1?7:Math.floor(a.fraction*7);
     const menu=a.id<0,goal=menu?-4.9:a.fraction>=1?3.81:-4.8+1.2*k;
     const prev=a.x;
-    a.x=Math.min(goal,a.x+dt*(reduced?24:5.55));
-    const moving=a.x>prev+.0001,win=a.fraction===1&&!moving;
+    const step=dt*(reduced?24:5.55);
+    a.x+=Math.max(-step,Math.min(step,goal-prev));
+    const moving=Math.abs(a.x-prev)>.0001,win=a.fraction===1&&!moving;
     a.burst=Math.max(0,a.burst-dt*1.36);
     const hop=moving?.23*Math.abs(sin((a.x+4.8)*PI/1.2)):win?.32*Math.max(0,sin(t*8)):0;
-    actor.position.set(a.x,reduced?0:hop,0);actor.rotation.y=moving?1.38:win?1:.34;
+    actor.position.set(a.x,reduced?0:hop,0);actor.rotation.y=moving?Math.sign(a.x-prev)*1.38:win?1:.34;
     pal.position.y=!reduced&&(win||a.burst>.15)?.24*Math.max(0,sin(t*8+.5)):0;
     pal.rotation.y=win?-1:-.51;
     M.tick(actor,t,moving,{dt,speed:1.16,still:!moving,wave:win||menu});
     M.tick(pal,t,false,{dt,still:true,wave:win||a.burst>.3});
     stones.forEach((b,i)=>{
-      const h=menu||i<k?0:-.85;
+      // 되돌리기와 실수로 길이 짧아져도 깨비가 내려선 돌부터 가라앉힌다.
+      const h=menu||i<k||b.position.x<=a.x+.54?0:-.85;
       b.position.y+=(h-b.position.y)*Math.min(1,dt*17);
     });
     lanterns.forEach((m,j)=>{
@@ -16050,10 +16192,13 @@ ${g.nameOf(id)}의 다음 대사:`;
     board.innerHTML='<div class="mfNotes"></div><div class="mfDrums">'+tiles(n,i=>`<button style="--ink:${colors[i]}" aria-label="${i+1}번 북"><b>${'人心友水火'[i]}</b><small>${['사람','마음','벗','물','불'][i]}</small></button>`)+'</div><button class="mfReplay">다시 보기</button>';
     const pads=[...board.querySelectorAll('.mfDrums button')],notes=board.firstChild,replay=board.lastChild;
     const wait=GAME_API.wait;
-    let round=0,locked=true,idx=0,version=0,shown=false;
+    let round=0,locked=true,idx=0,version=0,shown=false,flash;
     const sequence=()=>reversed&&!story?[...patterns[round]].reverse():patterns[round];
     const draw=()=>notes.innerHTML=sequence().map((i,k)=>`<i class="${k<idx?'hit':''}">${k<idx||shown?'人心友水火'[i]:'·'}</i>`).join('');
-    const glow=i=>pads.forEach((b,k)=>b.classList.toggle('lit',k===i));
+    const glow=i=>{
+      clearTimeout(flash);
+      pads.forEach((b,k)=>b.classList.toggle('lit',k===i));
+    };
     const guide=()=>p.say((round+1)+' / 3　'+(reversed&&!story?'거꾸로 쳐 봐!':'이제 네 차례야.'));
     async function show(){
       const key=++version;
@@ -16077,13 +16222,16 @@ ${g.nameOf(id)}의 다음 대사:`;
         locked=true;replay.disabled=true;round++;shown=false;p.progress(round/3);
         if(round===3)return p.win();
         p.say('좋아, 우리 제법 잘 맞는데?');
-        await wait(910);if(p.active())show();
-      }else setTimeout(()=>{if(!locked)glow(-1)},150);
+        const pending=version;
+        await wait(910);if(p.active()&&pending===version)show();
+      }else flash=setTimeout(()=>{if(!locked)glow(-1)},150);
     });
     p.tip(()=>locked?'깨비가 끝낼 때까지 기다려 줘.':'다음은 '+('人心友水火'[sequence()[idx]])+' 북이야.',()=>{
       if(!locked){shown=true;draw();p.say('불이 들어온 글자 다음부터 따라 쳐 봐.')}
     });
-    replay.onclick=show;show();return ()=>version++;
+    // 시범 도중 단계를 열면 숨은 화면에서 북이 끝나지 않게 한다. 입력 중에는 순서를 유지한다.
+    p.onPause(()=>{version++;glow(-1)},()=>{if(locked)show()});
+    replay.onclick=show;show();return ()=>{version++;clearTimeout(flash)};
   }
   function pattern(p,q){
     const {line,gaps,bank,kind}=q,board=p.board;
@@ -16168,7 +16316,7 @@ ${g.nameOf(id)}의 다음 대사:`;
   }
   const base=(id,l)=>3+(id===4?l:2*l);
   const earned=id=>Y().won[id]>0;
-  function award(id,l,helped,misses){
+  function award(id,l,helped,misses,story){
     const y=Y(),today=festival(),finished=()=>today.every(i=>y.marks&(1<<i));
     const was=finished(),first=!earned(id),clear=!helped&&!misses;
     y.marks|=1<<id;
@@ -16177,6 +16325,12 @@ ${g.nameOf(id)}의 다음 대사:`;
     y.won[id]++;y.best[id]=Math.max(y.best[id],l+1);y.dust+=amount;
     if(clear)y.clean[id]++;
     if(first){y.rank[id]=1;if(y.favorite===-1)y.favorite=id}
+    // 성공 연출 중에 탭이 닫혀도 진행과 보상이 항상 같은 판을 가리켜야 한다.
+    if(story){
+      const r=G().S.night;
+      if(id===5)r.step=7;
+      else r.bridge=id+1;
+    }
     save();
     return {amount,first,clean,daily};
   }
@@ -16225,10 +16379,10 @@ ${g.nameOf(id)}의 다음 대사:`;
       if(ids.includes(+cmd))id=+cmd;
     }
   }
-  function level(id,story){
+  function level(id,midGame=false){
     const y=Y();
-    return screen(`<section class="mfPaper mfLevels" ${style(id)}><header>${emblem(id)}<h2>${names[id]}</h2>${btn('back',story?'취소':'목록','data-kn="back"')}</header>
-      <p>${story?'이야기에서 할 단계를 골라 봐.':earned(id)?'최고 기록　'+labels(id)[y.best[id]-1]+'　·　'+y.won[id]+'승':'처음 이기면 '+titles[id]+'등을 받아.'}</p>
+    return screen(`<section class="mfPaper mfLevels" ${style(id)}><header>${emblem(id)}<h2>${names[id]}</h2>${btn('back',midGame?'계속 풀기':'목록','data-kn="back"')}</header>
+      <p>${midGame?'다른 단계를 고르면 새 문제로 바뀌어.':earned(id)?'최고 기록　'+labels(id)[y.best[id]-1]+'　·　'+y.won[id]+'승':'처음 이기면 '+titles[id]+'등을 받아.'}</p>
       <div class="mfChoices">${labels(id).map((v,i)=>btn(i,`<b>${v}</b><small>${detail[id][i]}</small><i>✦ ${base(id,i)}</i>`,
       'data-kn="'+i+'" class="'+(i===y.level[id]?'selected':'')+'"')).join('')}</div>
       <small>힌트와 실수 없이 풀면 별가루 2개 더!</small></section>`,'mfCenter');
@@ -16249,14 +16403,23 @@ ${g.nameOf(id)}의 다음 대사:`;
       const $=s=>m.querySelector(s),board=$('.mfBoard'),help=$('.mfHelp');
       let hints=0,misses=0,done=false,asking=false,dispose=()=>{};
       function close(result){dispose();g.closeModal(m);resolve(result)}
-      $('.mfExit').onclick=()=>close('back');$('.mfSwitch').onclick=()=>close('level');
+      $('.mfExit').onclick=()=>close('back');
+      let pause=()=>{},resume=()=>{};
+      $('.mfSwitch').onclick=async()=>{
+        if(done||m.hidden)return;
+        pause();m.hidden=true;
+        const selection=await level(id,true);
+        if(selection==='back'||+selection===l){m.hidden=false;resume()}
+        else close({switchTo:+selection});
+      };
       const say=t=>$('p').textContent=t;
       function progress(v){
         $('.mfMeter i').style.width=100*Math.min(1,v)+'%';
         FESTIVAL.advance(v);
         asking=false;help.textContent='힌트';
       }
-      const context={board,say,progress,story,active:()=>m.isConnected&&!done,
+      const context={board,say,progress,story,
+        onPause:(stop,start)=>{pause=stop;resume=start},active:()=>m.isConnected&&!done,
         miss:t=>{misses++;say(t);board.classList.remove('oops');void board.offsetWidth;board.classList.add('oops')},
         undo:(f,title='한 수 뒤로')=>{const b=$('.mfUndo');b.hidden=false;b.textContent=title;b.onclick=f},
         tip:(explain,assist)=>{
@@ -16273,7 +16436,7 @@ ${g.nameOf(id)}의 다음 대사:`;
         win:async()=>{
           if(done)return;
           done=true;
-          const result=award(id,l,hints,misses);
+          const result=award(id,l,hints,misses,story);
           progress(1);m.classList.add('mfWin');
           m.querySelectorAll('button').forEach(b=>b.disabled=true);
           say(result.first?titles[id]+'등을 얻었어!　✦ +'+result.amount:'깨비가 건넜어!　별가루 +'+result.amount);
@@ -16310,7 +16473,7 @@ ${g.nameOf(id)}의 다음 대사:`;
           }
           const r=await play(id,l,false);
           if(r==='back')continue outer;
-          if(r==='level'){action='level';continue}
+          if(r.switchTo!=null){l=r.switchTo;action='again';continue}
           action=await result(id,l,r);
           if(action==='up')l++;
           if(action==='back')continue outer;
@@ -16327,9 +16490,8 @@ ${g.nameOf(id)}의 다음 대사:`;
     for(;;){
       const result=await play(id,l,true);
       if(result==='back')return false;
-      if(result!=='level')return true;
-      const next=await level(id,true);
-      if(next!=='back')l=+next;
+      if(result.switchTo==null)return true;
+      l=result.switchTo;
     }
   }
   async function cross(){
@@ -16338,7 +16500,6 @@ ${g.nameOf(id)}의 다음 대사:`;
       const r=G().S.night;
       while(r.bridge<3){
         if(!await storyGame(r.bridge))return false;
-        r.bridge++;G().save();
       }
       return true;
     }finally{FESTIVAL.end();NIGHT_ART.dress()}
