@@ -1614,6 +1614,24 @@ body:has(#act:not([hidden]),#stick.using) .tiptoast{pointer-events:none;visibili
  .dm[data-scene=guess] .dmHint{min-height:2.65em}
  .dm[data-scene=end]:not(:has(img))::before{background:linear-gradient(0deg,#08182d calc(100% - min(56vh,91vw) * .87 - 13vh),transparent 55%,transparent 83%,#09192f 94%)}
 }
+
+/* 달빛 배달 첫 편지 */
+.postInvite{position:absolute;left:50%;top:24%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;border:2px solid #ffd68a;border-radius:1.4em;background:linear-gradient(130deg,#19314dfa,#08182ffc);box-shadow:0 .2em .6em #130b2266;color:#fff8e4;font:clamp(14px,3.65vmin,21px)/1.2 Jua,sans-serif;max-width:92vw}
+.postInvite button{background:none;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.postWalk{display:flex;gap:.6em;align-items:center;text-align:left;padding:.35em .6em}
+.postWalk img{width:3em;height:3em;border-radius:50%;background:#fde1a0}
+.postWalk span{word-break:keep-all}
+.postWalk b{display:block;color:#ffce74;font-weight:400;margin-bottom:.15em}
+.postWalk strong{color:#80ead5;white-space:nowrap;font-weight:400}
+.postInvite .postLater{min-height:44px;min-width:42px;font-size:1.6em;border-left:1px solid #fffffb30}
+.mapwrap{position:relative}
+.postPin{position:absolute;transform:translate(-87%,5px);cursor:pointer;border:1.5px solid #fff1b2;border-radius:1em;background:#203753;color:#fff6d8;box-shadow:0 2px 5px #0f152890;display:flex;gap:.35em;align-items:center;font:clamp(14px,2.8vmin,20px) Jua,sans-serif;white-space:nowrap;padding:.35em .64em;min-height:40px;touch-action:manipulation}
+.postPin canvas{width:1.75em;height:1.25em;pointer-events:none}
+.mapwrap:not(.zoom) .postPin{width:42px;height:38px;min-height:38px;justify-content:center;padding:0;border-radius:14px;transform:translate(-92%,5px)}
+.mapwrap:not(.zoom) .postPin span{display:none}
+.mapwrap:not(.zoom) .postPin canvas{width:29px;height:21px}
+.postPin::before{content:"";position:absolute;right:13%;top:-.38em;background:#203753;border-top:1.5px solid #fff1b2;border-left:1.5px solid #fff1b2;transform:translateX(50%) rotate(45deg);width:.62em;height:.62em}
+@media(max-width:760px){.postInvite{width:max-content;top:29%}.postWalk{gap:.42em}.postWalk img{width:2.55em;height:2.55em}}
 </style>
 <script>
 (() => {
@@ -8004,6 +8022,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     const dot = (x, y, r, col) => { g.fillStyle = col; g.strokeStyle = '#1d1714'; g.lineWidth = Math.max(1.5, r / 4); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke(); };
     (area.labels || []).forEach(l => chip(X(l.x), Z(l.z), l.text, 'rgba(255,255,255,.88)', '#2a3a5a', u * 1.05));
     for (const en of E.ents) {
+      if(en.data?.type==='bulssiPost')continue; // 확대·축소되는 지도에 별도 길 안내 버튼을 붙인다.
       if(en.data?.type==='trace'&&(en.hidden||!en.data.discovered))continue;
       const x = X(en.x), y = Z(en.z);
       if (en.kind === 'npc') { dot(x, y, u * 0.42, '#ffd23f'); if (nameOf) chip(x, y - u * 1.15, nameOf(en.id), '#fff6c8', '#1d1714', u * 0.78); }
@@ -8037,6 +8056,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
       g.beginPath();g.moveTo(-8,-1);g.lineTo(0,-8);g.lineTo(8,-1);g.lineTo(6,-1);g.lineTo(6,6);g.lineTo(-6,6);g.lineTo(-6,-1);g.closePath();g.fill();g.stroke();
       g.fillStyle='#fff0a8';g.fillRect(-2,0,4,6);g.restore();
     }
+    window.MoonPost?.mini(g,X,Z);
     const h = E.hero.position; g.save(); g.translate(X(h.x), Z(h.z)); g.rotate(-E.hero.rotation.y + Math.PI); g.fillStyle = '#ffffff'; g.strokeStyle = '#d6302f'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -6); g.lineTo(5, 5); g.lineTo(-5, 5); g.closePath(); g.fill(); g.stroke(); g.restore();
   }
 
@@ -18336,7 +18356,7 @@ ${g.nameOf(id)}의 다음 대사:`;
     <g fill="#ff7762"><ellipse cx="46" cy="73" rx="7" ry="4"/><ellipse cx="112" cy="73" rx="7" ry="4"/></g>
     ${Array.from({length:n},(_,k)=>`<g transform="translate(${79+(k-(n-1)/2)*23} ${38+Math.abs(k-(n-1)/2)*5})"><path fill="#ffdf36" stroke="#ad5215" stroke-width="1.7" stroke-linejoin="round" d="M0-15L4-5L14-4L7 3L9 13L0 8L-9 13L-7 3L-14-4L-4-5Z"/><path d="M-8-2L-2-3L0-10" fill="none" stroke="#fffad1" stroke-width="3"/></g>`).join('')}
     </svg>`;
-  function open({root,book,trial,save,grant,sound,audio,close,shop,shelves}){
+  function open({root,book,trial,save,grant,sound,audio,close,shop,shelves,fromPost}){
     const d=book.delivery,el=document.createElement('div');
     el.className='dm';root.append(el);
     const $=q=>el.querySelector(q),find=k=>$('[data-dm="'+k+'"]');
@@ -18678,7 +18698,7 @@ ${g.nameOf(id)}의 다음 대사:`;
         <p>${a.gift}</p>${row('<div>'+a.stamp+' 도장　★ '+d.stars+'/15'+(coins?'<br>동전 +'+coins+'개':'')+'</div>'+go('list',d.done<3?'다음 편지　›':'배달 수첩　›'))}</section>`,d.night?lake:arrival);
       click=k=>{if(k==='list')list()};
     }
-    home();
+    if(fromPost)resume();else home();
     return {dispose,keyboard};
   }
   window.MoonMail={open,read};
@@ -18765,7 +18785,7 @@ ${g.nameOf(id)}의 다음 대사:`;
   ];
   const icon=i=>`<svg viewBox="0 0 60 60" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" stroke="#69392b">${art[i]}</svg>`;
   const button=(key,title,style='')=>`<button type="button" data-bk="${key}" class="${style}">${title}</button>`;
-  function open(trial=false){
+  function open(trial=false,fromPost=false){
     if(active)return;
     const g=G(),owner=g.S;
     if(!trial&&(!unlocked(owner)||g.EN.mode!=='explore'||g.depth||g.E.frozen||g.E.heroPose||!['home','gp'].includes(owner.area)))return;
@@ -19221,11 +19241,11 @@ ${g.nameOf(id)}의 다음 대사:`;
       }
       raf=requestAnimationFrame(frame);
     };
-    function mail(){
+    function mail(readNow=false){
       phase=root.dataset.phase='moon';view.hidden=true;ui.innerHTML='';
       root.setAttribute('aria-label','불씨의 달빛 배달');
       root.style.backgroundImage='none';$('.bkLight').hidden=true;
-      courier=MoonMail.open({root,book,trial,save,close,shelves,
+      courier=MoonMail.open({root,book,trial,save,close,shelves,fromPost:readNow,
         sound:(id,n)=>{if(!muted){if(id==='click')g.AU.start();sound(id,n)}},
         audio:toggle=>{if(toggle)muted=!muted;return !muted},
         grant:n=>{
@@ -19238,9 +19258,170 @@ ${g.nameOf(id)}의 다음 대사:`;
         }
       });
     }
-    mail();frame(previous);
+    mail(fromPost);frame(previous);
   }
   window.BAKERY={get active(){return active},unlocked,invite,open};
+})();
+
+</script>
+<script>
+// 불씨의 달빛 배달 · 빵집 앞에서 첫 편지를 발견한다.
+(() => {
+  const E=ENGINE.E,T=THREE,G=()=>window.GAME_API;
+  const hud=document.getElementById('hud'),overlay=document.getElementById('ov');
+  const waiting=s=>{
+    const d=s.bulssiBakery?.delivery;
+    return BAKERY.unlocked(s)&&!d?.done&&!d?.step;
+  };
+  const spots=s=>waiting(s)?[{type:'bulssiPost',id:'bulssiPost',x:7.55,z:-3.94,
+    free:false,r:1.52,label:'불씨와 편지 열기'}]:[];
+  GAME_PACKS.push({id:'moonPost',version:1,extend:{gp:{spots}}});
+
+  // 지도와 거리에서 같은 봉투와 밀랍 인장이 보이도록 한 번만 그린다.
+  function drawLetter(g){
+    g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#6b3021';
+    const face=g.createLinearGradient(0,-34,0,34);
+    face.addColorStop(0,'#ffffdf');face.addColorStop(1,'#ffbd52');
+    g.fillStyle=face;g.beginPath();
+    if(g.roundRect)g.roundRect(-49,-33,98,66,7);
+    else g.rect(-49,-33,98,66);
+    g.fill();g.stroke();
+    g.lineWidth=3.5;g.strokeStyle='#b16c38';
+    g.beginPath();g.moveTo(-46,29);g.lineTo(0,-6);g.lineTo(46,29);g.stroke();
+    g.fillStyle='#fff7d4';g.beginPath();g.moveTo(-47,-29);
+    g.lineTo(0,9);g.lineTo(47,-29);g.fill();g.stroke();
+    g.fillStyle='#e44b35';g.strokeStyle='#84291b';g.lineWidth=3;
+    g.beginPath();g.arc(0,7,13,0,Math.PI*2);g.fill();g.stroke();
+    g.fillStyle='#ffed81';g.beginPath();
+    for(let i=0;i<8;i++){
+      const r=i%2?3.3:9;
+      g.lineTo(r*Math.sin(i*Math.PI/4),7-r*Math.cos(i*Math.PI/4));
+    }
+    g.closePath();g.fill();
+  }
+  function texture(paint){
+    const c=document.createElement('canvas');c.width=c.height=256;
+    const g=c.getContext('2d');g.translate(128,128);g.scale(2,2);paint(g);
+    const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t;
+  }
+  // 봉투 재질과 도형은 장면을 다시 불러올 때도 재사용한다.
+  function makeMarker(){
+    const group=new T.Group(),sparks=[];
+    function sprite(tex,size){
+      const o=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,toneMapped:false}));
+      o.scale.setScalar(size);group.add(o);return o;
+    }
+    const glow=texture(g=>{
+      const fill=g.createRadialGradient(0,0,0,0,0,64);
+      fill.addColorStop(0,'#fffdda');fill.addColorStop(.45,'#ffb22c85');fill.addColorStop(1,'#ffc03500');
+      g.fillStyle=fill;g.fillRect(-64,-64,128,128);
+    });
+    const halo=sprite(glow,2.65);
+    const mail=sprite(texture(g=>{
+      g.shadowColor='#ffe08c';g.shadowBlur=16;drawLetter(g);
+    }),1.73);
+    mail.renderOrder=4;
+    const star=texture(g=>{
+      g.fillStyle='#fffbd6';g.shadowColor='#ffb637';g.shadowBlur=15;
+      g.beginPath();g.moveTo(0,-58);
+      for(let i=0;i<4;i++){g.quadraticCurveTo(4,-4,45,0);g.rotate(Math.PI/2)}
+      g.closePath();g.fill();
+    });
+    for(let i=0;i<7;i++)sparks.push(sprite(star,.4));
+    const ring=new T.Mesh(new T.RingGeometry(.63,.7,48),new T.MeshBasicMaterial({
+      color:0xffdb6b,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false
+    }));
+    ring.rotation.x=-Math.PI/2;ring.position.y=.106;group.add(ring);
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    function move(t){
+      if(reduced.matches)t=1;
+      mail.position.y=halo.position.y=1.43+.11*Math.sin(t*2.4);
+      mail.material.rotation=.13+.06*Math.sin(t*1.8);
+      ring.material.opacity=.62+.26*Math.cos(t*2.4);
+      sparks.forEach((o,i)=>{
+        const p=(t*.49+i*.43)%1;
+        o.position.set((i%2?-1:1)*(.62+.31*Math.cos(t+i*5)),.38+2*p,.21*Math.sin(t+i));
+        o.scale.setScalar(.37*Math.sin(p*Math.PI));
+      });
+    }
+    return {group,move};
+  }
+  let marker,post,tip,delay=0,shown=0;
+  function dismiss(){tip?.remove();tip=null}
+  function ready(){
+    return post&&E.S===G().S&&E.area.id==='gp'&&ENGINE.mode==='explore'&&
+      !E.frozen&&!G().depth&&!E.heroPose&&!E.camLook&&!BAKERY.active&&overlay.hidden;
+  }
+  function guide(){
+    if(!ready())return;
+    dismiss();G().AU.play('click');
+    E.target={x:post.x,z:post.z,ent:post,guide:true};
+  }
+  SPOT_FN.bulssiPost=async en=>{
+    if(en!==post||!ready()||!waiting(E.S))return;
+    dismiss();
+    BAKERY.open(false,true);
+  };
+  function invite(){
+    tip=document.createElement('aside');tip.className='postInvite';
+    tip.innerHTML='<button type="button" class="postWalk"><img alt=""><span><b>불씨　·　달빛 배달</b>어? 빵집 앞에 우리 편지가 왔어!</span><strong>길 안내 ›</strong></button><button type="button" class="postLater" aria-label="나중에 보기">×</button>';
+    tip.querySelector('img').src=ENGINE.portrait('bulssi','happy');
+    tip.querySelector('.postWalk').onclick=guide;
+    tip.querySelector('.postLater').onclick=dismiss;
+    hud.append(tip);shown=0;
+    E.S.flags.bulssiPostHint=1;G().notify('hMap');G().save();
+  }
+  E.sceneHooks.push((scene,area)=>{
+    dismiss();delay=0;
+    post=area.id==='gp'?E.ents.find(e=>e.data?.type==='bulssiPost'):null;
+    if(!post)return;
+    marker??=makeMarker();post.obj=marker.group;
+    post.obj.position.set(post.x,0,post.z);scene.add(post.obj);marker.move(0);
+  });
+  E.ticks.push((dt,t)=>{
+    if(!post||G().S!==E.S)return;
+    const s=E.S;
+    if(!waiting(s)){
+      dismiss();ENGINE.removeEnt(post);post=null;return;
+    }
+    marker.move(t);
+    if(s.flags.bulssiPostHint&&!tip)return;
+    // 깨비의 첫 초대가 먼저 떠 있는 동안이나 대화·메뉴 중에는 시간을 세지 않는다.
+    const later=NIGHT.unlocked(s)&&!s.kkaebiHint&&!s.kkaebiNight?.step;
+    const ok=ready()&&!document.hidden&&!hud.hidden&&!later&&
+      !hud.querySelector('.moonInvite,#quest[open]')&&!document.querySelector('.banner');
+    if(tip){
+      tip.hidden=!ok;
+      if(ok&&(shown+=dt)>8)dismiss();
+    }else if(ok&&(delay+=dt)>1.6)invite();
+  });
+
+  function mini(g,X,Z){
+    if(!post)return;
+    g.save();g.translate(X(post.x),Z(post.z)-7);g.scale(.19,.19);drawLetter(g);g.restore();
+  }
+  function attachMap(m,wrap,cv){
+    if(!post||E.area.id!=='gp')return;
+    const current=post;
+    const pin=document.createElement('button');
+    pin.type='button';pin.className='postPin';pin.setAttribute('aria-label','빵집 앞 편지까지 길 안내');
+    const icon=document.createElement('canvas');icon.width=112;icon.height=80;
+    const g=icon.getContext('2d');g.translate(56,40);drawLetter(g);
+    const label=document.createElement('span');label.textContent='빵집 편지 ›';
+    pin.append(icon,label);wrap.append(pin);
+    const x=.5+post.x/E.area.w,y=.5+post.z/E.area.d;
+    function place(){
+      pin.style.left=cv.offsetLeft+cv.offsetWidth*x+'px';
+      pin.style.top=cv.offsetTop+cv.offsetHeight*y+'px';
+    }
+    const observer=new ResizeObserver(place);observer.observe(wrap);observer.observe(cv);place();
+    pin.onpointerdown=e=>e.stopPropagation();
+    pin.onclick=()=>{
+      if(post!==current)return;
+      G().closeModal(m);guide();
+    };
+  }
+  window.MoonPost={attachMap,mini};
 })();
 
 </script>
@@ -19827,7 +20008,7 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
     if (e.repeat && dlgClick)return;
     if ((e.key === 'Enter' || e.key === ' ') && !dlg.hidden) { e.preventDefault(); dlgClick && dlgClick(); return; }
     if (EN.mode !== 'explore' || depth || E.camLook || e.target.closest?.('input')) return;
-    if (e.target.closest?.('#quest summary,#groveNote') && (e.key === 'Enter' || e.key === ' ')) return;
+    if (e.target.closest?.('#quest summary,#groveNote,.postInvite') && (e.key === 'Enter' || e.key === ' ')) return;
     if (e.key === ' ' || e.key === 'Enter' || e.code === 'KeyE') {
       if (E.heroPose === 'lie' || EN.nearest()) {
         e.preventDefault();
@@ -20604,6 +20785,7 @@ ${window.LeafBook.strip(S)}
       <div class="row maprow"><button class="btn sm gold" type="button" id="mZoom">확대해서 보기</button>${S.area !== 'gp' ? '<button class="btn red sm" type="button" id="mHome">관평동으로 돌아가기</button>' : '<button class="btn red sm" type="button" id="mDoor">우리 집 앞까지 걷기</button>'}
       <span class="note">노란 점 사람 · ? 글자 비석 · 보라 웅덩이 · 하늘색 방위석 · 검은 점 먹물 괴물 · 빨간 별 지금 할 일</span></div></div>`);
     const wrap = $('#mWrap', m), cv = bm.canvas; cv.className = 'bigmap'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', A.name + ' 지도'); wrap.appendChild(cv);
+    MoonPost.attachMap(m,wrap,cv);
     let zoom = false;
     $('#mZoom', m).onclick = () => { AU.play('click'); zoom = !zoom; wrap.classList.toggle('zoom', zoom); $('#mZoom', m).textContent = zoom ? '전체 보기' : '확대해서 보기'; if (zoom) requestAnimationFrame(() => { wrap.scrollLeft = cv.clientWidth * bm.hero[0] - wrap.clientWidth / 2; wrap.scrollTop = cv.clientHeight * bm.hero[1] - wrap.clientHeight / 2; }); };
     // 손가락이나 마우스로 끌어서 움직이기
