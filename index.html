@@ -1632,6 +1632,24 @@ body:has(#act:not([hidden]),#stick.using) .tiptoast{pointer-events:none;visibili
 .mapwrap:not(.zoom) .postPin canvas{width:29px;height:21px}
 .postPin::before{content:"";position:absolute;right:13%;top:-.38em;background:#203753;border-top:1.5px solid #fff1b2;border-left:1.5px solid #fff1b2;transform:translateX(50%) rotate(45deg);width:.62em;height:.62em}
 @media(max-width:760px){.postInvite{width:max-content;top:29%}.postWalk{gap:.42em}.postWalk img{width:2.55em;height:2.55em}}
+
+/* 프리뷰에서 플레이어 한 칸씩 복사 */
+.players .transfer{display:flex;margin:0 auto 10px}
+.saveCopy{width:min(540px,100%);text-align:center}
+.saveCopy .copyTabs,.saveCopy [data-list]{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.saveCopy [data-list]{flex-direction:column}
+.saveCopy p{margin:12px 0}
+.saveCopy p[role=status]{color:#8b3d22;line-height:1.35}
+.saveCopy small{color:#65543f}
+.saveCopy textarea,.saveCopy select{font:16px/1.3 system-ui;background:#fffdf3;color:#41301f;border:2px solid #ae8153;border-radius:12px;padding:8px;touch-action:auto;-webkit-touch-callout:default;-webkit-user-select:text;user-select:text}
+.saveCopy textarea{width:100%;height:4.2em;resize:none;display:block}
+.saveCopy .row{justify-content:center;margin:9px 0 0}
+
+
+#ov>.modal:has(.saveCopy){width:min(540px,100%);min-width:0}
+body:has(.saveCopy,.players .transfer) #rotate{display:none}
+@media(max-width:540px){.players:has(.transfer) h2,.saveCopy h2{font-size:21px;margin-right:54px}.saveCopy .copyTabs button{padding-inline:9px}}
+@media(max-height:440px){.saveCopy{padding:12px 16px}.saveCopy p{margin:7px 0}.saveCopy small{font-size:13px}}
 </style>
 <script>
 (() => {
@@ -7861,6 +7879,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
         if (!E.frozen && Math.hypot(h.position.x - en.x, h.position.z - en.z) < en.r && E.onTrigger && reqOk(en.data.req, E.S)) { E.onTrigger(en); break; }
       } else if (en.kind === 'bug') {
         if (en.hidden) { en.obj.visible = false; continue; } en.obj.visible = true;
+        if(en.data.forage){en.data.forage(en,t);continue}
         en.obj.userData.scuttle?.(t*6);
         const q = t * (en.data.fly ? 0.55 : 0.25) + en.ph, nx = en.cx + Math.cos(q) * en.R + Math.sin(q * 2.3) * en.R * 0.35, nz = en.cz + Math.sin(q * 1.3) * en.R * 0.8;
         if (!blocked(nx, nz)) { const dxb = nx - en.x, dzb = nz - en.z; if (dxb || dzb) en.obj.rotation.y = Math.atan2(dxb, dzb); en.x = nx; en.z = nz; }
@@ -8328,8 +8347,10 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
   const view=E.view,hands=new Map();
   const enabled=()=>ENGINE.mode==='explore'&&!E.frozen&&!E.camLook&&!E.focus&&!hud.hidden&&document.getElementById('ov').hidden;
   const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
+  const fixedSize=()=>E.area?.id==='arcade';
   const changed=()=>!!(view.pitch||view.yaw||view.zoom!==1);
   function updateZoom(){
+    zoom.hidden=fixedSize();
     const active=changed();
     zoom.setAttribute('aria-pressed',String(active));
     zoom.querySelector('span').textContent=active?'기본':'가까이';
@@ -8340,8 +8361,11 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     return Math.max(16,Math.hypot(a.x-b.x,a.y-b.y));
   }
   function setZoom(value){view.zoom=clamp(value,.5,1.65);updateZoom()}
+  for(const type of ['gesturestart','gesturechange','touchmove'])canvas.addEventListener(type,e=>{
+    if(fixedSize()&&(!e.touches||e.touches.length>1))e.preventDefault();
+  },{passive:false});
   zoom.onclick=()=>{
-    if(!enabled())return;
+    if(!enabled()||fixedSize())return;
     const reset=changed();
     view.yaw=view.pitch=0;
     setZoom(reset?1:.57);
@@ -8349,6 +8373,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
   canvas.addEventListener('wheel',e=>{
     if(!enabled())return;
     e.preventDefault();
+    if(fixedSize())return;
     const steps=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
     setZoom(view.zoom*Math.exp(clamp(steps,-240,240)*.0014));
   },{passive:false});
@@ -8365,7 +8390,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     if(!h||!enabled())return;
     const dx=e.clientX-h.x,dy=e.clientY-h.y;
     if(!h.drag&&Math.hypot(dx,dy)<7)return;
-    const pinch=hands.size===2?pinchDistance():0;
+    const pinch=!fixedSize()&&hands.size===2?pinchDistance():0;
     h.x=e.clientX;h.y=e.clientY;h.drag=true;
     if(pinch)setZoom(view.zoom*pinch/pinchDistance());
     else if(h.turn){
@@ -8413,7 +8438,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     if(changed()!==(zoom.getAttribute('aria-pressed')==='true'))updateZoom();
     if(!off){
       needle.setAttribute('transform','rotate('+(view.angle*180/Math.PI)+' 24 24)');
-      const label=hands.size===2?Math.round(100/view.zoom)+'%':changed()?'시점':'끌어 보기';
+      const label=!fixedSize()&&hands.size===2?Math.round(100/view.zoom)+'%':changed()?'시점':'끌어 보기';
       if(hint.textContent!==label)hint.textContent=label;
     }
     const goal=E.target?.guide?E.target:null,next=goal?.route?.[0];
@@ -9893,15 +9918,16 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
       const core=s.diff==='easy'?.44:.36,peak=3.68,keys=new Set();
       let index=-1,x=.4,z=0,y=peak,age=0,state='aim',fromX,fromZ,distance=Infinity;
       let hold=contact(null),swing=0,speed=0;
-      let stick=null,drag=null,dx=0,dz=0,above=false,angle=0,follow=0,delay=0;
+      let stick=null,drag=null,dx=0,dz=0,above=false,angle=0,delay=0;
+      const hands=new Set();
       function stopPad(){stick=null;dx=dz=0;pad.firstChild.style.transform=''}
-      function release(){keys.clear();drag=null;stopPad()}
+      function release(){keys.clear();hands.clear();drag=null;stopPad()}
       const next=n=>{state=n;age=0;cv.dataset.state=n};
       function ready(hint){
         next('aim');view.disabled=false;btn.disabled=!can;
         message(can?hint:'동전을 모아 와요.',can?'뽑기!':'동전 부족');
       }
-      ready('화면을 끌어 이동 · 위에서 중심을 맞춰요');
+      ready('한 손가락으로 이동 · 위에서 중심을 맞춰요');
       function move(a,b){
         x=clamp(a,-2.74,3.76);z=clamp(b,-1.75,1.71);
         message(above?'노란 원을 머리 한가운데로!':'앞뒤가 헷갈리면 위에서 봐요.','뽑기!');
@@ -9913,21 +9939,30 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
         const n=Math.max(1,Math.hypot(dx,dz));dx/=n;dz/=n;
         pad.firstChild.style.transform='translate('+dx*r+'px,'+dz*r+'px)';
       }
-      pad.onpointerdown=e=>{if(state==='aim'&&stick===null&&!drag&&e.button===0){stick=e.pointerId;pad.setPointerCapture(stick);slide(e)}};
+      pad.onpointerdown=e=>{if(state==='aim'&&stick===null&&!hands.size&&e.button===0){stick=e.pointerId;pad.setPointerCapture(stick);slide(e)}};
       pad.onpointermove=slide;pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===stick)stopPad()};
       view.onclick=()=>{release();above=!above;view.textContent=above?'앞에서':'위에서';move(x,z);btn.focus({preventScroll:true})};
+      // 오락실은 고정 배율이다. 두 손가락이 닿으면 진행 중이던 끌기도 멈춘다.
+      const machine=find('.machine');
+      for(const ev of ['gesturestart','gesturechange','wheel'])listen(machine,ev,e=>e.preventDefault());
+      listen(machine,'touchmove',e=>{if(e.touches.length>1)e.preventDefault()});
       listen(cv,'pointerdown',e=>{
-        if(state!=='aim'||drag||stick!==null||e.button!==0)return;
+        if(state!=='aim'||stick!==null||e.button!==0)return;
+        hands.add(e.pointerId);
+        cv.setPointerCapture(e.pointerId);
+        if(hands.size>1){drag=null;return}
         const from=stage.onPlane(...point(e),1.5);
-        if(!from)return;
-        drag={id:e.pointerId,from,x,z};cv.setPointerCapture(e.pointerId);
+        if(from)drag={id:e.pointerId,from,x,z,lastX:e.clientX,lastY:e.clientY};
       });
       listen(cv,'pointermove',e=>{
-        if(drag?.id!==e.pointerId)return;
+        if(drag?.id!==e.pointerId||(e.clientX===drag.lastX&&e.clientY===drag.lastY))return;
+        drag.lastX=e.clientX;drag.lastY=e.clientY;
         const to=stage.onPlane(...point(e),1.5);
-        if(to)move(drag.x+to.x-drag.from.x,drag.z+to.z-drag.from.z);
+        if(to)move(drag.x+(to.x-drag.from.x),drag.z+(to.z-drag.from.z));
       });
-      for(const ev of ['pointerup','pointercancel','lostpointercapture'])listen(cv,ev,e=>{if(e.pointerId===drag?.id)drag=null});
+      for(const ev of ['pointerup','pointercancel','lostpointercapture'])listen(cv,ev,e=>{
+        if(hands.delete(e.pointerId))drag=null;
+      });
       function drop(){
         if(state!=='aim'||!can)return;
         release();above=false;btn.disabled=view.disabled=true;view.textContent='위에서';
@@ -10015,12 +10050,11 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
           stars.forEach((o,i)=>o.rotation.z=.24*Math.sin(t*1.4+i));
           const smooth=1-Math.exp(-dt*7);
           if(!drag)angle+=((above?1:0)-angle)*smooth;
-          follow+=((held||state==='release'?1:0)-follow)*smooth;
           place(x,y,z,grip,sway,angle>.34,load);
           target.visible=state==='aim';target.position.set(x,1.5,z);
           guide.visible=state==='aim'&&angle<.62;guide.position.set(x,0,z);
-          cam.position.set(x*.32*follow*(1-angle),5.48+5.35*angle-.97*follow,9.65-9.6*angle-1.12*follow);
-          cam.lookAt(x*.53*follow*(1-angle),1.61*(1-angle)+.29*follow,0);
+          cam.position.set(0,5.48+5.35*angle,9.65-9.6*angle);
+          cam.lookAt(0,1.61*(1-angle),0);
         }
       };
     });
@@ -10187,6 +10221,73 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
       Object.assign(m.userData,{bug:true,scuttle:o.userData.scuttle});return m;
     };
   }
+  // 길 가장자리의 수액 자리. 기존 곤충의 추첨 순서와 밤나무산 수첩은 그대로 둔다.
+  const perches={
+    gp:[['stag',-84.45,-13.3],['flatstag_f',-90.7,-14],['sawstag',-92.4,-21.65]],
+    forest:[['flatstag',-32,-2.5],['sawstag_f',-24,2.35],['stag_f',-14,-2.6]]
+  };
+  function stump(scene,x,z,angle){
+    // 나이테, 갈라진 껍질과 수액, 이끼 사이의 버섯을 정적인 메시 하나로 묶는다.
+    const {CYL,geo}=M;
+    const wood=batch(scene,'stag-oak',p=>{
+      const ball=(c,v,s,r)=>put(p,new T.Mesh(geo('oak-leaf',()=>new T.SphereGeometry(1,9,6)),mat(c)),v,s,r);
+      put(p,CYL(.82,.98,.58,'#6e3922',{},14),[0,.27,0]);
+      for(let i=0;i<18;i++){
+        const a=i*Math.PI/9,u=Math.sin(a),v=Math.cos(a);
+        put(p,CYL(.093,i%3?.14:.235,.56,['#854321','#a25b32','#65351f'][i%3],{},6),
+          [u*.837,.258,v*.837],1,[-v*.18,0,u*.18]);
+        if(i%3)ball(i%2?'#659131':'#96b938',[u*.99,.085,v*.99],[.29,.16,.24]);
+        if(i%4===0)for(let k=-1;k<=1;k++){
+          const b=a+k*.63;
+          ball(k?'#659634':'#bdd952',[u*1.07,.19,v*1.07],[.081,.26,.048],[Math.cos(b)*.8,a,-Math.sin(b)*.8]);
+        }
+      }
+      ['#cc8649','#ffda83','#df9f5c','#f5c175','#d4914c','#ffda87','#be783c'].forEach((c,i)=>{
+        const r=[.8,.75,.56,.53,.36,.32,.12][i];
+        put(p,CYL(r,r,.016,c,{},22),[i*.01,.562+i*.005,0],[1,1,.97]);
+      });
+      for(const [u,v,h] of [[-.83,.76,.33],[-1.14,.48,.46],[.82,-.78,.36]]){
+        put(p,CYL(.04,.06,h,'#ffefd2',{},8),[u,h/2,v]);
+        ball('#e86526',[u,h,v],[.155,.114,.155]);
+        ball('#fff6c3',[u+.045,h+.098,v+.01],[.038,.014,.032]);
+      }
+      for(let i=0;i<3;i++){
+        const a=.74+i*.14;
+        ball('#ffae27',[Math.sin(a)*.86,.52-i*.038,Math.cos(a)*.86],[.092,.11+.035*i,.093]);
+      }
+    });
+    wood.position.set(x,0,z);wood.rotation.y=angle;
+  }
+  function forager(bug,seed){
+    const sparkle=put(bug,new T.Group());
+    const gold=mat('#fffccc',M.GLOW('#ffbc22',1.4));
+    for(const s of [[.025,.095,.025],[.077,.021,.021]])
+      put(sparkle,new T.Mesh(M.geo('sap-spark',()=>new T.OctahedronGeometry(1)),gold),[0,0,0],s);
+    return (en,t)=>{
+      const d=Math.hypot(ENGINE.E.hero.position.x-en.cx,ENGINE.E.hero.position.z-en.cz);
+      bug.visible=d<30;
+      if(!bug.visible)return;
+      // 잠깐 멈춰 수액을 핥고 큰턱과 다리가 향하는 쪽으로 다시 걷는다.
+      const q=t*.87+seed,a=q+.91*Math.sin(q);
+      en.x=en.cx+.245*Math.sin(a);en.z=en.cz+.245*Math.cos(a);
+      bug.position.set(en.x,.59,en.z);bug.rotation.y=a+Math.PI/2;
+      bug.userData.scuttle(6*a+.25*Math.sin(t*2));
+      sparkle.visible=d>2.3&&d<12;
+      sparkle.position.set(.064,.32+.06*Math.sin(t*2.7),0);
+      sparkle.scale.setScalar(.61+.4*Math.cos(t*3.6+seed));
+    };
+  }
+  ENGINE.E.sceneHooks.push((scene,area)=>{
+    for(const [id,px,pz] of perches[area.id]||[]){
+      const [x,z]=ENGINE.freeSpot(px,pz),seed=x+z;
+      stump(scene,x,z,seed);
+      // 채집하면 기존 LIFE 처리로 벌레와 반짝임만 사라진다.
+      const obj=put(scene,M.build('bug_'+id),[x,.59,z],id.endsWith('_f')?1.98:1.76);
+      const data={fly:false,id,forage:forager(obj,seed)};
+      const en={kind:'bug',id,obj,x,z,cx:x,cz:z,r:2.15,data};
+      ENGINE.E.ents.push(en);data.forage(en,0);
+    }
+  });
   Object.assign(PLAY,{specimen,beetles:ids});
 })();
 
@@ -19426,6 +19527,161 @@ ${g.nameOf(id)}의 다음 대사:`;
 
 </script>
 <script>
+// 프리뷰에서 직접 고른 한 칸만 복사한다. 주소/서버에 기록을 보내지 않는다.
+(() => {
+  const prefix='HANJA95.1.',limit=2*1024*1024;
+  async function checksum(bytes){
+    const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+    return btoa(String.fromCharCode(...hash));
+  }
+  async function pack(raw){
+    const bytes=new TextEncoder().encode(raw);
+    if(bytes.length>limit)throw Error();
+    let bin='';
+    for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    return prefix+await checksum(bytes)+'.'+btoa(bin);
+  }
+  async function unpack(code){
+    if(code.length>2*limit)throw Error();
+    const parts=code.replace(/\s/g,'').split('.');
+    if(parts.length!==4||parts[0]+'.'+parts[1]+'.'!==prefix)throw Error();
+    const bytes=Uint8Array.from(atob(parts[3]),c=>c.charCodeAt(0));
+    if(bytes.length>limit||parts[2]!==await checksum(bytes))throw Error();
+    return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  }
+  function player(raw,areas){
+    const validText=t=>!/[<>"\x00-\x08]/.test(t)&&!['__proto__','prototype','constructor'].includes(t);
+    const d=JSON.parse(raw,(k,v)=>{
+      if(!validText(k)||typeof v==='string'&&!validText(v)||typeof v==='number'&&!Number.isFinite(v))throw Error();
+      return v;
+    });
+    if(d?.v!==2||typeof d.name!=='string'||!d.name||!Number.isInteger(d.lv)||d.lv<1||
+       typeof d.area!=='string'||!Object.hasOwn(areas,d.area)||!d.flags||typeof d.flags!=='object'||Array.isArray(d.flags)||
+       !Array.isArray(d.learned)||!(d.learned.length||Object.keys(d.flags).length)||
+       (d.pos!=null&&(!Array.isArray(d.pos)||d.pos.length!==2||!d.pos.every(Number.isFinite))))throw Error();
+    for(const key of ['learned','deck','party','met','foes','rides']){
+      if(d[key]!=null&&(!Array.isArray(d[key])||!d[key].every(v=>typeof v==='string')))throw Error();
+    }
+    if(d.bag!=null&&(!Array.isArray(d.bag)||d.bag.some(b=>!b||typeof b.k!=='string'||typeof b.id!=='string')))throw Error();
+    return d;
+  }
+  window.openSaveCopy=({modal,closeModal,keyOf,areas,back,done})=>{
+    const root=modal(`<section class="mcard saveCopy" role="dialog" aria-label="기록 옮기기">
+      <button class="btn sm mclose" data-close>닫기</button><h2>기록 옮기기</h2>
+      <div class="copyTabs"><button class="btn sm" data-out>이 기기에서 복사</button>
+      <button class="btn sm" data-in>여기에 가져오기</button></div>
+      <div data-body></div><p role="status"></p>
+      <small>원본은 그대로 남아요. 복사한 뒤에는 두 기록이 따로 저장돼요.<br>내가 만든 기록만 사용하고 코드는 다른 사람에게 보내지 마세요.</small>
+    </section>`);
+    const find=q=>root.querySelector(q),body=find('[data-body]'),status=find('[role=status]');
+    const say=text=>status.textContent=text,slots=[1,2,3];
+    const read=n=>localStorage.getItem(keyOf(n));
+    const label=d=>d.name+' · Lv '+d.lv+' · 한자 '+d.learned.length+'자 · '+areas[d.area].name;
+    const writer=find('[data-out]'),reader=find('[data-in]');
+    const field='spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" translate="no"';
+    const error='기록을 확인할 수 없어요. 원래 화면에서 코드를 다시 복사해 주세요.';
+    const full='빈칸이 없어요. 이 브라우저의 기존 기록은 그대로 두었어요.';
+    function tab(out){
+      writer.classList.toggle('gold',out);reader.classList.toggle('gold',!out);
+      say('');body.replaceChildren();
+    }
+    function showOut(){
+      tab(true);
+      body.innerHTML=`<p>가져갈 주인공을 골라요.</p><div data-list></div>`;
+      const list=find('[data-list]');
+      for(const n of slots){
+        try{
+          const raw=read(n);
+          if(!raw)continue;
+          const d=player(raw,areas),b=document.createElement('button');
+          b.className='btn sm';b.textContent=n+'번 · '+label(d);
+          b.onclick=async()=>{
+            try{
+              const code=await pack(raw);
+              if(!b.isConnected)return;
+              if(read(n)!==raw)return showOut();
+              body.innerHTML=`<p data-who></p><textarea readonly aria-label="복사할 기록 코드" ${field}></textarea>
+                <div class="row"><button class="btn sm" data-file>파일로 저장</button>
+                <button class="btn sm red" data-copy>기록 복사</button></div>`;
+              find('[data-who]').textContent=b.textContent;
+              const box=find('textarea');box.value=code;
+              say('기록 복사를 누른 뒤 크롬에서 같은 게임을 열어요.');
+              find('[data-copy]').onclick=async()=>{
+                try{
+                  await navigator.clipboard.writeText(code);
+                  say('복사했어요! 크롬에서 기록 옮기기 → 여기에 가져오기를 눌러요.');
+                }catch{
+                  box.focus();box.select();box.setSelectionRange(0,code.length);
+                  say('코드를 길게 눌러 전체 선택 → 복사하거나 파일로 저장해 주세요.');
+                }
+              };
+              find('[data-file]').onclick=()=>{
+                const a=document.createElement('a'),url=URL.createObjectURL(new Blob([code],{type:'text/plain'}));
+                a.href=url;a.download='hanja-'+n+'-'+Date.now()+'.txt';body.append(a);a.click();a.remove();
+                setTimeout(()=>URL.revokeObjectURL(url),60000);
+              };
+            }catch{say('복사 준비에 실패했어요. 원래 기록은 그대로예요.')}
+          };
+          list.append(b);
+        }catch{say('읽을 수 없는 칸이 있어요. 원본을 지우지 마세요.')}
+      }
+      const empty=!list.children.length&&!status.textContent;
+      if(empty)say('이 화면에는 저장된 모험이 없어요. 원래 게임하던 앱에서 복사해 주세요.');
+      return empty;
+    }
+    function showIn(){
+      tab(false);
+      const empty=()=>slots.filter(n=>read(n)===null);
+      try{if(!empty().length)return say(full)}catch{return say('이 브라우저에서 저장 공간을 열 수 없어요.')}
+      body.innerHTML=`<p>기록 코드를 붙여넣거나 저장한 파일을 열어요.</p>
+        <textarea aria-label="가져올 기록 코드" placeholder="여기를 길게 눌러 붙여넣기" maxlength="${limit*2}" ${field}></textarea>
+        <div class="row"><input type="file" hidden accept=".txt,text/plain"><button class="btn sm" data-file>파일 열기</button>
+        <button class="btn sm gold" data-check>기록 확인</button></div>`;
+      const box=find('textarea'),file=find('input');
+      find('[data-file]').onclick=()=>file.click();
+      file.onchange=async()=>{
+        const f=file.files[0];if(!f)return;
+        try{if(f.size>limit*2)throw Error();box.value=await f.text();await check()}
+        catch{say(error)}
+      };
+      find('[data-check]').onclick=check;
+      async function check(){
+        const code=box.value;
+        try{
+          const raw=await unpack(code),d=player(raw,areas);
+          if(!box.isConnected||box.value!==code)return;
+          const dest=empty();
+          if(!dest.length)return say(full);
+          body.innerHTML=`<p data-who></p><div class="row"><label>저장할 자리 <select aria-label="저장할 빈칸"></select></label>
+            <button class="btn sm red" data-commit>빈칸에 가져오기</button></div>`;
+          find('[data-who]').textContent=label(d);
+          say('이름과 레벨이 맞는지 확인해 주세요.');
+          const target=find('select');
+          for(const n of dest)target.add(new Option(n+'번 빈칸',n));
+          find('[data-commit]').onclick=async()=>{
+            const n=Number(target.value);
+            try{
+              // 확인하는 동안 다른 탭에서 새 모험을 시작했을 수 있다.
+              if(!dest.includes(n)||read(n)!==null)return say('이미 사용 중인 자리예요. 다른 빈칸을 골라 주세요.');
+              localStorage.setItem(keyOf(n),raw);
+              if(read(n)!==raw)throw Error();
+            }catch{return say('저장 공간을 확인해 주세요. 복사한 코드나 파일을 보관해 주세요.')}
+            closeModal(root);await done(n);
+          };
+        }catch{if(box.isConnected)say(error)}
+      }
+    }
+    find('[data-close]').onclick=()=>{closeModal(root);back()};
+    writer.onclick=showOut;reader.onclick=showIn;
+    if(showOut()){
+      showIn();
+      if(!status.textContent)say('여기에는 저장된 모험이 없어요. 원래 게임하던 앱에서 복사해 주세요.');
+    }
+  };
+})();
+
+</script>
+<script>
 /* 한자 마법 대모험 2 — 게임 진행 (탐험, 이야기, 전투, 화면) */
 {
   const D = window.DATA, EN = window.ENGINE, M = window.MODELS, AU = window.AU, WR = window.WRITER;
@@ -20848,13 +21104,24 @@ ${window.claude && window.claude.use ? `<div class="field"><span>대화</span><d
   }
   // 플레이어 고르기: 세 칸 (이어서 하기 · 새 주인공 · 지우기)
   function slotInfo(n) { const d = n === slot ? S : readSlot(n); if (!d || !(d.learned.length || Object.keys(d.flags).length)) return null; return d; }
-  function openPlayers() {
+  function openPlayers(imported = 0) {
     const cards = [1, 2, 3].map(n => { const d = slotInfo(n); const pic = d ? EN.portrait(d.gender === 'girl' ? 'heroGirl' : 'heroBoy') : '';
       return d ? `<div class="pslot${n === slot ? ' cur' : ''}"><button class="pmain" type="button" data-go="${n}"><img src="${pic}" alt=""><b>${esc(d.name)}</b><small>${d.gender === 'girl' ? '여자아이' : '남자아이'} · Lv ${d.lv} · 한자 ${d.learned.length}자</small><small>${esc((PK.areas[d.area] || {}).name || '관평동')}</small></button><button class="btn sm pdel" type="button" data-del="${n}">지우기</button></div>`
         : `<div class="pslot empty"><button class="pmain" type="button" data-new="${n}"><span class="plus">+</span><b>${n}번 자리</b><small>새 주인공 만들기</small></button></div>`; }).join('');
     const m = modal(`<div class="mcard players" role="dialog" aria-label="플레이어 고르기" style="width:min(760px,calc(100vw - 24px))"><button class="btn sm mclose" type="button" data-x>닫기</button><h2>누가 모험할까요?</h2><p class="note">플레이어마다 이름, 진행, 가방, 우리 집 꾸미기가 따로 저장돼요.</p><div class="pslots">${cards}</div></div>`);
     m.querySelector('[data-x]').onclick = () => { AU.play('click'); closeModal(m); };
-    m.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => { AU.start(); AU.play('click'); closeModal(m); const n = +b.dataset.go; if (n !== slot) { save(); await useSlot(n); } enterArea(S.area || 'gp', 'start', S.pos); });
+    if (window.ADVENTURE_PREVIEW && !drill && !nightTest && !bakeryTest) {
+      const copy = document.createElement('button');
+      copy.className = 'btn sm gold transfer'; copy.textContent = '기록 옮기기';
+      m.querySelector('.note').replaceWith(copy);
+      if (imported) m.querySelector('h2').textContent = imported + '번에 기록을 가져왔어요!';
+      copy.onclick = () => {
+        m.hidden = true;
+        window.openSaveCopy({ modal, closeModal, keyOf, areas: PK.areas, back: () => { m.hidden = false; },
+          done: async n => { closeModal(m); await useSlot(n); openTitle(); openPlayers(n); } });
+      };
+    }
+    m.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => { AU.start(); AU.play('click'); closeModal(m); const n = +b.dataset.go; if (n !== slot) { if(hasSave()) save(); await useSlot(n); } enterArea(S.area || 'gp', 'start', S.pos); });
     m.querySelectorAll('[data-new]').forEach(b => b.onclick = async () => { AU.start(); AU.play('click'); closeModal(m); if (+b.dataset.new !== slot) { save(); await useSlot(+b.dataset.new); } openTitle(); openNewForm(false); });
     m.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const n = +b.dataset.del, d = slotInfo(n); const v = await ask(`<p><b>${esc(d.name)}</b>의 모험 기록을 지울까요? 지운 기록은 되돌릴 수 없어요.</p>`, [{ t: '그대로 두기', v: 0 }, { t: '지우기', v: 1, c: 'red' }]); if (v !== 1) return; clearTimeout(pendingWrites.get(n)); pendingWrites.delete(n); try { localStorage.removeItem(keyOf(n)); } catch (e) { } if (dbApi && userId) try { await dbApi.doc('data/users/' + userId + '/' + docOf(n)).set({ deleted: Date.now() }); } catch (e) { } if (n === slot) { S = Object.assign(fresh(), { bgm: S.bgm, sfx: S.sfx }); applyGender(); } closeModal(m); openTitle(); openPlayers(); });
   }
@@ -20971,7 +21238,12 @@ ${window.claude && window.claude.use ? `<div class="field"><span>대화</span><d
     if (!window.ADVENTURE_PREVIEW) window.claude?.hot?.snapshot?.(() => { if(nightBase)return nightBase; if (EN.mode === 'explore' && E.hero) S.pos = [E.hero.position.x, E.hero.position.z]; return S; });
     $('#loading').hidden = true; checkRotate();
     let wantPlayers = false; try { wantPlayers = localStorage.getItem(BASEKEY + ':players') === '1'; localStorage.removeItem(BASEKEY + ':players'); } catch (e) { }
-    if (h && hasSave() && !wantPlayers) enterArea(S.area || 'gp', 'start', S.pos); else { openTitle(); if (wantPlayers) openPlayers(); }
+    if (h && hasSave() && !wantPlayers) enterArea(S.area || 'gp', 'start', S.pos); else {
+      openTitle();
+      const transfer = window.ADVENTURE_PREVIEW && new URLSearchParams(location.search).get('move') === '1';
+      if (wantPlayers || transfer) openPlayers();
+      if (transfer) $('.players .transfer')?.click();
+    }
     (async () => {
       try {
         if (window.ADVENTURE_PREVIEW || !window.claude?.use) return;
