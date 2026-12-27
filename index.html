@@ -2049,6 +2049,187 @@ body:has(#ov.sjFinale) :is(#hud,.banner,.tiptoast){visibility:hidden}
 #ov.sjFinale h2{margin:2px 65px;font-size:1.24em}
 #ov.sjFinale .sjPaper p{margin:3px 0;padding:3px;line-height:1.2}
 #ov.sjFinale .sjPaper footer button{min-height:33px;padding:3px 12px}
+
+/* 별빛 우체국 · 우표첩과 친구별 조작판 */
+.sjAtlas [data-act=puzzles]{background:#ffe2a4;color:#6d331d}
+#ov:has(.psModal){background:#071829af;backdrop-filter:blur(3px);padding:8px}
+#ov>.modal.psModal{width:min(1060px,97vw);height:min(660px,95dvh);font:clamp(16px,min(2.05vw,4.2dvh),21px)/1.32 Jua,sans-serif;text-align:left;word-break:keep-all;color:#fff2d4;background:#122b3c;box-shadow:0 14px 80px #03122190,inset 0 0 0 1px #ffe5a8;border:3px solid #102437;border-radius:18px;overflow:hidden}
+.psModal button{border:none;cursor:pointer;background:#294c5d;border-radius:9px;padding:.38em .78em;color:#fcf7df;font:inherit;min-height:34px;box-shadow:inset 0 -2px #0002;touch-action:manipulation}
+.psModal button:disabled{opacity:.51;cursor:default}
+.psModal button:focus-visible{outline:3px solid #fdbd43;outline-offset:-3px}
+.psModal button:not(:disabled):active{transform:translateY(2px)}
+.psModal svg{display:block;width:100%;height:100%;pointer-events:none}
+.psModal :is(h2,p,ul){padding:0;margin:0}
+.psModal h2{font:1.38em/1.15 Jua,sans-serif;color:#ffe19f}
+.psModal header{display:flex;align-items:center;gap:.65em;justify-content:space-between;padding:.6em .85em}
+.psAlbum,.psGame{width:100%;height:100%;padding:2px;overflow:auto;overscroll-behavior:contain}
+.psAlbum{display:grid;grid-template-rows:auto auto minmax(0,1fr);background:radial-gradient(ellipse at 50% 85%,#386578,#142e41 79%);border:1px solid #d2ad6d;border-radius:14px}
+.psAlbum header{padding-inline:1.1em}
+.psAlbum header span{margin-left:auto;color:#ffe4ae}
+.psAlbum p{margin:0 1.05em .7em;font-size:.96em;color:#e3eff1}
+.psShelf{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:.68em;padding:0 1em 1em}
+.topic0{--tone:#285e74;--sky:#327480}
+.topic1{--tone:#713638;--sky:#6b4751}
+.topic2{--tone:#286c66;--sky:#307876}
+.topic3{--tone:#3a6962;--sky:#4a8170}
+.topic4{--tone:#674b81;--sky:#63517d}
+.topic5{--tone:#295e8b;--sky:#287596}
+.topic6{--tone:#b75d34;--sky:#844636}
+.topic7{--tone:#354778;--sky:#4b6177}
+.psShelf button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.5em;position:relative;border-radius:5px;background:#fff1cf;color:#122d3f;box-shadow:0 4px 6px #0003;padding:.55em;overflow:visible}
+.psShelf button:after{content:"";position:absolute;inset:3px;border:2px dashed #c9a66a;pointer-events:none;border-radius:3px}
+.psShelf button>span,.psSeal{display:grid;place-items:center;height:48%;aspect-ratio:1;max-width:80%;background:radial-gradient(#ffffff35,transparent),var(--tone);border-radius:45% 45% 24% 24%;outline:1.5px solid var(--tone);outline-offset:2px;padding:4%}
+.psShelf button>span{max-height:clamp(45px,14dvh,127px)}
+.psShelf b{display:block;font-weight:400;letter-spacing:-.03em}
+.psShelf small{display:block;color:var(--tone);font-size:.88em}
+.psShelf i{color:#b2a78f;font-style:normal;text-shadow:0 1px #fff}
+.psShelf .earned{color:#cf7113}
+.psGame{display:grid;grid-template-columns:61% 39%;grid-template-rows:auto minmax(0,1fr)}
+.psGame header{grid-column:1/-1;background:linear-gradient(100deg,#19364a,#1c3e4c);border-radius:14px 14px 0 0;box-shadow:inset 0 -1px #f5ce7b60}
+.psGame h2{margin-right:auto}
+.psLevels{display:flex;background:#112e3f;border-radius:8px;padding:3px}
+.psLevels button{background:none;padding:.25em .7em;box-shadow:none;min-height:30px}
+.psLevels [aria-pressed=true]{background:#ffdb8c;color:#362c21;box-shadow:0 2px 4px #101c2d80}
+.psPlay{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative;border-radius:0 0 0 14px;isolation:isolate;background:radial-gradient(ellipse at top,var(--sky),#112538 93%);overflow:hidden}
+.psPlay:before{content:'';position:absolute;inset:0;background-image:radial-gradient(#fcd48894 1px,transparent 1.5px),radial-gradient(#ffe5bccc 1px,transparent 1.7px);background-position:10px 7px,23px 25px;background-size:43px 61px,81px 71px;opacity:.58;z-index:-1}
+.psTools{display:flex;align-items:center;justify-content:center;gap:.5em;padding:.45em .3em;background:#0b2333ad}
+.psTools button{background:#234758;border:1px solid #ffffff30;min-width:24%}
+.psTools [data-do=hint]{color:#ffdc8a;background:#533f37}
+.psGame aside{display:flex;flex-direction:column;background:linear-gradient(120deg,#fff8ea,#f2e3c3);color:#213846;padding:1em;gap:.6em;overflow:auto;touch-action:pan-y;border-radius:0 0 13px 0}
+.psTag{color:var(--tone);display:flex;align-items:center;justify-content:space-between}
+.psTag small{color:#7d4427;padding:.25em .5em;background:#f2d6a2;border:1px solid #b57c4854;border-radius:6px}
+.psTag small b,.psBooks b{font:600 1.16em SJSerif,serif}
+.psTask{font-size:1.13em;line-height:1.26}
+.psFacts>span{display:block;background:#d5e3d7;border-left:4px solid var(--tone);border-radius:5px;color:#154441;padding:.42em .6em}
+.psFacts li{display:flex;align-items:center;gap:.35em;list-style:none;padding:.21em .4em;border-bottom:1px solid #c7a86455}
+.psMark{background:var(--pigment);color:white;font-weight:400;min-width:1.6em;border-radius:4px;text-align:center;padding:.04em .18em}
+.psFacts .fits:after,.psFacts .oops:after{content:'✓';margin-left:auto;color:#237151}
+.psFacts .oops:after{content:'×';color:#b24827}
+.psMsg{margin-top:auto;font-size:.95em;line-height:1.23;color:#734623}
+.psModal .psGo{font-size:1.1em;background:#19605d;box-shadow:inset 0 -3px #0a3c3d}
+.psTable{position:relative;display:grid;place-items:center;min-height:0;container-type:size}
+.psTable button{min-height:0}
+.psTable button.psHint{outline:3px dashed #ffe45c;outline-offset:-4px;filter:drop-shadow(0 0 6px #ffc354)}
+.psBooks,.psBoxes{display:flex;align-items:flex-end;justify-content:center;gap:1.7%;width:90%;height:87%;position:relative}
+.psBooks:after,.psBoxes:after{content:'';position:absolute;bottom:6%;left:-3%;right:-3%;height:6%;border-radius:4px;background:linear-gradient(#dfb074 30%,#864c2e 33%,#4c2a1e);box-shadow:0 9px 10px #030e1a70}
+.psBooks button,.psBoxes button{height:83%;width:18.5%;max-width:20%;padding:0 0 1%;margin-bottom:5%;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:end}
+.psBoxes button{height:66%;margin-bottom:4%}
+.psBooks span{padding-bottom:4px}
+.psBooks i{font-style:normal;color:#f7e1ab;font-size:1em;margin-bottom:6px}
+.psBooks span,.psBoxes span{width:100%;height:90%;display:flex;align-items:center;justify-content:space-evenly;flex-direction:column;border:1px solid #231b2480;background:linear-gradient(90deg,#0005,transparent 11%,#ffffff23 28%,transparent 72%,#0004),var(--pigment);box-shadow:inset 0 4px #fcdda5,inset 0 7px #734127,inset 0 -6px #af7c44,2px 5px 7px #0e192a70;border-radius:8px;color:white;transition:transform .16s}
+.psBooks svg,.psBoxes svg{height:40%;width:83%;filter:drop-shadow(1px 2px 2px #0004)}
+.psBooks b{color:#fff2c0;font-size:clamp(18px,14cqh,44px)}
+.psBoxes span{border-radius:50px 50px 6px 6px;box-shadow:inset 0 -6px #0003,0 6px 8px #10192685}
+.psBoxes i{width:75%;height:10%;border-radius:3px;background:#142130;border-bottom:2px solid #ffe1a9}
+.psBooks .picked span,.psBoxes .picked span{transform:translateY(-10%);outline:3px solid #ffdb7a;filter:drop-shadow(0 3px 9px #ffcc5070)}
+.psLamps,.psStars,.psGlass{display:grid;grid-template-columns:repeat(var(--n),1fr);grid-auto-rows:1fr;aspect-ratio:1;width:min(82cqw,91cqh);gap:3px}
+.psLamps{aspect-ratio:var(--n)/var(--rows);width:min(91cqw,91cqh * var(--n) / var(--rows));gap:2px}
+.psLamps button{padding:0;background:none;box-shadow:none;position:relative}
+.psLamps .sunny svg{filter:drop-shadow(0 0 8px #ffa340ad)}
+.psLamps button:before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:#dc9e57}
+.psStars button,.psStars span,.psGlass button,.psGlass span{display:grid;place-items:center;border-radius:6px;line-height:1;padding:0;font-size:clamp(17px,9cqh,35px);background:#23364adb;border:1px solid #ffecbf50}
+.psStars,.psGlass{position:relative}
+.psStars span{color:#f8c663;background:#95617d35}
+.psStars button{background:#182339;color:#9dbbbc}
+.psStars .starlit{color:#ffeda2;text-shadow:0 0 12px #f7d637}
+.psStars:after{content:'';position:absolute;left:50%;width:3px;height:100%;background:#ffdc8e;box-shadow:0 0 6px #ffda80;pointer-events:none;transform:translateX(-50%)}
+.psStars.axis1:after{transform:rotate(90deg)}
+.psStars.axis2:after{transform:rotate(-45deg) scaleY(1.39);transform-origin:center}
+.psGlass{gap:0}
+.psGlass span,.psGlass button{background:#34706590;border-color:#a7cba74d}
+.psGlass button{background:#305259;box-shadow:inset 0 0 0 2px #b3cfc6db}
+.psGlass button i{height:14%;width:108%;border-radius:6px;background:linear-gradient(#f0ffff 28%,#a8edf0 30%,#79b5bb 60%,#4488a2);transform:rotate(-45deg);transition:transform .22s}
+.psGlass button.slash i{transform:rotate(45deg)}
+.psGlass .beam{position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 0 4px #ffeb78)}
+.psGlass .bloomed{background:#839442;filter:drop-shadow(0 0 9px #fff68c)}
+.psGlass .bloomed svg{transform:scale(1.13)}
+.psRiver{position:relative;width:min(94cqw,122cqh);aspect-ratio:1.4}
+.psRiver button{position:absolute;translate:-50% -50%;padding:0;width:clamp(30px,13.5%,63px);aspect-ratio:1;border-radius:50%;color:#fcf4db;background:radial-gradient(#397565 52%,#21594d 55% 62%,#d7bb79 63% 70%,#824921 71%);font-size:clamp(14px,7.2cqh,27px);box-shadow:0 3px 4px #03132c77}
+.psRiver .here{background:#ca562c;outline:3px solid #ffedb0}
+.psRiver .dest{background:#fbcb54;color:#804423}
+.psScore{display:grid;grid-template-columns:1.65fr repeat(var(--n),1fr);grid-template-rows:repeat(4,1fr);width:96%;height:81%;align-items:stretch;text-align:center;gap:3px}
+.psScore>*{display:grid;place-items:center;font-size:clamp(14px,3.85cqw,23px);font-style:normal;font-weight:400;border-radius:5px;color:#f7f2db}
+.psScore .rest,.psScore .guess{background:#14253690}
+.psScore .beat0{color:#ffbc76;background:#813e29}
+.psScore .beat1{color:#8ae3ee;background:#165070}
+.psScore button{padding:0;background:#10293a;border:1px solid #ffe1ba69}
+.psScore button.clap{background:#ffcd5c;color:#674620}
+.psKitchen{display:flex;flex-direction:column;justify-content:space-around;align-items:center;gap:5px;width:100%;height:96%;font-size:clamp(16px,8cqh,28px)}
+.psSums{display:grid;gap:3px}
+.psSums div,.psDials div,.psDials span{display:flex;align-items:center;justify-content:center;gap:5px}
+.psSums svg{width:min(15cqh,13cqw);height:min(15cqh,13cqw)}
+.psSums .fits:after{content:'✓';color:#9ef1b0}
+.psDials{display:flex;gap:2cqw;justify-content:center}
+.psDials div{background:#ffedcb;color:#38291f;flex-wrap:wrap;width:min(30cqw,158px);gap:2px;padding:3px 2px 6px;border-radius:9px}
+.psDials span{width:100%;font-size:.92em}
+.psDials svg{width:1.68em;height:1.68em}
+.psDials button{padding:0;font-size:1.2em;width:min(9cqw,44px);height:min(9cqw,44px)}
+.psDials b{width:21%;text-align:center}
+.psWon{grid-area:1 / 1 / -1 / -1;display:grid;grid-template-columns:34fr 66fr;align-items:center;gap:3%;padding:4%;background:radial-gradient(ellipse at 17% 35%,var(--sky),#0f2030 80%);border-radius:13px}
+.psWon .psSeal{justify-self:center;width:80%;height:auto;border:6px dashed #ffe6a6;border-radius:50%;transform:rotate(-8deg);filter:drop-shadow(0 8px 18px #080d1280)}
+.psWon .psTag{color:#ffdb80}
+.psWon h2{margin:.5em 0}
+.psWon p{margin:.5em 0}
+.psWon .psWhy{color:#a1f3e4}
+.psFinish{color:#a8e2cf}
+.psAgain{display:flex;gap:6px;flex-wrap:wrap;margin-top:1em}
+.psAgain .psGo{background:#ffce73;color:#18303b}
+@media (prefers-reduced-motion:no-preference){
+ .psSeal,.psLamps .sunny svg,.psStars .starlit{animation:psPop .32s ease-out}
+ @keyframes psPop{0%{scale:.78;opacity:.7}72%{scale:1.08}100%{scale:1;opacity:1}}
+}
+@media (max-height:510px) and (orientation:landscape){
+ .psGame{grid-template-columns:59% 41%}
+ .psGame aside{gap:.35em;padding:.65em .75em}
+ .psTask{font-size:1.05em}
+ .psFacts li{padding:.12em .28em}
+ .psGame header,.psAlbum header{padding:.32em .6em}
+ .psModal h2{font-size:1.25em}
+ .psTools{padding:.3em .12em}
+ .psShelf{gap:.45em;padding:.3em .65em .65em}
+ .psShelf button{padding:.32em;font-size:.95em;gap:.25em}
+ .psShelf button>span{height:40%;padding:1.2%}
+ .psAlbum p{margin:0 .8em .25em}
+ .psBooks button,.psBoxes button{margin-bottom:0;bottom:11%;position:relative}
+ .psWon{padding:2.5%}
+ .psWon p{margin:.25em 0;font-size:.96em}
+ .psWon h2,.psWon .psAgain{margin:.3em 0}
+}
+@media (max-width:710px){
+ .psModal h2{font-size:1.13em}
+ .psModal header{gap:.35em}
+ .psModal header button,.psTools button,.psAgain button{padding:.3em .45em}
+ .psShelf small{font-size:.82em}
+ .psGame aside{font-size:15px}
+ .psTag small{padding:.14em}
+}
+@media (orientation:portrait){
+ .psGame{grid-template-columns:1fr;grid-template-rows:auto minmax(265px,1fr) minmax(258px,.87fr)}
+ .psGame header{flex-wrap:wrap}
+ .psGame .psLevels{order:3;width:100%}
+ .psGame .psLevels button{flex:1}
+ .psGame aside{padding:.62em;gap:.3em}
+ .psFacts li{padding:.12em .3em}
+ .psShelf{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,minmax(114px,1fr))}
+ .psPlay{border-radius:0}
+ .psWon{grid-template-columns:1fr;grid-template-rows:35% auto}
+ .psWon .psSeal{width:auto;height:90%}
+ .psShelf button>span{height:36%;padding:1%}
+ .psAlbum header{gap:.2em;font-size:14px}
+ .psAlbum header,.psShelf{padding:.55em}
+}
+
+#ov.psAir{background:transparent;align-items:end;pointer-events:auto}
+body:has(#ov.psAir) :is(#hud,.banner,.tiptoast){visibility:hidden}
+#ov>.psTrip{max-width:100%;width:max-content}
+.psTripBar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font:18px Jua,sans-serif;background:#102b3ae8;color:#fff3d1;border-radius:14px;padding:8px 12px;border:1px solid #ebc071}
+.psTripBar button,.psAlbum [data-air],.psAgain [data-do=fly]{background:#ffe1a1;color:#173948;padding:8px 13px;cursor:pointer;border-radius:7px;font:inherit;border:0;touch-action:manipulation}
+@media (orientation:portrait){
+ #ov>.modal.psModal{height:min(800px,95dvh)}
+ .psAlbum header{flex-wrap:wrap}
+ .psShelf button>span{max-height:58px}
+ .psTripBar span{width:100%;text-align:center}
+}
 </style>
 <script>
 (() => {
@@ -22190,9 +22371,87 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
       }
     });
   }
+  // 우표 여덟 종류를 모으면 생기는 공원의 우편 기구. 탑승 중에도 저장 위치는 땅에 그대로 둔다.
+  function postalBalloon(scene){
+    const ship=group(scene);
+    batch(ship,'sj-air-post',q=>{
+      const profile=[[.37,1.44],[.57,1.78],[.94,2.21],[1.21,2.73],[1.28,3.3],[1.18,3.81],[.9,4.19],[.53,4.38],[0,4.5]];
+      const points=profile.map(([x,y])=>new T.Vector2(x,y));
+      for(let i=0;i<16;i++){
+        const a=tau*i/16,c=['#d95237','#f3c974','#23757c','#fff1c1'][i%4];
+        const g=new T.LatheGeometry(points,5,a,tau/16+.001);
+        put(q,new T.Mesh(g,M.mat(c)));
+        line(q,bronze,.014,...profile.map(([r,y])=>[r*Math.sin(a),y,r*Math.cos(a)]));
+      }
+      for(const [r,y] of [[.42,1.51],[1.25,2.91],[1.3,3.36],[.35,4.45]])drum(q,gold,0,y,0,r,.064,r,40);
+      for(let i=0;i<8;i++){
+        const a=i*tau/8;
+        ball(q,ivory,1.29*Math.sin(a),3.14,1.29*Math.cos(a),.11);
+      }
+      drum(q,wood,0,.29,0,.55,.57,.46,12);
+      for(let k=0;k<5;k++)drum(q,k===4?gold:bronze,0,.093+k*.12,0,.49+k*.023,.04,.49+k*.023,12);
+      drum(q,ink,0,1.42,0,.415,.14,.33,16);
+      for(const i of [-1,1])for(const j of [-1,1]){
+        line(q,wood,.022,[i*.36,.47,j*.36],[i*.255,1.47,j*.255]);
+        ball(q,ivory,i*.44,.36,j*.32,.105,.177,.105);
+      }
+      slab(q,ivory,0,.3,.534,.48,.294,.061);
+      for(const k of [-1,1])slab(q,bronze,.111*k,.316,.574,.268,.03,.03,.55*k);
+      ball(q,'#d34a31',0,.27,.598,.044);
+    });
+    const pilot=M.build('hero');put(ship,pilot,[0,.18,0],.67);
+    ship.visible=false;pilot.visible=false;
+    const sign=A.text(ship,'별빛 우체국',0,2,1.03,2.35);
+    const route=new T.CatmullRomCurve3([
+      [-5.6,3.3,12],[-1,6.8,2],[11,10,-6],[34,10,-6],[55,9,1],[66,10,14],[61,11,36],[60,13,57],[59,15,71],[57,17,91],[51,17,107]
+    ].map(pt=>new T.Vector3(...pt)));
+    return {ship,pilot,sign,route};
+  }
+  let balloon=null;
+  async function fly(){
+    const g=GAME_API;
+    if(!balloon||SJ_PUZZLES.count(g.S)!==8||E.area.id!=='sejong')return;
+    const {ship,pilot,sign,route}=balloon,overlay=document.querySelector('#ov'),before=E.camLook;
+    const stop=[0,.13,.35,.91,1],text=['호수공원　·　출발','수상 무대　·　水 물 수','수목원　·　木 나무 목','이응다리　·　橋 다리 교','금강　·　川 내 천'];
+    let progress=0,waiting=A.reduce,idx=-1;
+    const m=g.modal(`<div class="psTripBar"><span></span><button data-wait></button><button data-skip>다음 풍경</button><button data-land>내리기</button></div>`,'psTrip');
+    overlay.classList.add('psAir');
+    const q=k=>m.querySelector(k);
+    const camera={from:[],at:[],fov:43,follow(dt){
+      if(!waiting)progress=Math.min(1,progress+dt/32);
+      const p=route.getPointAt(progress);
+      ship.position.copy(p);ship.position.y+=waiting?0:.08*Math.sin(progress*34);
+      ship.rotation.z=waiting?0:.047*Math.sin(progress*20);
+      ship.rotation.y=-.38+.61*Math.sin(progress*6);
+      const zoom=(innerWidth<innerHeight?1.38:1)*(1+.35*T.MathUtils.smoothstep(progress,.74,.91));
+      const tx=innerWidth<innerHeight?0:1.9;
+      this.from=[p.x+tx+3*zoom,p.y+7*zoom,p.z+9*zoom];
+      this.at=[p.x+tx,p.y+1.69,p.z];
+      const spot=progress>=.96?4:progress>=.83?3:progress>=.25?2:progress>=.07?1:0;
+      if(idx!==spot){idx=spot;q('span').textContent=text[idx]}
+      if(progress===1)waiting=true;
+      const label=progress===1?'한 번 더':waiting?'계속 날기':'멈추기';
+      if(q('[data-wait]').textContent!==label)q('[data-wait]').textContent=label;
+    }};
+    const cast=[E.hero,...E.party].filter(o=>o.visible);
+    for(const o of cast)o.visible=false;
+    ship.visible=pilot.visible=true;sign.visible=false;
+    E.camLook=camera;camera.follow(0);
+    try{
+      await new Promise(resolve=>{
+        q('[data-wait]').onclick=()=>{if(progress===1)progress=0;waiting=!waiting;camera.follow(0)};
+        q('[data-skip]').onclick=()=>{progress=stop.find(v=>v>progress+.001)??0;camera.follow(0)};
+        q('[data-land]').onclick=()=>resolve();
+      });
+    }finally{
+      for(const o of cast)o.visible=true;
+      E.camLook=before;ship.rotation.set(0,0,0);pilot.visible=false;sign.visible=true;
+      overlay.classList.remove('psAir');g.closeModal(m);
+    }
+  }
   let refresh=()=>{};
   function install(scene,s){
-    crossing(scene);
+    crossing(scene);balloon=null;
     const actors=[],jets=[];
     const byFriend=crew.map((_,i)=>actor(i));
     for(const j of jobs){
@@ -22230,6 +22489,7 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
     });
     A.text(envelope,'비밀 편지',0,.83,0,2.26);
     refresh=()=>{
+      if(!balloon&&SJ_PUZZLES.count(s)===8)balloon=postalBalloon(scene);
       for(const {j,ring} of actors)ring.material.color.set(s.flags[j.id]?'#81d9a0':'#ffc559');
       crew.forEach((f,i)=>{
         if(guests[i]||!s.flags[jobs[2*i].id]||!s.flags[jobs[2*i+1].id])return;
@@ -22243,6 +22503,14 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
     };
     runner.userData.anim=(t,dt)=>{
       const h=E.hero.position;
+      if(balloon&&!balloon.pilot.visible){
+        const o=balloon.ship;
+        o.visible=Math.hypot(h.x+6.7,h.z-9)<33&&!(h.z<9&&Math.abs(h.x+6.7)<2);
+        if(o.visible){
+          o.position.set(-6.7,1.2+(A.reduce?0:.25*Math.sin(t*1.12)),9);
+          o.rotation.y=A.reduce?0:Math.sin(t*.58)*.23;
+        }
+      }
       lineup.visible=Math.hypot(h.x,h.z+19.8)<24;
       if(lineup.visible)guests.forEach((m,i)=>{
         M.tick(m,t+i,false,{dt,still:true});
@@ -22282,7 +22550,9 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
       }
       for(const {j,root,kid,label,token} of actors){
         const [x,z]=j.at,r=Math.hypot(x-h.x,z-h.z);
-        root.visible=r<57;kid.visible=token.visible=r<31;label.visible=r>2.66&&r<17;
+        const inFlight=balloon?.pilot.visible;
+        root.visible=inFlight?Math.hypot(x-balloon.ship.position.x,z-balloon.ship.position.z)<58:r<57;
+        kid.visible=token.visible=!inFlight&&r<31;label.visible=!inFlight&&r>2.66&&r<17;
         if(!kid.visible)continue;
         const a=A.reduce?1:t+j.i;
         M.tick(kid,a,false,{dt,still:true});
@@ -22302,7 +22572,7 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
     };
     E.tick.push(runner);refresh();runner.userData.anim(0,0);
   }
-  window.SJ_CITY_ART={expand,install,refresh:()=>refresh(),actor};
+  window.SJ_CITY_ART={expand,install,fly,refresh:()=>refresh(),actor};
 })();
 
 </script>
@@ -22470,6 +22740,611 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
 
 </script>
 <script>
+// 별빛 우체국 · 화면과 무관한 문제 생성, 조작, 판정. seed와 수준으로 같은 판을 복원한다.
+(() => {
+  const seq=n=>Array.from({length:n},(_,i)=>i);
+  const same=(a,b)=>a.length===b.length&&a.every((v,i)=>b[i]===v);
+  function random(seed){
+    let x=seed>>>0;
+    const roll=n=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return Math.floor(x/4294967296*n)};
+    const mix=arr=>{
+      const a=arr.slice();
+      for(let i=a.length-1;i>0;i--){const j=roll(i+1);[a[i],a[j]]=[a[j],a[i]]}
+      return a;
+    };
+    return {roll,mix,pick:a=>a[roll(a.length)]};
+  }
+  const symbols=['달','산','불','물','별'];
+  const perms=a=>a.length?a.flatMap(x=>perms(a.filter(v=>x!==v)).map(p=>[x,...p])):[[]];
+  function clue(c,a){
+    const [k,x,y]=c,i=a.indexOf(x),j=a.indexOf(y);
+    return [i===y,i===j-1,i<j,Math.abs(i-j)===1,Math.abs(i-j)===2,i!==y][k];
+  }
+  function books(d,{mix}){
+    const n=d+3,ids=mix(seq(5)).slice(0,n),answer=mix(ids);
+    const facts=[];
+    for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+      if(i===j&&d===0)facts.push([0,answer[i],i]);
+      if(i+1===j)facts.push([1,answer[i],answer[j]]);
+      if(i<j&&d)facts.push([2,answer[i],answer[j]]);
+      if(i+1===j&&d)facts.push([3,answer[i],answer[j]]);
+      if(i+2===j&&d===2)facts.push([4,answer[i],answer[j]]);
+      if(i!==j&&d===2)facts.push([5,answer[i],j]);
+    }
+    const pool=perms(ids);
+    // 남은 순열을 실제로 줄이는 단서만 채택한다. 바로 왼쪽 조건은 항상 하나의 순서를 만든다.
+    let clues;
+    for(let tries=0;tries<24;tries++){
+      let left=pool;
+      const chosen=[];
+      for(const c of mix(facts)){
+        const next=left.filter(a=>clue(c,a));
+        if(next.length<left.length){left=next;chosen.push(c)}
+        if(left.length===1)break;
+      }
+      for(let i=chosen.length-1;i>=0;i--){
+        if(pool.filter(a=>chosen.every((c,j)=>i===j||clue(c,a))).length===1)chosen.splice(i,1);
+      }
+      if(chosen.length<=n&&(!d||chosen.some(c=>c[0]>1))){clues=chosen;break}
+    }
+    clues??=answer.slice(1).map((v,i)=>[1,answer[i],v]);
+    const start=mix(pool.filter(a=>a.filter((v,i)=>answer[i]!==v).length>=n-1&&!same(a,answer)))[0];
+    return {n,start,answer,clues};
+  }
+
+  // 전구를 누른 칸과 상하좌우만 바꾼다. 모두 켠 상태부터 너비 우선으로 최소 조작 수를 기록한다.
+  const lampSets=[];
+  function lights(d,{pick,roll}){
+    const w=d===2?4:3,h=d===0?2:3,n=w*h,goal=(1<<n)-1;
+    if(!lampSets[d]){
+      const masks=seq(n).map(i=>seq(n).reduce((m,j)=>m|(Math.abs(i%w-j%w)+Math.abs(Math.floor(i/w)-Math.floor(j/w))<=1?1<<j:0),0));
+      const steps=new Map([[goal,[]]]);
+      for(const [v,path] of steps)for(const [k,m] of masks.entries()){
+        if(!steps.has(v^m))steps.set(v^m,[k,...path]);
+      }
+      lampSets[d]={steps,masks};
+    }
+    const {steps,masks}=lampSets[d],moves=[1+roll(2),3+roll(2),5+roll(2)][d];
+    const start=pick([...steps].filter(([,path])=>path.length===moves))[0];
+    return {w,h,n,masks,goal,start:[start],moves};
+  }
+
+  // 두 줄에서 소리가 겹치는 박자만 표시한다. 반복 단위를 한 번 이상 눈으로 본 뒤 빈칸을 추론한다.
+  function beats(d,{mix,roll}){
+    const n=[8,10,12][d],w=[2,3,4][d],h=[4,4,5][d];
+    for(let k=0;k<60;k++){
+      const p=mix(seq(w)).slice(0,1+(d===2)),q=mix(seq(h)).slice(0,2+(d===2));
+      const rows=[seq(n).map(i=>+p.includes(i%w)),seq(n).map(i=>+q.includes(i%h))];
+      const answer=seq(n).map(i=>rows[0][i]*rows[1][i]);
+      const hide=[d?w+roll(2):n,d===2?h+roll(2):n];
+      if(d===0?answer.includes(1):answer.reduce((a,b)=>a+b)>=2&&answer.slice(hide[0]).includes(1))
+        return {n,w,h,rows,answer,start:seq(n).fill(0),hide};
+    }
+    const rows=[seq(n).map(i=>+(i%w===0)),seq(n).map(i=>+(i%h<2))];
+    return {n,w,h,rows,answer:seq(n).map(i=>rows[0][i]*rows[1][i]),start:seq(n).fill(0),hide:[w,h]};
+  }
+  const dx=[0,1,0,-1],dy=[-1,0,1,0];
+  const inside=(n,x,y)=>x>=0&&x<n&&y>=0&&y<n;
+  // 거울 좌표가 같아도 들어온 방향이 다를 수 있으므로 상태 쌍으로 순환을 판정한다.
+  function trace(b,a){
+    const {n,startY,glass,end}=b,seen=new Set(),path=[[-.5,startY+.5]];
+    let d=1,x=0,y=startY,hit=false;
+    while(inside(n,x,y)){
+      const i=x+y*n,key=i*4+d;
+      if(seen.has(key))return {hit,path};
+      seen.add(key);path.push([x+.5,y+.5]);
+      if(i===end){hit=true;break}
+      const k=glass.indexOf(i);
+      if(k>=0)d^=a[k]?3:1;
+      x+=dx[d];y+=dy[d];
+    }
+    if(!hit)path.push([x+.5,y+.5]);
+    return {path,hit};
+  }
+  function garden(d,{mix,roll}){
+    const n=4+d,turns=[2,4,5][d];
+    for(let attempt=0;attempt<140;attempt++){
+      const startY=roll(n),glass=[],answer=[],visited=new Set();
+      let dir=1,x=0,y=startY;
+      // 먼저 빛이 닿을 꺾은 길을 만들고, 모든 거울 상태를 대입해 지름길이 없는지 본다.
+      while(glass.length<turns){
+        visited.add(x+y*n);
+        const choices=[];
+        for(let k=0;k<2;k++){
+          const u=dir^(k?3:1),a=x+dx[u],b=y+dy[u];
+          if(inside(n,a,b)&&!visited.has(a+b*n))choices.push(k);
+        }
+        const nx=x+dx[dir],ny=y+dy[dir],straight=inside(n,nx,ny)&&!visited.has(nx+ny*n);
+        if(!straight||choices.length&&roll(3)===0){
+          if(!choices.length)break;
+          const v=mix(choices)[0];answer.push(v);glass.push(x+y*n);dir^=v?3:1;
+        }
+        x+=dx[dir];y+=dy[dir];
+      }
+      if(glass.length!==turns)continue;
+      while(inside(n,x+dx[dir],y+dy[dir])&&!visited.has(x+dx[dir]+(y+dy[dir])*n)&&roll(3)){
+        x+=dx[dir];y+=dy[dir];
+      }
+      const b={n,glass,startY,end:x+y*n,answer};
+      const valid=seq(1<<turns).map(v=>seq(turns).map(k=>(v>>k)&1)).filter(a=>trace(b,a).hit);
+      if(valid.length!==1||!same(valid[0],answer))continue;
+      const flip=mix(seq(turns)).slice(0,turns-roll(d?2:1));
+      return {...b,start:answer.map((v,i)=>v^+flip.includes(i))};
+    }
+    // 길이 겹치는 후보만 연속으로 뽑혀도 난이도가 같은 검증된 계단형 길로 끝낸다.
+    const glass=[1,1+n,2+n,2+2*n,3+2*n].slice(0,turns);
+    return {n,glass,startY:0,end:[2+n,3+2*n,3+3*n][d],answer:seq(turns).fill(1),start:seq(turns).fill(0)};
+  }
+  function symmetry(d,{mix,roll}){
+    const n=[4,6,6][d],axis=d===2?2:roll(2);
+    const pair=i=>{
+      const x=i%n,y=Math.floor(i/n);
+      return [y*n+n-1-x,(n-1-y)*n+x,x*n+y][axis];
+    };
+    const fixed=seq(n*n).filter(i=>i<pair(i)),spots=fixed.map(pair);
+    const pattern=mix(fixed).slice(0,[3,6,7][d]+roll(2));
+    const answer=pattern.map(pair).sort((a,b)=>a-b);
+    return {n,axis,fixed,spots,pattern,answer,start:[]};
+  }
+
+  const edge=(edges,a,b)=>edges.findIndex(([p,q])=>p===a&&q===b||p===b&&q===a);
+  function trail(b,a){
+    const used=new Set();
+    for(let i=1;i<a.length;i++){
+      const k=edge(b.edges,a[i-1],a[i]);if(k<0||used.has(k))return null;
+      used.add(k);
+    }
+    return used;
+  }
+  function extend(b,a){
+    const used=trail(b,a);
+    if(!used)return null;
+    const next=(x,path)=>{
+      if(used.size===b.edges.length)return x===b.end?path:null;
+      for(const [k,[p,q]] of b.edges.entries()){
+        if(used.has(k)||p!==x&&q!==x)continue;
+        used.add(k);
+        const f=next(p===x?q:p,[...path,p===x?q:p]);
+        if(f)return f;
+        used.delete(k);
+      }
+      return null;
+    };
+    return next(a.at(-1),[]);
+  }
+  // 큰 고리에 지름길과 작은 고리를 붙인다. 홀수 갈래인 섬은 출발과 도착 두 곳뿐이다.
+  function bridges(d,{roll,mix}){
+    const n=[4,5,6][d],off=roll(n),flip=roll(2)?1:-1;
+    const coords=seq(n).map(i=>{
+      const a=((i*flip+off)*2/n-.5)*Math.PI;return [70+29*Math.cos(a),50+27*Math.sin(a)];
+    });
+    const end=2+(d===2&&roll(2)),edges=seq(n).map(i=>[i,(i+1)%n]);
+    edges.push([0,end]);
+    if(d){
+      // 주 고리의 좌우 섬에 작은 삼각 고리를 붙인다. 각 접점의 차수는 두 개씩 늘어난다.
+      for(const dir of mix([-1,1]).slice(0,d)){
+        const i=coords.reduce((j,p,k)=>dir*(p[0]-coords[j][0])>0?k:j,0);
+        const j=coords.length,y=coords[i][1];
+        coords.push([70+dir*55,y-15],[70+dir*55,y+15]);
+        edges.push([i,j],[j,j+1],[j+1,i]);
+      }
+    }
+    const backwards=roll(2);
+    return {n:coords.length,coords,edges,start:[backwards?end:0],end:backwards?0:end};
+  }
+  const sum=(row,a)=>row.reduce((s,i)=>s+a[i],0);
+  function snacks(d,{mix,roll}){
+    const n=d===2?3:2,limit=[4,6,8][d],answer=mix(seq(limit).map(i=>i+1)).slice(0,n);
+    const foods=mix(seq(3)).slice(0,n),[x,y,z]=mix(seq(n));
+    const rows=[[[x,x],[x,y]],[[x,x,y],[x,y]],[[x,y],[x,z],[x,y,z]]][d];
+    return {n,foods,rows,limit,answer,totals:rows.map(r=>sum(r,answer)),start:seq(n).fill(0)};
+  }
+  function truth([k,x],i){return [i===x,i!==x,i<x,i>x,Math.abs(i-x)===1,Math.abs(i-x)!==1][k]}
+  function boxes(d,{mix,roll}){
+    const n=d+3,answer=roll(n),ids=mix(seq(5)).slice(0,n),target=[1,1+roll(2),2][d];
+    const pool=seq(d===0?4:6).flatMap(k=>seq(n).map(x=>[k,x])).filter(c=>{
+      const yes=seq(n).filter(i=>truth(c,i)).length;return yes>0&&yes<n;
+    });
+    for(let iter=0;iter<200;iter++){
+      const clues=mix(pool).slice(0,n);
+      if(new Set(clues.map(c=>seq(n).map(i=>+truth(c,i)).join(''))).size!==n)continue;
+      const options=seq(n).filter(i=>clues.filter(c=>truth(c,i)).length===target);
+      if(same(options,[answer]))return {n,ids,clues,target,answer:[answer],start:[]};
+    }
+    const clues=[[[0,0],[2,2],[3,0]],[[2,1],[2,2],[5,0],[4,0]],[[0,3],[0,1],[5,3],[5,1],[2,2]]][d];
+    return {n,ids,clues,target:d?2:1,answer:[2-d],start:[]};
+  }
+
+  const makers=[books,lights,beats,garden,symmetry,bridges,snacks,boxes];
+  const create=(id,d,seed)=>({id,d,seed,...makers[id](d,random(seed))});
+  function valid(b,a){
+    if(!Array.isArray(a)||a.length>40||!a.every(Number.isInteger))return false;
+    const range=(limit,max)=>a.length===limit&&a.every(k=>k>=0&&k<=max);
+    switch(b.id){
+      case 0:return a.length===b.n&&b.start.every(v=>a.includes(v));
+      case 1:return range(1,b.goal)&&lampSets[b.d].steps.has(a[0]);
+      case 2:return range(b.n,1);
+      case 3:return range(b.glass.length,1);
+      case 4:return a.every((k,i)=>b.spots.includes(k)&&(!i||a[i-1]<k));
+      case 5:return a[0]===b.start[0]&&!!trail(b,a);
+      case 6:return range(b.n,b.limit);
+      case 7:return !a.length||range(1,b.n-1);
+    }
+  }
+  function act(b,a,k){
+    const next=a.slice();
+    switch(b.id){
+      case 0:{
+        const [x,y]=k;
+        [next[x],next[y]]=[a[y],a[x]];break;
+      }
+      case 1:next[0]^=b.masks[k];break;
+      case 2:case 3:next[k]^=1;break;
+      case 4:if(!b.spots.includes(k))return a;
+        if(a.includes(k))next.splice(a.indexOf(k),1);else next.push(k);
+        next.sort((x,y)=>x-y);break;
+      case 5:next.push(k);if(!trail(b,next))return a;break;
+      case 6:{
+        const i=Math.abs(k)-1;
+        next[i]=Math.min(b.limit,Math.max(0,a[i]+Math.sign(k)));break;
+      }
+      case 7:return [k];
+    }
+    return next;
+  }
+  function solved(b,a){
+    if(b.id===0)return b.clues.every(c=>clue(c,a));
+    if(b.id===1)return a[0]===b.goal;
+    if(b.id===3)return trace(b,a).hit;
+    if(b.id===5)return a.length===b.edges.length+1&&a.at(-1)===b.end&&!!trail(b,a);
+    if(b.id===6)return b.rows.every((r,i)=>sum(r,a)===b.totals[i]);
+    if(b.id===7)return !!a.length&&b.clues.filter(c=>truth(c,a[0])).length===b.target;
+    return same(a,b.answer);
+  }
+  // 첫 힌트는 각 게임에 쓰는 생각법, 다음 힌트는 지금 판에서 가능한 한 수다.
+  function step(b,a){
+    if(solved(b,a))return null;
+    switch(b.id){
+      case 0:{const i=a.findIndex((v,k)=>v!==b.answer[k]);return [i,a.indexOf(b.answer[i])]}
+      case 1:return lampSets[b.d].steps.get(a[0])[0];
+      case 2:return a.findIndex((v,k)=>v!==b.answer[k]);
+      case 3:return a.findIndex((v,k)=>v!==b.answer[k]);
+      case 4:return b.spots.find(k=>a.includes(k)!==b.answer.includes(k));
+      case 5:return extend(b,a)?.[0]??-1;
+      case 6:{const i=a.findIndex((v,k)=>v!==b.answer[k]);return (i+1)*Math.sign(b.answer[i]-a[i])}
+      case 7:return b.answer[0];
+    }
+  }
+  window.SJ_BRAIN={create,act,solved,valid,step,clue,truth,trace,trail,extend,sum,symbols,seq};
+})();
+
+</script>
+<script>
+// 별빛 우체국 · 우표의 작은 그림과 조작판. 그림은 색 외에 윤곽과 글자로도 구별한다.
+(() => {
+  const {seq,symbols,truth,clue,trace,trail,sum}=SJ_BRAIN;
+  const hanja=['月','山','火','水','星'],colors=['#4864a8','#21786c','#b8493a','#196a9a','#955128'];
+  const shapes=[
+    '<path fill="#ffdf85" d="M63 10A42 42 0 1 0 91 66Q35 82 63 10Z"/><path fill="#fff5cb" d="M80 18l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/>',
+    '<path fill="#72b9a0" d="M3 83l28-48 11 13L60 11l37 72Z"/><path fill="#bdd093" d="M60 11L34 83H8l23-48 11 13Z"/><path fill="#ffffdb" d="M60 11L43 46l15-7 7 9 10-9Z"/>',
+    '<path fill="#ffb053" d="M42 5Q79 28 72 54l13-15C111 95 21 121 13 60Q16 43 31 33Q24 53 34 54Q53 35 42 5Z"/><path fill="#ffec98" d="M52 49C50 66 17 72 45 92C77 94 73 69 52 49"/>',
+    '<path fill="#77ddf9" d="M50 4C52 20 87 50 84 65A35 33 0 0 1 16 65C14 43 42 28 50 4Z"/><path d="M26 59Q22 78 43 83" stroke="#e2fcff" stroke-width="8" fill="none"/>',
+    '<path fill="#ffcf51" d="M50 4L63 34L96 39L72 61L78 95L50 79L21 95L28 61L4 39L37 34Z"/><path fill="#fff5bb" d="M50 4V55L4 39L37 34Z"/>'
+  ];
+  const food=[
+    '<path fill="#ffe6a7" d="M10 57Q13 16 50 16T90 57V72Q45 96 10 72Z"/><path d="M13 57Q47 80 87 57" stroke="#dd9957" fill="none" stroke-width="6"/><path fill="#9bac58" d="M51 30Q28 36 28 18Q43 10 51 30Q65 4 75 15Q74 32 51 30"/>',
+    '<circle fill="#ce6e31" cx="50" cy="53" r="39"/><circle fill="#f6ac44" cx="50" cy="48" r="38"/>'+seq(8).map(i=>`<ellipse cx="50" cy="26" rx="6" ry="12" fill="#c65c28" transform="rotate(${45*i} 50 48)"/>`).join('')+'<circle cx="50" cy="48" r="10" fill="#fff3c3"/>',
+    '<path fill="#ed9160" d="M6 49Q22 8 77 27L91 60Q76 94 20 80Z"/><path fill="#ffc379" d="M6 49Q26 14 77 27Q82 65 20 65Z"/><path d="M24 40L31 44M47 49L57 45M55 33L61 35" fill="none" stroke="#9d4925" stroke-width="5"/>'
+  ];
+  const names=['찐빵','약과','강정'];
+  const svg=body=>`<svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  const mark=i=>svg(shapes[i]);
+  const lamp=on=>svg(`<path d="M50 0V18M50 81V95" stroke="#db9853" stroke-width="5"/>
+    <rect x="24" y="12" width="52" height="74" rx="8" fill="#ad7041"/><rect x="13" y="18" width="74" height="62" rx="21" fill="${on?'#ffa240':'#537383'}"/>
+    <ellipse cx="50" cy="49" rx="26" ry="31" fill="${on?'#ffda69':'#345163'}"/><path d="M13 36H87M13 62H87" stroke="#302a3e" opacity=".16" stroke-width="4"/>
+    ${on?'<path fill="#fff8e2" d="M50 26L56 43L70 49L56 55L50 72L44 55L30 49L44 43Z"/>':'<circle cx="50" cy="49" r="9" stroke="#c5ced2" stroke-width="4"/>'}`);
+  const flower=svg(seq(6).map(i=>`<ellipse transform="rotate(${i*60} 50 50)" cx="50" cy="28" rx="15" ry="23" fill="#ff8a96" stroke="#ffe0b6" stroke-width="2"/>`).join('')+'<circle cx="50" cy="50" r="17" fill="#ffe593"/>');
+  const stamps=[
+    svg(seq(3).map(i=>`<g transform="translate(${10+i*26} ${[21,10,26][i]})"><rect width="26" height="${[64,75,59][i]}" rx="4" fill="${['#f7b953','#6ed8c7','#e37454'][i]}"/><path d="M5 9H21M5 14H21M5 45H21" stroke="#fff3c5" stroke-width="3"/></g>`).join('')),
+    lamp(true),
+    svg('<path d="M10 35L19 77Q49 103 81 77L90 35" fill="#e4674b"/><path d="M14 41L32 81L51 45L70 81L86 40" stroke="#ffcf77" stroke-width="4"/><ellipse cx="50" cy="37" rx="40" ry="21" fill="#fff2c4" stroke="#b47c41" stroke-width="4"/><path d="M8 6L39 34M94 4L62 32" stroke="#edaa57" stroke-width="8"/>'),
+    svg('<path d="M49 46V94M50 87Q5 86 11 55Q40 55 50 87Q54 54 89 54Q92 84 50 87" fill="#8fd99c" stroke="#93de94" stroke-width="5"/><g transform="translate(17 1) scale(.66)">'+flower+'</g>'),
+    mark(4),
+    svg('<path fill="#53b8db" d="M1 87Q30 71 54 82T99 81V93H1"/><path d="M8 61Q50 0 92 61M19 40V76M81 40V76" stroke="#f6c271" stroke-width="9"/><path d="M7 63H93M19 43H81" stroke="#fff4ce" stroke-width="5"/>'),
+    svg(food[1]),
+    svg('<rect x="10" y="23" rx="6" width="80" height="56" fill="#ecd29b"/><path d="M11 76L50 45L89 76" fill="#fff0bf"/><path d="M11 23L50 59L89 23" fill="#fff6d7"/><circle cx="50" cy="55" r="11" fill="#d94f48"/>')
+  ];
+  const lbl=(k,body,title,cl='',extra='')=>`<button data-key="${k}" aria-label="${title}" class="${cl}" ${extra}>${body}</button>`;
+  const badge=(body,col)=>`<b class="psMark" style="--pigment:${colors[col]}">${body}</b>`;
+  function facts(b,a,checked){
+    const line=(s,ok)=>`<li class="${checked?(ok?'fits':'oops'):''}">${s}</li>`;
+    if(b.id===0)return '<ul>'+b.clues.map(c=>{
+      const [op,x,y]=c,v=badge(symbols[x],x),w=badge(symbols[y],y);
+      return line([v+' 위치는 '+(y+1)+'번',v+' 위치는 '+w+' 바로 왼쪽',v+' 위치는 '+w+' 왼쪽',v+' 옆에 '+w,v+' · '+w+' 사이 한 권',v+' 위치는 '+(y+1)+'번 빼고'][op],clue(c,a));
+    }).join('')+'</ul>';
+    if(b.id===7)return '<ul>'+b.clues.map(c=>{
+      const [op,x]=c,k=b.ids[x],v=badge(symbols[k],k);
+      return line([v+' 우체통 안에 있어',v+' 우체통에는 없어',v+' 보다 왼쪽이야',v+' 보다 오른쪽이야',v+' 바로 옆이야',v+' 바로 옆은 아니야'][op],truth(c,a[0]));
+    }).join('')+'</ul>';
+    return '';
+  }
+  function board(b,a,sel,checked){
+    const {n}=b;
+    if(b.id===0)return `<div class="psBooks">${a.map((v,i)=>lbl(i,`<i>${i+1}</i><span style="--pigment:${colors[v]}">${mark(v)}<b>${hanja[v]}</b>${symbols[v]}</span>`,(i+1)+'번 '+symbols[v],sel===i?'picked':'','aria-pressed="'+(i===sel)+'"')).join('')}</div>`;
+    if(b.id===1)return `<div class="psLamps" style="--n:${b.w};--rows:${b.h}">${seq(n).map(i=>{
+      const on=(a[0]>>i)&1;
+      return lbl(i,lamp(on),(i+1)+'번 '+(on?'켜짐':'꺼짐'),on?'sunny':'','aria-pressed="'+!!on+'"');
+    }).join('')}</div>`;
+    if(b.id===2)return `<div class="psScore" style="--n:${n}">
+      <div>박자</div>${seq(n).map(i=>'<i>'+(i+1)+'</i>').join('')}
+      ${b.rows.map((row,k)=>`<b>${k?'딱':'둥'}</b>${row.map((v,i)=>`<span class="${i>=b.hide[k]?'guess':v?'beat'+k:'rest'}">${i>=b.hide[k]?'?':v?k?'◆':'●':'–'}</span>`).join('')}`).join('')}
+      <b>짝!</b>${a.map((v,i)=>lbl(i,v?'★':'·',(i+1)+'번째 박수',v?'clap':'','aria-pressed="'+!!v+'"')).join('')}</div>`;
+    if(b.id===3){
+      const {path,hit}=trace(b,a);
+      return `<div class="psGlass" style="--n:${n}">${seq(n*n).map(i=>{
+        const k=b.glass.indexOf(i);
+        return k>=0?lbl(k,'<i></i>',(k+1)+'번 거울 돌리기',a[k]?'slash':''):
+          i===b.end?'<span class="bloom '+(hit?'bloomed':'')+'">'+flower+'</span>':'<span></span>';
+      }).join('')}<svg class="beam" viewBox="0 0 ${n} ${n}" aria-hidden="true"><polyline points="${path.map(q=>q.join(',')).join(' ')}" stroke="#ffb33c" stroke-width=".17" stroke-linejoin="round" fill="none"/><polyline points="${path.map(q=>q.join(',')).join(' ')}" stroke="#ffffc5" stroke-width=".063" stroke-linejoin="round" fill="none"/><circle cx="-.5" cy="${b.startY+.5}" r=".29" fill="#ffe073"/></svg></div>`;
+    }
+    if(b.id===4)return `<div class="psStars axis${b.axis}" style="--n:${n}">${seq(n*n).map(i=>{
+      if(!b.spots.includes(i))return '<span>'+(b.pattern.includes(i)?'★':'·')+'</span>';
+      return lbl(i,a.includes(i)?'★':'·',(Math.floor(i/n)+1)+'행 '+(i%n+1)+'열',a.includes(i)?'starlit':'','aria-pressed="'+a.includes(i)+'"');
+    }).join('')}</div>`;
+    if(b.id===5){
+      const used=trail(b,a),pos=a.at(-1);
+      return `<div class="psRiver"><svg viewBox="0 0 140 100" aria-hidden="true">${b.edges.map(([p,q],i)=>{
+        const [x,y]=b.coords[p],[u,v]=b.coords[q],ln=`x1="${x}" y1="${y}" x2="${u}" y2="${v}"`;
+        return `<line ${ln} stroke="#152c38" stroke-width="7"/><line ${ln} stroke="${used.has(i)?'#577780':'#ffe1a5'}" stroke-width="5"/><line ${ln} stroke="${used.has(i)?'#355363':'#b5743e'}" stroke-width="4" stroke-dasharray="1.1 .4"/>`;
+      }).join('')}</svg>${b.coords.map(([x,y],i)=>lbl(i,i===pos?'●':i===b.end?'★':i+1,(i+1)+'번 섬'+(i===pos?' 현재 위치':i===b.end?' 목적지':''),i===pos?'here':i===b.end?'dest':'',`style="left:${x/1.4}%;top:${y}%"`)).join('')}</div>`;
+    }
+    if(b.id===6){
+      const icon=i=>svg(food[b.foods[i]]);
+      return `<div class="psKitchen"><div class="psSums">${b.rows.map((r,i)=>`<div class="${checked&&sum(r,a)===b.totals[i]?'fits':''}">${r.map(icon).join(' + ')} = <b>${b.totals[i]}</b>냥</div>`).join('')}</div>
+        <div class="psDials">${a.map((v,i)=>`<div><span>${icon(i)}${names[b.foods[i]]}</span>${lbl(-i-1,'−',names[b.foods[i]]+' 빼기','',v===0?'disabled':'')}<b>${v||'?'}</b>${lbl(i+1,'+',names[b.foods[i]]+' 더하기','',v===b.limit?'disabled':'')}</div>`).join('')}</div></div>`;
+    }
+    return `<div class="psBoxes">${b.ids.map((v,i)=>lbl(i,`<span style="--pigment:${colors[v]}">${mark(v)}<i></i>${symbols[v]}</span>`,symbols[v]+' 우체통',i===a[0]?'picked':'','aria-pressed="'+(a[0]===i)+'"')).join('')}</div>`;
+  }
+  window.SJ_STAMPS={stamps,board,facts,names};
+})();
+
+</script>
+<script>
+// 세종시 별빛 우체국. 우표를 모으는 일은 답장·본편과 독립이고, 중단한 판은 수준별로 이어진다.
+(() => {
+  const {crew}=SJ_LETTERS,B=SJ_BRAIN,{stamps,board,facts,names}=SJ_STAMPS;
+  const levels=['새싹','도전','고수'],ids=B.seq(8);
+  const sets=[
+    ['할머니의 서가','순서 추리','山 메 산','책 두 권씩 바꿔서 단서를 모두 맞춰 줘.','책을 두 번에 걸쳐 골라 자리를 바꿔.','‘바로’가 붙으면 사이에 다른 책을 끼울 수 없어.','책등 사이에서 첫 나루의 그림엽서를 찾았어. 지도에 山이 보이면 산이 있는 곳이야.'],
+    ['잠든 등불 거리','원인과 결과','火 불 화','가로등이 한꺼번에 꺼졌어. 모두 밝혀 줄래?','누른 등과 상하좌우 등이 함께 켜지거나 꺼져.','같은 등을 두 번 누르면 처음과 같아. 가장자리는 이웃이 적어.','밤길이 환해지자 마지막 버스도 길을 찾았어. 등화의 火는 불빛을 뜻해.'],
+    ['두 악단의 약속','규칙 찾기','同 같을 동','다리 양쪽의 두 악단이 동시에 연주하는 박자마다 박수를 표시해 줘.','●와 ◆가 같은 칸에 올 때만 아래에 ★을 찍어.','첫 줄과 둘째 줄의 반복 길이가 달라. 손가락으로 한 줄씩 짚어 봐.','박수가 딱 맞았어! 동시에 소리를 냈지. 同時는 같은 때라는 말이야.'],
+    ['유리 온실의 아침','빛과 공간','日 날 일','그늘 속 꽃봉오리가 추워해. 거울을 돌려 햇빛을 꽃에 보내 줘.','거울을 누르면 기울기가 바뀌어.','왼쪽에서 들어오는 빛은 오른쪽이 높은 거울에서 위로, 낮은 거울에서 아래로 꺾여.','온실에 첫 꽃이 피었어. 日은 해를 뜻하기도 해. 日光은 햇빛이야.'],
+    ['별자리 무대','접기와 대칭','星 별 성','바람이 무대의 별 절반을 날렸어. 빈 쪽에 별을 다시 켜 줘.','금빛 선을 따라 접으면 별끼리 겹쳐야 해.','가운데 선에서 한 칸 떨어진 별은 다른 쪽에서도 한 칸 떨어져.','두 무용수가 서로를 거울처럼 비추며 춤췄어. 별 무리를 星座라고 써.'],
+    ['한 번만 건너는 다리','경로 설계','川 내 천','우편 자전거로 모든 다리를 딱 한 번씩 건너서 ★에 도착해 줘.','●에서 출발해 옆 섬을 눌러. 같은 섬은 다시 가도 돼.','작은 고리를 지나치면 돌아올 길이 없을 수 있어. 다리는 밝은 것만 쓸 수 있어.','다리마다 초대장을 하나씩 걸었어. 하천의 川은 물이 흐르는 내를 뜻해.'],
+    ['사라진 가격표','수학 추리','金 쇠 금','가게 영수증만 남았어. 간식 한 개의 값을 찾아 줘.','같은 간식은 값이 같아. +와 −로 한 개 값을 정해.','같은 간식끼리 찾아 값을 반으로 나눠 봐.','정확한 값으로 따뜻한 간식을 샀어. 금액의 金은 돈을 뜻해.'],
+    ['한 통의 진짜 편지','참과 거짓','信 믿을 신','취재 수첩에 사실과 소문이 섞였어. 편지가 있는 우체통을 찾아 줘.','왼쪽부터 하나씩 편지가 들었다고 생각해 봐.','우체통 하나를 골라 그때 맞는 문장이 몇 개인지 세어 봐.','편지에는 내일 공연을 기다린다고 쓰여 있어. 信은 편지라는 뜻도 있어.']
+  ];
+  const gift=(s,id,d)=>!!s.sjPuzzles?.boards?.[3*id+d]?.won;
+  const star=(s,i)=>levels.some((_,d)=>gift(s,i,d));
+  const count=s=>ids.filter(i=>star(s,i)).length;
+  const title=i=>sets[i][0];
+  const progress=(s,i)=>levels.map((l,d)=>`<i class="${gift(s,i,d)?'earned':''}" aria-label="${l} ${gift(s,i,d)?'완료':'미완료'}">★</i>`).join('');
+  const seed=()=>Math.floor(Math.random()*4294967296);
+  function state(s){
+    if(!s.sjPuzzles||!Array.isArray(s.sjPuzzles.boards)||!Array.isArray(s.sjPuzzles.levels))s.sjPuzzles={boards:[],levels:[]};
+    return s.sjPuzzles;
+  }
+  function loadCard(s,id,d){
+    const db=state(s),i=id*3+d,old=db.boards[i],won=!!old?.won;
+    db.levels[id]=d;
+    let b;
+    if(Number.isInteger(old?.seed)){
+      b=B.create(id,d,old.seed);
+      if(B.valid(b,old.a))return [b,old];
+    }
+    const before=b&&JSON.stringify({...b,seed:0});
+    for(let t=0;t<20;t++){
+      b=B.create(id,d,seed());
+      if(!before||before!==JSON.stringify({...b,seed:0}))break;
+    }
+    const card=db.boards[i]={seed:b.seed,a:b.start,won};
+    return [b,card];
+  }
+  const startLevel=(s,id)=>{
+    const v=s.sjPuzzles?.levels?.[id];
+    return Number.isInteger(v)&&v>=0&&v<3?v:({easy:0,normal:1,hard:2}[s.diff]??1);
+  };
+  function help(b){
+    if(b.id===6&&b.d===1)return '두 영수증을 비교해 봐. 한 개 더 있는 간식의 값은 두 합계의 차이야.';
+    if(b.id===6&&b.d===2)return '셋이 든 영수증에서 둘이 든 영수증 값을 빼면 빠진 간식 값이 나와.';
+    if(b.id===4&&b.axis===2)return '대각선으로 종이를 접어 봐. 1행 3열의 별은 3행 1열로 가.';
+    return sets[b.id][5];
+  }
+  function task(b){
+    if(b.id===2)return '●는 '+b.w+'칸, ◆는 '+b.h+'칸씩 반복해. 겹치는 박자에만 ★을 찍어.';
+    if(b.id===7)return '딱 '+b.target+'문장만 참이야. 편지가 있는 우체통은?';
+    if(b.id===6)return '한 개 값은 1~'+b.limit+'냥. 간식마다 값이 달라.';
+    return sets[b.id][3];
+  }
+  function meter(b,a){
+    if(b.id===1)return '불이 켜진 등　'+B.seq(b.n).filter(i=>(a[0]>>i)&1).length+' / '+b.n;
+    if(b.id===2)return '표시한 박수　'+a.filter(Boolean).length+'번';
+    if(b.id===3)return B.trace(b,a).hit?'꽃이 빛을 받았어!':'빛의 시작　왼쪽 노란 해';
+    if(b.id===4)return '옮긴 별　'+a.length+' / '+b.answer.length;
+    if(b.id===5)return '건넌 다리　'+(a.length-1)+' / '+b.edges.length;
+    if(b.id===6)return '영수증　'+b.rows.length+'장';
+    return '';
+  }
+  function feedback(b,a){
+    switch(b.id){
+      case 0:return '표시한 단서를 다시 봐. 나머지 책은 그대로 둘 수 있을까?';
+      case 1:return '남은 등도 함께 켜 보자. 순서가 달라도 괜찮아.';
+      case 2:return '한 악단이 쉬는 박자에는 박수를 치지 않아. 빈칸도 다시 봐.';
+      case 3:return '빛이 꽃을 지나쳤어. 어디에서 방향을 바꿔야 할까?';
+      case 4:return a.length!==b.answer.length?'별의 수를 먼저 맞춰 봐.':'별의 수는 같아. 선에서 떨어진 거리를 비교해 봐.';
+      case 5:return B.extend(b,a)?'아직 밝은 다리가 남아 있어.':'길이 막혔어. 한 수씩 되돌려 다른 다리를 찾아봐.';
+      case 6:{
+        if(a.includes(0))return '아직 값이 비어 있는 간식이 있어.';
+        const i=b.rows.findIndex((r,k)=>B.sum(r,a)!==b.totals[k]);
+        return (i+1)+'번째 합은 지금 '+B.sum(b.rows[i],a)+'냥이야. '+b.totals[i]+'냥으로 맞춰 줘.';
+      }
+      case 7:return !a.length?'우체통 하나를 먼저 골라 봐.':'여기를 고르면 참인 문장이 '+b.clues.filter(c=>B.truth(c,a[0])).length+'개야. 딱 '+b.target+'개여야 해.';
+    }
+  }
+  function note(b,a,k){
+    switch(b.id){
+      case 0:return (k[0]+1)+'번째 자리에는 '+B.symbols[a[k[1]]]+' 책을 놓아 봐.';
+      case 1:return '빛나는 테두리의 등을 눌러 봐. 이웃도 함께 바뀌어.';
+      case 2:return (k+1)+'번째 박수 표시를 바꿔 봐.';
+      case 3:return '테두리를 표시한 거울을 돌려 봐.';
+      case 4:return '표시한 칸의 반대편 별을 확인해 봐.';
+      case 5:return k<0?'이 길로는 다 건널 수 없어. 한 수 뒤로 가 봐.':'표시한 섬으로 가는 다리를 건너 봐.';
+      case 6:return names[b.foods[Math.abs(k)-1]]+' 값을 1냥 '+(k>0?'올려':'내려')+' 봐.';
+      case 7:return '표시한 통에 편지가 있다고 생각하고 문장마다 참인지 확인해 봐.';
+    }
+  }
+  // 이번 판의 배치와 직접 찾은 값을 이용해 짧게 풀이한다.
+  function explain(b,a){
+    switch(b.id){
+      case 0:return a.map(v=>B.symbols[v]).join(' → ')+' 순서에서만 단서가 모두 맞아.';
+      case 1:return '이 판은 '+b.moves+'번만 눌러도 돼. 같은 등을 두 번 누르면 처음으로 돌아와.';
+      case 2:return a.flatMap((v,i)=>v?[i+1]:[]).join('·')+'번째 박자에 두 악단의 소리가 겹쳐.';
+      case 3:return '빛이 거울에서 직각으로 '+b.glass.length+'번 꺾여 꽃에 닿았어.';
+      case 4:return b.axis===2?'대각선으로 접으면 가로와 세로의 자리가 서로 바뀌어.':'선 양쪽에서 같은 거리의 별 '+a.length+'쌍이 딱 겹쳐.';
+      case 5:return '다리 '+b.edges.length+'개를 한 번씩 건넜어. 중간 섬에서는 들어가는 길과 나오는 길이 짝을 이뤄.';
+      case 6:{
+        const t=b.totals,i=b.d===2?b.rows[2][2]:b.rows[0][0];
+        const calc=b.d===0?t[0]+' ÷ 2':(b.d===1?t[0]:t[2])+' − '+(b.d===1?t[1]:t[0]);
+        return names[b.foods[i]]+' 한 개 값은 '+calc+' = '+a[i]+'냥이야.';
+      }
+      case 7:return B.symbols[b.ids[a[0]]]+' 우체통에 편지를 넣으면 '+b.clues.flatMap((c,i)=>B.truth(c,a[0])?[i+1]:[]).join('·')+'번째 문장만 참이야.';
+    }
+  }
+  // 조작한 판은 닫을 때와 수준을 바꿀 때 바로 저장한다. 연속 탭은 한 번에 기록한다.
+  function play(id,level){
+    const g=GAME_API,s=g.S,[b,card]=loadCard(s,id,level);
+    const [name,skill,word]=sets[id],epilogue=sets[id][6],history=[];
+    // 막다른 길에서 그만뒀어도 지나온 섬을 하나씩 되짚을 수 있다.
+    if(id===5)for(let i=1;i<card.a.length;i++)history.push(card.a.slice(0,i));
+    const [han,meaning,read]=word.split(' ');
+    let selected=-1,checked=false,hints=0,finished=false,closed=false,timer;
+    return new Promise(resolve=>{
+      const m=g.modal(`<section class="psGame topic${id}" role="dialog" aria-label="${name}">
+        <header><button data-do="list">‹ 우표첩</button><h2>${name}</h2>
+         <div class="psLevels" aria-label="퍼즐 난이도">${levels.map((x,i)=>`<button data-level="${i}" aria-pressed="${level===i}">${gift(s,id,i)?'★ ':''}${x}</button>`).join('')}</div>
+         <button data-do="close">닫기</button></header>
+        <div class="psPlay"><div class="psTable"></div><div class="psTools"><button data-do="reset">처음부터</button><button data-do="undo">한 수 뒤로</button><button data-do="hint">힌트</button></div></div>
+        <aside><div class="psTag">${crew[id].name}　·　${skill} <small><b>${han}</b> ${meaning} ${read}</small></div>
+         <p class="psTask">${task(b)}</p><div class="psFacts"></div><div class="psMsg" aria-live="polite"></div>
+         <button class="psGo" data-do="check">확인하기</button></aside>
+      </section>`,'psModal');
+      const q=t=>m.querySelector(t),say=text=>{q('.psMsg').textContent=text};
+      const render=(text=sets[id][4])=>{
+        q('.psTable').innerHTML=board(b,card.a,selected,checked);
+        q('.psFacts').innerHTML=facts(b,card.a,checked)||'<span>'+meter(b,card.a)+'</span>';
+        q('[data-do=undo]').disabled=!history.length&&selected===-1;
+        q('[data-do=reset]').disabled=selected===-1&&B.seq(b.start.length).every(i=>card.a[i]===b.start[i])&&card.a.length===b.start.length;
+        say(text);
+      };
+      const end=v=>{
+        if(closed)return;
+        closed=true;clearTimeout(timer);g.save();g.closeModal(m);resolve(v);
+      };
+      const change=(next,log=true)=>{
+        if(log){history.push(card.a);if(history.length>100)history.shift()}
+        card.a=next;checked=false;selected=-1;clearTimeout(timer);timer=setTimeout(()=>g.save(),300);
+        g.AU.play(id===3?'water':id===4?'leaf':'click');
+        if(id===5&&!B.extend(b,next))return render('앞으로 다 건널 수 없는 길이야. 한 수 뒤로 가 보자.');
+        render([1,3,5].includes(id)&&B.solved(b,next)?'준비됐어. 확인하기로 결과를 보자.':sets[id][4]);
+      };
+      const win=()=>{
+        finished=true;clearTimeout(timer);
+        const before=count(s),coins=card.won?0:level+1,why=explain(b,card.a);
+        card.won=true;delete card.a;
+        s.coins=(s.coins||0)+coins;
+        g.save();g.updateHud();g.updateQuest();SJ_CITY_ART.refresh();g.AU.play('learn');
+        const all=count(s),bonus=before<8&&all===8;
+        q('.psGame').innerHTML=`<div class="psWon"><div class="psSeal">${stamps[id]}</div>
+          <section><div class="psTag">${crew[id].name}의 우표　·　${levels[level]} ${coins?'　동전 +'+coins:'　다시 풀기 성공'}</div>
+          <h2>${bonus?'별빛 우체국이 문을 열었어!':name+' 성공!'}</h2><p class="psWhy">${why}</p><p>${epilogue}</p>
+          <p class="psFinish">${all===8?'우표 8종 완성! 호수공원 입구에 별빛 우편 기구가 떴어.':'모은 우표 '+all+' / 8　·　여덟 종류를 모아 우편 기구를 띄워 봐.'}</p>
+          <div class="psAgain"><button data-do="list">우표첩</button><button data-do="repeat">새 문제</button>
+          ${all===8?'<button data-do="fly">기구 타기</button>':''}
+          ${level<2?'<button data-do="up">다음 단계</button>':''}<button class="psGo" data-do="close">돌아가기</button></div></section></div>`;
+      };
+      m.onclick=e=>{
+        const btn=e.target.closest('button');if(closed||!btn||btn.disabled)return;
+        const what=btn.dataset.do;
+        if(['list','close','repeat','up','fly'].includes(what))return end(what);
+        if(finished)return;
+        if(btn.hasAttribute('data-level')){
+          const i=+btn.dataset.level;if(i!==level)end(i);return;
+        }
+        if(what==='reset')return change(b.start);
+        if(what==='undo'){
+          if(selected!==-1){selected=-1;return render()}
+          if(history.length)return change(history.pop(),false);
+          return;
+        }
+        if(what==='check'){
+          if(B.solved(b,card.a))return win();
+          selected=-1;checked=id!==7||card.a.length>0;render(feedback(b,card.a));g.AU.play('click');return;
+        }
+        if(what==='hint'){
+          if(!hints++){btn.textContent='한 수 힌트';return say(help(b))}
+          const k=B.step(b,card.a);
+          if(k===null)return say('이제 확인하기를 눌러 봐.');
+          selected=-1;render(note(b,card.a,k));
+          for(const v of Array.isArray(k)?k:[k])q('[data-key="'+v+'"]')?.classList.add('psHint');
+          return;
+        }
+        if(!btn.hasAttribute('data-key'))return;
+        let k=+btn.dataset.key;
+        if(id===0){
+          if(selected===k){selected=-1;return render()}
+          if(selected<0){selected=k;checked=false;return render('이 책과 자리를 바꿀 책을 눌러 줘.')}
+          k=[selected,k];
+        }
+        const next=B.act(b,card.a,k);
+        if(next===card.a)return say('밝은 다리로 연결된 이웃 섬을 눌러 줘.');
+        change(next);
+      };
+      render();
+    });
+  }
+  function album(){
+    const g=GAME_API,s=g.S;
+    return new Promise(resolve=>{
+      const m=g.modal(`<section class="psAlbum" role="dialog" aria-label="별빛 우체국">
+        <header><h2>별빛 우체국</h2>${count(s)===8?'<button data-air>기구 타기</button>':''}<span>우표 ${count(s)}/8　·　별 ${ids.reduce((v,i)=>v+levels.filter((_,k)=>gift(s,i,k)).length,0)}/24</span><button data-close>닫기</button></header>
+        <p>${count(s)===8?'호수공원 입구에 별빛 우편 기구가 떴어. 새 문제로 다시 도전해 봐!':'바람에 우표가 흩어졌어. 친구들을 도와 여덟 종류를 모으면 호수공원에 우편 기구가 떠올라.'}</p>
+        <div class="psShelf">${ids.map(i=>`<button class="topic${i}" data-stamp="${i}"><span>${stamps[i]}</span><div><b>${sets[i][0]}</b><small>${crew[i].name} · ${sets[i][1]}</small><div>${progress(s,i)}</div></div></button>`).join('')}</div></section>`,'psModal');
+      m.onclick=e=>{
+        const b=e.target.closest('button');if(!b)return;
+        g.AU.play('click');g.closeModal(m);
+        resolve(b.hasAttribute('data-close')?null:b.hasAttribute('data-air')?'fly':+b.dataset.stamp);
+      };
+    });
+  }
+  async function open(start){
+    let id=start,level;
+    for(;;){
+      if(id==null){id=await album();if(id==null)return;level=null}
+      if(id==='fly'){await SJ_CITY_ART.fly();id=null;continue}
+      level??=startLevel(GAME_API.S,id);
+      const v=await play(id,level);
+      if(v==='close')return;
+      if(v==='list')id=null;
+      if(v==='fly')id='fly';
+      if(v==='up')level++;
+      if(typeof v==='number')level=v;
+    }
+  }
+  window.SJ_PUZZLES={title,open,count,star};
+})();
+
+</script>
+<script>
 // 세종시 · 여덟 통의 답장. 기존 도장과 같은 flags에 사건별로만 기록한다.
 (() => {
   const E=ENGINE.E,G=()=>GAME_API,{crew,jobs}=SJ_LETTERS,{mix}=SJ_PLAY;
@@ -22555,10 +23430,14 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
     const g=G(),s=g.S,f=j.friend,k=mate(j),flag=j.id+'Solved',again=!!s.flags[j.id];
     const met=s.flags[k.id],resume=!again&&s.flags[flag];
     const line=met?links[k.i]:greetings[j.i>>1];
+    const puzzle=j.i>>1;
+    const actions=again?[['again','다시 놀기'],['read',j.name+' 복습']]:[['play',resume?'결말 이어 읽기':'내가 도울게']];
+    actions.push(['stamp',(SJ_PUZZLES.star(s,puzzle)?'★ ':'퍼즐 · ')+SJ_PUZZLES.title(puzzle)]);
     const v=await atDoor(j,()=>panel(f.name+' · '+j.title,
       `<p class="sjNote" style="background:${f.col}">${j.place}　·　${f.role}</p>
        <p>${again?j.end:resume?'“다 풀었구나! 함께 결말을 읽어 볼까?”':line}</p>${again||resume?'':'<p class="sjLine">'+j.scene+'</p>'}`,
-      again?[['again','다시 놀기'],['read',j.name+' 복습']]:[['play',resume?'결말 이어 읽기':'내가 도울게']]));
+      actions));
+    if(v==='stamp')return SJ_PUZZLES.open(puzzle);
     if(v==='close')return;
     if(v==='read')return review(j);
     if(!resume){
@@ -22574,10 +23453,12 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
     const next=ready(s)?park.at(-1):met?closest(s)||park.slice(0,3).find(t=>!s.flags[t.id])||park.at(-1):k;
     const bring=ready(s)?'답장 여덟 통을 수상 무대에서 열어 보자.':next===park.at(-1)?'이제 먹구름 단장을 만나러 가자.':met?next.place+'에도 도움이 필요하대.':'“'+k.place+'에서 한 번 더 만나면 편지를 마칠 수 있어.”';
     const buttons=[['go',next.place+'까지 걷기'],['city','탐험 지도']];
+    if(!met&&!SJ_PUZZLES.star(s,puzzle))buttons.push(['stamp','퍼즐 · '+SJ_PUZZLES.title(puzzle)]);
     if(met)buttons.push(['join',f.name+' · 같이 걷기']);
     const pick=await atDoor(j,()=>panel((met?'답장 「'+f.letter+'」':'이야기 한 쪽')+' · 동전 +'+(met?6:3),
       `<p class="sjLine">${met?f.bye:j.name+'을 이야기 수첩에 그려 넣었어!'}</p><p>${bring}</p><p class="sjNote">답장 ${friends(s).length} / 8　·　도시 사건 ${count(s)} / 16</p>`,buttons));
     if(pick==='go')guide(next);
+    if(pick==='stamp')return SJ_PUZZLES.open(puzzle);
     if(pick==='city')return browse(next);
     if(pick==='join'){s.sjCompanion=(j.i>>1)+1;g.save()}
   }
@@ -22694,7 +23575,7 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
     const pin=(j,v,at)=>`<button style="${xy(at)}" data-pin="${j.id}" title="${j.place}" aria-label="${j.place}">${v}</button>`;
     const row=j=>`<button data-route="${j.id}"><b>${s.flags[j.id]?'✓':j.friend?j.i+1:'★'}</b>${j.place}<small>${s.flags[j.id]?j.name:j.friend?j.friend.name+' · '+j.title:j.title||'찾아가기'}</small></button>`;
     const m=g.modal(`<div class="sjAtlas" role="dialog" aria-label="세종시 탐험 지도">
-      <header><strong>세종시　·　여덟 통의 답장</strong><span>친구 ${friends(s).length}/8　성어 ${count(s)+park.filter(t=>s.flags[t.id]).length}/20</span><button data-act="close">닫기</button></header>
+      <header><strong>세종시</strong><button data-act="puzzles">★ 별빛 퍼즐 ${SJ_PUZZLES.count(s)}/8</button><span>친구 ${friends(s).length}/8　성어 ${count(s)+park.filter(t=>s.flags[t.id]).length}/20</span><button data-act="close">닫기</button></header>
       <div class="sjMapCol"><div class="sjPlan">${map()}
         ${jobs.map(j=>pin(j,j.i+1,[[-32,-22],[-20,-47],[-51,-54],[-85,-34],[24,11],[-5,35],[54,-5],[80,-25],[-39,50],[-68,58],[54,50],[82,93],[-56,25],[-23,72],[-110,-62],[-112,-18]][j.i])).join('')}
         ${pin(park[0],'★',[0,0])}<i style="${xy([E.hero.position.x,E.hero.position.z])}" title="내 위치"></i>
@@ -22730,6 +23611,7 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
     });
     g.closeModal(m);
     if(act==='close')return;
+    if(act==='puzzles'){await SJ_PUZZLES.open();return browse(t)}
     if(act==='join'){
       const idx=(t.i>>1)+1;
       s.sjCompanion=s.sjCompanion===idx?0:idx;g.save();return browse(t);
@@ -23143,7 +24025,7 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
   }
   SJ_CITY.init({panel,glyphs,guide,pause,park:[...tales,monkey,study,stage]});
   const trial=key=>SJ_CITY.trial(key)||new Map([['farm',tales[0]],['well',tales[1]],['pier',tales[2]],['nuts',monkey],['study',study],['final',stage]]).get(key);
-  window.SEJONG={atlas:SJ_CITY.atlas,trial,journal,objective,battle,...SJ_STORM};
+  window.SEJONG={atlas:SJ_CITY.atlas,puzzles:i=>pause(()=>SJ_PUZZLES.open(i)),trial,journal,objective,battle,...SJ_STORM};
 })();
 
 </script>
@@ -24968,7 +25850,9 @@ ${window.claude && window.claude.use ? `<div class="field"><span>대화</span><d
       $('#loading').hidden=true;checkRotate();
       const spot=SEJONG.trial(stage);
       await enterArea('sejong','start',spot?.at||null);
-      if(stage==='city')SEJONG.atlas();
+      if(stage==='puzzles')SEJONG.puzzles();
+      else if(/^puzzle[1-8]$/.test(stage))SEJONG.puzzles(Number(stage.slice(-1))-1);
+      else if(stage==='city')SEJONG.atlas();
       else if(spot&&stage!=='final')interact(E.ents.find(e=>e.id===spot.id));
       if(E.exitSpot)E.exitSpot.data.label='체험 끝내기';
       return;
