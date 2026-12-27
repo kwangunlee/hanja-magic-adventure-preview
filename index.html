@@ -225,6 +225,9 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px so
 .wtag{position:fixed;left:0;top:0;z-index:29;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:Jua,sans-serif}
 .wtag .we{background:#fffdf6;border:3px solid var(--ink);border-radius:14px;padding:1px 10px;font-size:15px;color:var(--ink)}
 .wtag .we:empty{display:none}
+.wtag .we{font-family:inherit;white-space:nowrap}
+.wtag .we:enabled{pointer-events:auto;touch-action:manipulation;min-height:36px;color:#9b2546;cursor:pointer;box-shadow:0 3px 0 #622e35}
+.wtag .we:enabled::after{content:' 만나기 ›';color:#24534b}
 .wtag.look .we{background:#ffe08a;animation:barkPop .5s infinite alternate}
 .wtag i{display:block;width:64px;height:9px;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden;transition:opacity .3s}
 .wtag i b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff5a3a)}
@@ -12472,7 +12475,7 @@ ${g.nameOf(id)}의 다음 대사:`;
     const wm = new T.InstancedMesh(ring, new T.MeshBasicMaterial({ color: '#eaf6ff', transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false }), 40); wm.frustumCulled = false; wm.renderOrder = 3;
     const z0 = new T.Matrix4().makeScale(0, 0, 0); for (let i = 0; i < 40; i++) wm.setMatrixAt(i, z0); s.add(wm); wake = { wm, life: new Float32Array(40), xz: new Float32Array(80), sc: new Float32Array(40), i: 0, m4: new T.Matrix4() };
     const add = (id, obj, st) => { obj.userData.h = { otter: 0.5, duck: 0.5, heron: 1.5, raccoon: 0.7 }[id]; const shadow=blob(id==='heron'?.3:.35);obj.add(shadow);if(id==='heron')obj.userData.shadow=shadow; s.add(obj); const en = { kind: 'animal', id, x: 0, z: 0, r: id === 'otter' ? 7 : 6, obj, w: st, hidden: true }; obj.visible = false; E.ents.push(en); A.push(en); return en; };
-    add('otter', otterModel(), { st: 'swim', s: (start+end)*.5, dir: 1, lat: 0, t: rnd(3, 6), alarm: 0, wary: 0, y: 0, look: 0, rock: null });
+    add('otter', otterModel(), { st: 'swim', s: (start+end)*.5, dir: 1, lat: 0, t: rnd(3, 6), alarm: 0, safeTime: 0, y: 0, look: 0, rock: null });
     for (let i = 0; i < 3; i++) add('duck', duckModel(), { st: 'swim', s: start+(end-start)*(.15+i*.29), dir: i % 2 ? 1 : -1, lat: (i - 1) * 0.6, t: rnd(2, 5), alarm: 0, y: 0 });
     { const sv = sOf(100.6, 3.5), p = at(sv, -WEST * 1.9); add('heron', HERON.build(), { st: 'stand', newPose:true, s: sv, x: p.x, z: p.z, t: rnd(4, 8), alarm: 0, away: 0, y: 0, face: Math.atan2(-WEST * p.tx, WEST * p.tz) }); }
     { const sv = S0 + (S1 - S0) * 0.7; add('raccoon', raccoonModel(), { st: 'walk', s: sv, dir: 1, lat: WEST * 5.5, t: rnd(3, 6), alarm: 0, y: 0 }); }
@@ -12512,15 +12515,23 @@ ${g.nameOf(id)}의 다음 대사:`;
       if (!pres) continue;
       const d = Math.hypot(h.x - en.x, h.z - en.z);
       if (d < 16 && !en.hidden) nearWild = true;
-      // 겁먹음: 뛰거나 탈것으로 달려오면, 너무 가까우면, 두리번거릴 때 움직이면
       if (!busy && !AUTO && !en.hidden) {
-        const lookK = en.id === 'otter' ? (w.st === 'look' || w.look > 0 ? 1 : 0) : 0, lim = en.id === 'otter' ? 12 : 7;
-        let up = 0; if (loud && d < lim) up += 1.4; if (d < (en.id === 'otter' ? 2.6 : 2.0)) up += 1.2; if (lookK && vel > 0.4 && d < 16) up += 1.8 * (w.wary > 0 ? 1.4 : 1);
-        if (en.id === 'otter' && window.OTTER) up *= window.OTTER.calm();
-        w.alarm = Math.max(0, Math.min(1.2, w.alarm + (up ? up * dt : -0.25 * dt)));
+        if (en.id === 'otter') {
+          // 가만히 있거나 천천히 걷거나 물러나면 안심한다. 소음과 거리의 경고는 겹치지 않는다.
+          const approaching = (en.x-h.x)*(E.vx||0) + (en.z-h.z)*(E.vz||0) > 0;
+          let rate = 0;
+          if (!w.safeTime && w.st !== 'dive' && vel > 1.2 && approaching && d < 9) {
+            rate = loud ? .72 : d < 2.6 ? .48 : (w.st === 'look' || w.look > 0) ? .32 : 0;
+            if (window.OTTER) rate *= window.OTTER.calm();
+          }
+          w.alarm = Math.max(0, w.alarm + (rate || -1.1) * dt);
+          w.safeTime = Math.max(0,(w.safeTime || 0)-dt);
+        } else {
+          const up = (loud && d < 7 ? 1.4 : 0) + (d < 2 ? 1.2 : 0);
+          w.alarm = Math.max(0, w.alarm + (up || -.25) * dt);
+        }
         if (w.alarm >= 1 && w.st !== 'flee' && w.st !== 'dive') startle(en, d);
       }
-      if (w.wary > 0) w.wary -= dt;
       ({ otter: otterTick, duck: duckTick, heron: heronTick, raccoon: raccoonTick })[en.id](en, dt, t, d, h);
       if(en.id==='otter'){en.hidden=!!w.under;o.visible=!en.hidden}
       o.position.set(en.x, w.y || 0, en.z);
@@ -12535,9 +12546,9 @@ ${g.nameOf(id)}의 다음 대사:`;
   }
   function startle(en, d) {
     if(en.id==='heron'&&!['stand','strike'].includes(en.w.st))return;
-    const w = en.w, g = G(); w.alarm = 0; w.wary = 30; if (en.id === 'otter' && window.OTTER) window.OTTER.onStartle();
+    const w = en.w, g = G(); w.alarm = 0;
     g.AU.play('wind');
-    if (en.id === 'otter') { w.st = 'dive'; w.t = 0; w.flee = true; w.rock = null; if (d < 20) say(en, '첨벙!'); hint('수달이 놀라서 물속으로 숨었어요! 두리번거릴 땐 얼음! 하고 멈춰요.'); }
+    if (en.id === 'otter') { w.st = 'dive'; w.t = 0; w.flee = true; w.rock = null; if (d < 20) say(en, '첨벙!'); hint('잠깐 숨었어요. 하트는 그대로예요!'); }
     else if (en.id === 'heron') { HERON.lift(en,g.E.hero.position,at); if (d < 20) say(en, '푸드덕!'); }
     else { w.st = 'flee'; w.t = 4; w.fdir = w.dir = (Math.random() < 0.5 ? 1 : -1); if (d < 20) say(en, en.id === 'duck' ? '꽥꽥!' : '휙!'); }
   }
@@ -12663,8 +12674,8 @@ ${g.nameOf(id)}의 다음 대사:`;
       }
     }else if(pose==='dive'){
       if(w.t===0){
-        w.diveTime=w.flee?4.5:rnd(2.2,3.4);
-        const span=w.flee?rnd(13,17):rnd(3.5,6);
+        w.diveTime=w.flee?2.8:rnd(2.2,3.4);
+        const span=w.flee?rnd(3.25,4.75):rnd(3.5,6);
         const to=diveEnd(w,span);
         const p=waterline(w.s,w.lat);
         w.dive={from:w.s,to,lat:w.lat,dx:en.x-p.x,dz:en.z-p.z,y:w.y};
@@ -12680,6 +12691,7 @@ ${g.nameOf(id)}의 다음 대사:`;
       w.under=w.y<-.59;
       u.b.rotation.x=.68*Math.sin(down*Math.PI)-.54*Math.sin(up*Math.PI)-.4*up;
       if(w.t>=w.diveTime){
+        if(w.flee)w.safeTime=8;
         w.under=false;w.flee=false;
         change('look',rnd(1.15,1.85));w.look=w.t;spawnWake(en.x,en.z,1.22);
       }
@@ -12766,12 +12778,33 @@ ${g.nameOf(id)}의 다음 대사:`;
     const ot = A.find(a => a.id === 'otter'); const g = G();
     const show = E.area===area && ot && !ot.hidden && ot.obj.visible && Math.hypot(E.hero.position.x - ot.x, E.hero.position.z - ot.z) < 18 && !g.depth && !E.camLook && g.S.flags.got_camera;
     if (!show) { if (tagEl) tagEl.hidden = true; return; }
-    if (!tagEl) { tagEl = document.createElement('div'); tagEl.className = 'wtag'; tagEl.innerHTML = '<span class="we"></span><i><b></b></i>'; document.body.appendChild(tagEl); }
+    if (!tagEl) {
+      tagEl = document.createElement('div'); tagEl.className = 'wtag';
+      tagEl.innerHTML = '<button type="button" class="we" aria-label="수달이 만나기" disabled></button><i><b></b></i>';
+      const button=tagEl.querySelector('.we');
+      button.onclick=()=>{
+        // 옆의 오리가 행동 버튼에 잡혀도 하트를 누르면 수달이를 선택한다.
+        const g=G(),en=A.find(a=>a.id==='otter'),h=g.E.hero.position;
+        if(!en || en.hidden || g.depth || g.E.frozen || !document.getElementById('ov').hidden)return;
+        if(Math.hypot(h.x-en.x,h.z-en.z)<=en.r)g.interact(en);
+      };
+      button.onkeydown=e=>e.stopPropagation();
+      document.body.appendChild(tagEl);
+    }
     const p = window.ENGINE.toScreen(ot.obj, 1.6); if (!p) { tagEl.hidden = true; return; }
     const w = ot.w, looking = w.st === 'look' || w.look > 0;
-    tagEl.hidden = false; tagEl.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)`;
-    tagEl.querySelector('.we').textContent = w.alarm>.57?'잠깐 멈춰요':looking ? '두리번 · 쉿!' : w.st === 'eat' ? '냠냠' : w.st === 'roll' ? '데굴데굴' : w.st === 'hunt' ? '물고기 사냥' : w.st==='carry'?'돌 옮기기':w.st === 'dive' ? '' : (window.OTTER ? window.OTTER.hearts() : '');
-    tagEl.classList.toggle('look', looking); const b = tagEl.querySelector('b'); b.style.width = Math.round(Math.min(1, w.alarm) * 100) + '%'; tagEl.querySelector('i').style.opacity = w.alarm > 0.05 ? 1 : 0;
+    // 숨쉬기와 작은 물결로 버튼이 손끝에서 떨리지 않게 한다.
+    if(tagEl.hidden || !tagEl.anchor || Math.hypot(p.x-tagEl.anchor.x,p.y-tagEl.anchor.y)>3){
+      tagEl.anchor={x:p.x,y:p.y};
+      tagEl.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`;
+    }
+    tagEl.hidden = false;
+    const activity = w.alarm>.45?'잠깐 멈춰요':w.safeTime>0?'안심했어요':looking ? '두리번' : w.st === 'eat' ? '냠냠' : w.st === 'roll' ? '데굴데굴' : w.st === 'hunt' ? '물고기 사냥' : w.st==='carry'?'돌 옮기기':'';
+    const button=tagEl.querySelector('.we');
+    button.disabled=!g.S.flags.otter_done || E.frozen || Math.hypot(E.hero.position.x-ot.x,E.hero.position.z-ot.z)>ot.r;
+    const label=[window.OTTER?.hearts(),activity].filter(Boolean).join('  ');
+    if(button.textContent!==label)button.textContent=label;
+    tagEl.classList.toggle('look', w.alarm>.45); const b = tagEl.querySelector('b'); b.style.width = Math.round(Math.min(1, w.alarm) * 100) + '%'; tagEl.querySelector('i').style.opacity = w.alarm > 0.05 ? 1 : 0;
   }
   function say(en, text) { const fam = window.FAM; if (fam && fam.barkAt) fam.barkAt(en, text); }
 
@@ -13012,7 +13045,7 @@ ${g.nameOf(id)}의 다음 대사:`;
     { t: '지킴이 선생님께 사진을 보여 드리자', done: 'otter_done', at: { gp: [81, -24] } }] }];
 
   window.ENT_FN = Object.assign(window.ENT_FN || {}, { animal: interactAnimal, track: interactTrack });
-  window.ENT_LABEL = Object.assign(window.ENT_LABEL || {}, { animal: en => `${WILD[en.id].name} ${G().S.flags.got_camera ? '사진 찍기' : '살펴보기'}`, track: () => '발자국 살펴보기' });
+  window.ENT_LABEL = Object.assign(window.ENT_LABEL || {}, { animal: en => en.id==='otter' && G().S.flags.otter_done ? '수달이 만나기' : `${WILD[en.id].name} ${G().S.flags.got_camera ? '사진 찍기' : '살펴보기'}`, track: () => '발자국 살펴보기' });
 
   function hook() { const E = window.ENGINE && window.ENGINE.E; if (!E || !E.ticks) return; if (!E.ticks.includes(tick)) E.ticks.push(tick); if (!E.sceneHooks.includes(onScene)) E.sceneHooks.push(onScene); }
   hook(); setInterval(hook, 1000);
@@ -13330,7 +13363,11 @@ ${g.nameOf(id)}의 다음 대사:`;
   const LV = [0, 10, 25, 45, 65, 85];
   const LV_MSG = ['', '수달이가 전보다 덜 놀라요', '하천 지킴이 선생님께 가 보세요', '수달이가 낮에도 가끔 놀러 와요', '지킴이 선생님이 비밀을 알려 주신대요', '수달이가 너를 가족처럼 여겨요'];
 
-  function st() { const S = G().S; S.otter = S.otter || { heart: 0, lv: 0, day: {}, dd: 0, follow: false, home: false, trash: [] }; const o = S.otter; o.trash = o.trash || []; o.day = o.day || {}; return o; }
+  function st() { const S = G().S; S.otter = S.otter || { heart: 0, lv: 0, day: {}, dd: 0, follow: false, home: false, trash: [] }; const o = S.otter; o.trash = o.trash || []; o.day = o.day || {};
+    // 이전 저장에서 놀라서 이미 얻은 하트의 기준점 아래로 내려간 경우만 복원한다.
+    if (o.heart < LV[o.lv]) o.heart = LV[o.lv];
+    return o;
+  }
   function today() { const o = st(), d = G().S.day || 1; if (o.dd !== d) { o.dd = d; o.day = {}; } return o.day; }
   const lvOf = h => LV.reduce((l, v, i) => h >= v ? i : l, 0);
   const hearts = () => { const g = G(); if (!g || !g.S.flags.otter_photo) return ''; const l = st().lv; return '♥'.repeat(l) + '♡'.repeat(5 - l); };
@@ -13342,8 +13379,9 @@ ${g.nameOf(id)}의 다음 대사:`;
   let lvQueue = [];
   function gain(n) {
     const g = G(), S = g.S, o = st(); if (!S.flags.otter_photo || AUTO) return;
-    o.heart = Math.max(0, Math.min(100, o.heart + n)); const nl = Math.max(o.lv, lvOf(o.heart));
-    if (n) float(n > 0 ? '♥ +' + n : '♡ ' + n);
+    const earned = Math.min(100 - o.heart, Math.max(0, n));
+    o.heart += earned; const nl = Math.max(o.lv, lvOf(o.heart));
+    if (earned > 0) float('♥ +' + earned);
     for (let l = o.lv + 1; l <= nl; l++) { S.flags['fr' + l] = 1; lvQueue.push(l); }
     o.lv = nl; g.save();
   }
@@ -13381,18 +13419,17 @@ ${g.nameOf(id)}의 다음 대사:`;
     if (AUTO || !S.flags.otter_photo) return null; const o = st();
     if (o.home) return false;
     if (S.flags.baby_found && !S.flags.otter_m1_done) return true;     // 아기를 데려오는 중이면 엄마가 기다린다
-    if (o.lv >= 5) return true;
+    if (o.lv >= 5 || hour() >= 17 || hour() < 7.5) return true;
     if (o.lv >= 3) { const x = Math.sin(((S.day || 1) * 13 + Math.floor(hour() / 3)) * 91.7) * 43758.5; if (x - Math.floor(x) < 0.5) return true; }
     return null;
   }
   const calm = () => { const o = st(); return o.follow ? 0 : [1, 0.75, 0.6, 0.45, 0.3, 0.2][o.lv] || 1; };
-  function onStartle() { if (!G().S.flags.otter_photo || AUTO) return; const o = st(); o.heart = Math.max(0, o.heart - 3); float('♡ -3'); }
-  function onPhoto(p) { const td = today(); td.photo = (td.photo || 0) + 1; if (td.photo === 1) gain(4); else if (td.photo <= 3) gain(1); }
+  function onPhoto(p) { const td = today(); td.photo = (td.photo || 0) + 1; if (td.photo === 1) gain(6); else if (td.photo <= 3) gain(2); }
 
   // ---------- 수달 메뉴 ----------
   function nextHint() {
     const S = G().S, o = st(), f = S.flags;
-    if (o.lv < 2) return '살금살금 다가가 인사하고 사진을 찍으면 더 친해져요.';
+    if (o.lv < 2) return '하루 한 번 인사하고 사진을 찍어 봐요. 놀라도 하트는 그대로예요.';
     if (!f.fr2_told) return '하천 지킴이 선생님께 가 보세요. 수달이에 대해 알려 주실 거예요.';
     if (o.lv < 4) return '관평천 물고기를 하루 두 마리까지 줄 수 있어요. 사람 음식은 절대 안 돼요!';
     if (!f.fr4_told) return '하천 지킴이 선생님이 비밀을 알려 주신대요.';
@@ -13410,7 +13447,8 @@ ${g.nameOf(id)}의 다음 대사:`;
     if (f.otter_talk) opts.push({ t: '💬 이야기하기', v: 'talk', c: 'gold' });
     if (f.otter_talk && o.lv >= 5) opts.push(o.follow ? { t: '🌊 여기서 기다려', v: 'stay' } : { t: '🏠 같이 가자', v: 'come', c: 'red' });
     opts.push({ t: '그만', v: 0 });
-    const v = await g.ask(`<p style="font-size:24px"><b>${name()}</b> <span style="color:#ff5a7a">${hearts()}</span></p><p class="note">${esc(nextHint())}</p>`, opts);
+    const progress = o.lv < 5 ? '다음 하트까지 ' + (LV[o.lv+1] - o.heart) + '점 · ' : '';
+    const v = await g.ask(`<p style="font-size:24px"><b>${name()}</b> <span style="color:#ff5a7a">${hearts()}</span></p><p class="note">${progress}${esc(nextHint())}</p>`, opts);
     if (v === 'photo') { await W().photo(en); }
     else if (v === 'greet') await greet(en);
     else if (v === 'feed') await feed(en);
@@ -13428,7 +13466,7 @@ ${g.nameOf(id)}의 다음 대사:`;
     en.obj.userData.greeting=2.2;
     W().spawnWake(en.x,en.z,1.2);
     g.AU.play('leaf');
-    gain(2);
+    gain(5);
   }
   async function feed(en) {
     const g = G(), S = g.S, td = today(), L = window.LIFE_DATA;
@@ -13602,7 +13640,7 @@ ${g.nameOf(id)}의 다음 대사:`;
       }
     }
     // 조용히 다가오면 하루 한 번 친밀도
-    if (en && !en.hidden && S.flags.otter_photo && Math.hypot(en.x - h.x, en.z - h.z) < 5 && !today().visit && !g.depth) { today().visit = 1; gain(1); }
+    if (en && !en.hidden && S.flags.otter_photo && Math.hypot(en.x - h.x, en.z - h.z) <= en.r && !today().visit && !g.depth) { today().visit = 1; gain(2); }
   }
 
   // ---------- 지킴이 선생님의 이야기 ----------
@@ -13629,7 +13667,7 @@ ${g.nameOf(id)}의 다음 대사:`;
   window.ENT_LABEL = Object.assign(window.ENT_LABEL || {}, { ottergift: () => '반짝이는 것 살펴보기', babyotter: () => '부스럭 소리 살펴보기', otrash: () => '쓰레기 줍기', otterhome: () => '수달이와 놀기' });
   function hook() { const E = window.ENGINE && window.ENGINE.E; if (!E || !E.ticks) return; if (!E.ticks.includes(tick)) E.ticks.push(tick); if (!E.sceneHooks.includes(onScene)) E.sceneHooks.push(onScene); }
   hook(); setInterval(hook, 1000);
-  window.OTTER = { drive, present, calm, onStartle, onPhoto, menu, hearts, gain, state: st, stay };
+  window.OTTER = { drive, present, calm, onPhoto, menu, hearts, gain, state: st, stay };
 
   window.GAME_PACKS = window.GAME_PACKS || [];
   window.GAME_PACKS.push({
@@ -15695,6 +15733,50 @@ ${g.nameOf(id)}의 다음 대사:`;
     view();m.querySelector('#keepCard').focus({preventScroll:true});
   }
   window.SPELLS={shelves,attack,bind,book,spell,group,explain};
+})();
+
+</script>
+<script>
+// 전투 안에서만 쓰는 수치. 원본 도감, 플레이어 장비와 저장 데이터는 그대로 둔다.
+(() => {
+  function prepare(b,s,retry){
+    if(b.def.tutorial || b.def.id==='p1' || s.night || b.def.id==='lanternShadow')return;
+    b.reviewEnabled=true;
+    const level=Math.max(0,Math.min(18,s.lv-1));
+    const relief=Math.max(.65,1-retry*.15);
+    for(const e of b.en){
+      const base=e.max;
+      const wanted=e.boss?
+        Math.max(base*1.12,base+level*10):
+        Math.max(base*1.25,42+level*6+s.party.length*3);
+      e.hp=e.max=Math.round(base+(wanted-base)*relief);
+      if(e.boss&&!retry)e.guardFloor=Math.ceil(e.max*.35);
+    }
+  }
+  function damage(e,turn,amount,pending){
+    const floor=turn===1&&e.guardFloor||0;
+    const after=Math.max(floor,pending?1:0,e.hp-amount);
+    // 큰 주문으로 첫 방패를 부수면 대장이 한 차례 공격을 쉰다.
+    const broke=!!floor&&after===floor&&e.hp>floor;
+    if(broke)e.stun=Math.max(1,e.stun);
+    const dealt=e.hp-after;
+    e.hp=after;
+    return {dealt,broke};
+  }
+  function review(b,list,usable){
+    const choices=list.filter(c=>DATA.HANJA[c].k==='atk'&&usable(c));
+    if(!b.reviewEnabled||!choices.length)return '';
+    if(!choices.includes(b.review)){
+      const pool=choices.filter(c=>c!==b.lastReview);
+      b.review=pool.length?pool[Math.floor(Math.random()*pool.length)]:choices[0];
+    }
+    return b.review;
+  }
+  function reward(b,ch){
+    if(!b.review||!ch.includes(b.review)||b.ink>=10)return false;
+    b.ink++;return true;
+  }
+  window.BATTLE_PACE={prepare,damage,review,reward};
 })();
 
 </script>
@@ -20760,6 +20842,7 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
     if(def.id==='lanternShadow')NIGHT_ART.arena(EN.BT.scene);
     const stats = GEAR.stats(S, retry);
     B = { def, friends:S.party.length, en: def.enemies.map(mkEnemy), max: stats.hp, attack: stats.attack, ink: stats.ink, big: 1, power: 0, shield: 0, block: 0, counter: 0, regen: 0, regenAmt: 0, cds: {}, used: new Set(), tgt: 0, turn: 0, evDone: {}, forceWin: false, xpMul: 1, support: '' };
+    if(!drill) BATTLE_PACE.prepare(B,S,retry);
     if(def.id==='lanternShadow')B.ink=10;
     if(drill?.id==='chain'){
       // 연습 전용 수치로 첫 공격 뒤에도 두 적 모두 살아 있도록 한다.
@@ -20787,6 +20870,7 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
     }
     while (true) {
       B.turn++;
+      B.lastReview=B.review; B.review='';
       if (B.turn > 1) B.ink = Math.min(10, B.ink + stats.regen);
       for (const k in B.cds) if (B.cds[k] > 0) B.cds[k]--;
       if (B.regen > 0 && B.turn > 1) { healHero(B.max * B.regenAmt); B.regen--; }
@@ -20828,7 +20912,8 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
       $('.bar>i', e.bar).style.width = (Math.max(0, e.hp) / e.max * 100) + '%';
       $('.sts', e.bar).innerHTML = (e.stun ? '<b>멈춤</b>' : '') + (e.burn ? '<b>화상</b>' : '') +
         (e.weak ? '<b>약화</b>' : '') + (e.charging ? '<b>힘 모으는 중!</b>' : '') +
-        (e.veilKey && !e.veilOff ? '<b>장막</b>' : '');
+        (e.veilKey && !e.veilOff ? '<b>장막</b>' : '') +
+        (e.guardFloor && B.turn<=1 && e.hp>e.guardFloor ? '<b>첫 턴 방패 · 깨면 멈춤</b>' : '');
       const mark=WORD_LINKS.current(e,B.turn);
       if(mark){
         const badge=document.createElement('b');
@@ -20906,15 +20991,16 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
       if (!reduced) button.animate([{transform:'scale(.84)',filter:'brightness(1.8)'},{transform:'none',filter:'none'}],360);
     }});
   });
-  function turnPlan(list) {
+  function turnPlan(list,usable) {
     const plan=$('#turnPlan');
     const found=WORDS.known(S);
     const quick=found.includes(S.pinnedSpell)?S.pinnedSpell:found[0];
     const offer=WORD_LINKS.suggest(B,S);
     const first=drill?.id==='chain' && B.turn===1 && !B.support;
+    const review=offer?'':BATTLE_PACE.review(B,list,usable);
     const hint=S.night&&!B.support&&B.turn===1?'一心으로 약하게 · 友人으로 회복':offer ? (offer.blocked ? offer.blocked + (B.ink<WORDS.words[offer.key].cost?' · 一로 충전':'') :
       offer.rule.tag+' '+offer.left+'턴 · '+offer.rule.name+' ×'+offer.rule.factor) :
-      first?'水力 다음에 雷光을 써 봐요':B.support ? B.support+' 완료 · 공격을 골라요' :
+      first?'水力 다음에 雷光을 써 봐요':review?'‘'+hunEum(review)+'’ 공격 · 먹물 +1':B.support ? B.support+' 완료 · 공격을 골라요' :
       (list.some(c=>!SPELLS.attack(c)) ? '보조 1회 → 공격 1회' : '공격할 글자를 눌러요');
     let action='<button id="endTurn">턴 마치기</button>';
     if (!B.support) {
@@ -20952,7 +21038,7 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
     };
     if (t?.veilKey && !t.veilOff && S.learned.includes(t.veilKey) && !list.includes(t.veilKey)) list.push(t.veilKey);
     if (!list.some(c => usable(c) && D.HANJA[c].k === 'atk') && !list.includes('一')) list.unshift('一');
-    turnPlan(list);
+    turnPlan(list,usable);
     $('#cards').classList.toggle('fullDeck',list.length>=9);
     $('#cards').innerHTML = SPELLS.shelves(list, c => {
       const h = D.HANJA[c], cd = B.cds[c] || 0, col = h.el ? D.EL_COL[h.el] : KIND_COL[h.k] || '#6b4426';
@@ -20972,7 +21058,10 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
   }
   function hurtEnemy(e, dmg, label) {
     const pend = (B.def.events || []).some((ev, k) => !B.evDone[k]) && e.boss;
-    e.hp = Math.max(pend ? 1 : 0, e.hp - dmg);
+    const {dealt,broke}=BATTLE_PACE.damage(e,B.turn,dmg,pend);
+    if(!dealt)return;
+    dmg=dealt;
+    if(broke)label='방패 파괴! 한 턴 멈춤';
     const c = pos(e.obj, 0.55); floatText(c.x + rnd(-20, 20), c.y, '-' + dmg, label === 'crit' ? 'crit' : '');
     if (label && label !== 'crit') floatText(c.x, c.y - 50, label, 'lbl');
     M.setMood(e.obj, 'hurt'); BATTLE_ART.react(e.obj);
@@ -21077,6 +21166,9 @@ ${spellInfo(opt.preview)}<div class="padw" style="width:${size + 8}px;height:${s
       case 'reset': B.cds = {}; AU.play('buff'); FX.ring(hc.x, hc.y, '#c9b8ff', 60); bmsg('해 년(年)! 쉬던 주문을 모두 다시 쓸 수 있어!'); break;
       case 'banish': { const t = target(); const c = pos(t.obj, 0.55); await glyphFly(ch, r.from, c); if (!t.boss && t.hp / t.max <= 0.45) { AU.play('wind'); FX.wind([c.x], c.y); floatText(c.x, c.y - 40, '밖으로!', 'crit'); t.gone = true; t.hp = 0; EN.act.ko(t.obj); bmsg(`바깥 외(外)! ${jo(t.name, '이')} 전투 밖으로 쫓겨났다!`); } else { spellFx(ch, null, c.x, c.y); hurtEnemy(t, Math.round(h.pow * mult * B.attack), t.boss ? '큰 적은 못 쫓아내!' : '아직 기운이 남았다!'); } break; }
       case 'ult': await ultimate(r, mult); break;
+    }
+    if (attack && BATTLE_PACE.reward(B,ch)) {
+      floatText(hc.x,hc.y-38,B.review+' '+hunEum(B.review)+' · 먹물 +1','heal');
     }
     if (usedBig) B.big = 1;
     updateUI(); await wait(600);
@@ -21365,7 +21457,7 @@ ${window.claude && window.claude.use ? `<div class="field"><span>대화</span><d
   $('#hBook').onclick = () => { AU.play('click'); openBook(); };
   $('#hBag').onclick = () => { AU.play('click'); window.LIFE && window.LIFE.openBag(); };
   $('#hRide').onclick = () => { window.LIFE && window.LIFE.cycleRide(); };
-  window.GAME_API = { startNight, get S() { return S; }, get depth() { return depth; }, PK, E, EN, AU, FX, nextLevel:need, run, say, modal, closeModal, ask, banner, save, wait, fade, enterArea, refreshArea, updateHud, updateQuest, notify, openBook, nameOf, floatText, practice: (ch) => practice(ch, { noBook: true }), fmt };
+  window.GAME_API = { interact, startNight, get S() { return S; }, get depth() { return depth; }, PK, E, EN, AU, FX, nextLevel:need, run, say, modal, closeModal, ask, banner, save, wait, fade, enterArea, refreshArea, updateHud, updateQuest, notify, openBook, nameOf, floatText, practice: (ch) => practice(ch, { noBook: true }), fmt };
   $('#hPeople').onclick = () => { AU.play('click'); openPeople(); };
   $('#hQuest').onclick = () => { AU.play('click'); openQuests(); };
   $('#hMap').onclick = () => { AU.play('click'); openMap(); };
