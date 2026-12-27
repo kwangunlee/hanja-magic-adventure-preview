@@ -1717,6 +1717,11 @@ body:has(.mfScene) #rotate{display:none}
 body:has(.saveCopy,.players .transfer) #rotate{display:none}
 @media(max-width:540px){.players:has(.transfer) h2,.saveCopy h2{font-size:21px;margin-right:54px}.saveCopy .copyTabs button{padding-inline:9px}}
 @media(max-height:440px){.saveCopy{padding:12px 16px}.saveCopy p{margin:7px 0}.saveCopy small{font-size:13px}}
+
+.kitDiff{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.kitDiff button{font:inherit;min-height:40px;border:2px solid #bc935c;background:#fff6de;border-radius:13px;color:#573318;padding:4px 11px;cursor:pointer}
+.kitDiff button[aria-pressed=true]{background:#105954;color:#fff8d1;border-color:#08413f}
+.kitDiff button[aria-pressed=true]::before{content:'✓ '}
 </style>
 <script>
 (() => {
@@ -7618,6 +7623,19 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
 
   // 기울어진 길은 지면, 카메라, 터치 광선에 모두 같은 식을 쓴다.
   const groundY=z=>-(E.area?.slope||0)*z;
+  // 탐험용 동료의 작은 구체만 가볍게 그린다. 원본과 전투·얼굴 그림용 모델에는 손대지 않는다.
+  function follower(id) {
+    const model=M.build(id);
+    if(id==='butdol')return model;
+    model.traverse(part=>{
+      const p=part.geometry?.parameters;
+      if(!part.isMesh || part.geometry.type!=='SphereGeometry' || p.widthSegments!==28 ||
+         p.heightSegments!==20 || p.phiLength!==Math.PI*2 || p.thetaLength!==Math.PI)return;
+      const n=p.radius<.12?12:18;
+      part.geometry=M.geo('trail-sphere-'+p.radius,()=>new T.SphereGeometry(p.radius,n,n*2/3));
+    });
+    return model;
+  }
   function loadArea(area, S, spawnKey) {
     E.sneak=false;
     mode = 'explore'; E.area = area; E.S = S; E.decorMats = []; E.sunOff = [16, 30, 12]; E.ents = []; E.cols = []; E.boxes = []; E.water = []; E.bridges = []; E.polys = []; E.decor = []; E.obbGrid = {}; E.tall = []; E.tick = []; E.trail = []; E.target = null; E.focus = null; E.shrink = false;
@@ -7725,7 +7743,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     const sp = (area.spawns || {})[spawnKey || 'start'] || area.spawns?.start || [0, 0];
     E.hero.position.set(sp[0], groundY(sp[1]), sp[1]); E.hero.rotation.y = sp[2] ?? 0;
     E.party = [];
-    ['butdol', ...(S.party || [])].forEach((id, i) => { const m = M.build(id); m.position.set(sp[0] - 1 - i * 0.8, 0, sp[1] + 1 + i * 0.3); if (id === 'bau') m.scale.multiplyScalar(0.8); s.add(m); E.party.push(m); });
+    ['butdol', ...(S.party || [])].forEach((id, i) => { const m = follower(id); m.position.set(sp[0] - 1 - i * 0.8, 0, sp[1] + 1 + i * 0.3); if (id === 'bau') m.scale.multiplyScalar(0.8); s.add(m); E.party.push(m); });
 
     // 상호작용하는 것들
     const flags = S.flags || {};
@@ -7826,10 +7844,7 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
     }
     return closest;
   }
-  function updateExplore(dt, t) {
-    const h = E.hero; if (!h) return;
-    if (E.onTick) { try { E.onTick(dt, t); } catch (e) { console.warn(e); } }
-    for (const f of E.ticks) { try { f(dt, t); } catch (e) { console.warn(e); } }
+  function moveParty(h,dt,t) {
     let mx = 0, mz = 0, steering=null;
     const stick=!E.frozen && E.stick;
     if (stick) {
@@ -7931,6 +7946,19 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
       const watch=attend(m,neighbor||h,dt,mv?0:.83);
       M.tick(m,t,mv&&fsp>.3,{dt,speed:fsp/E.speed,turn:ft,...watch});
     });
+  }
+  function updateExplore(dt, t, motionTime=dt) {
+    const h = E.hero; if (!h) return;
+    if (E.onTick) { try { E.onTick(dt, t); } catch (e) { console.warn(e); } }
+    for (const f of E.ticks) { try { f(dt, t); } catch (e) { console.warn(e); } }
+    // 느린 기기에서도 달린 실시간만큼 이동한다. 충돌과 꺾기는 50ms 이하로 나눈다.
+    // 동물·시계·퀘스트·장면 이벤트는 한 프레임에 한 번만 처리한다.
+    const steps=Math.max(1,Math.ceil(motionTime/.05));
+    for(let i=0;i<steps;i++){
+      moveParty(h,motionTime/steps,t);
+      if(E.frozen || h!==E.hero || mode!=='explore')break;
+    }
+    if(h!==E.hero || mode!=='explore')return;
     // 적은 돌아다니다가 가까우면 쫓아온다
     for (const en of E.ents) {
       if (en.kind === 'foe') {
@@ -8398,9 +8426,12 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
   function loop(now) {
     // 작업대가 열려 있으면 본편의 이동, 시계, 3D 그리기를 모두 멈춘다.
     if (window.BAKERY?.active) { last = now; requestAnimationFrame(loop); return; }
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
+    const elapsed = Math.max(0,(now-last)/1000);
+    const dt = Math.min(.05,elapsed); last=now; clock+=dt;
+    // 다른 앱에서 돌아오거나 긴 로딩이 끝났을 때 밀린 거리를 한꺼번에 이동하지 않는다.
+    const motionTime = document.hidden ? 0 : elapsed>.25 ? dt : Math.min(.125,elapsed);
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; tw.t += dt; const k = Math.min(1, tw.t / tw.dur); tw.fn(tw.ease(k)); if (k >= 1) { tweens.splice(i, 1); tw.res(); } }
-    if (mode === 'explore') updateExplore(dt, clock);
+    if (mode === 'explore') updateExplore(dt, clock, motionTime);
     else if (mode === 'battle') updateBattle(dt, clock);
     else if (mode === 'title') updateTitle(dt, clock);
     const sk = scene && scene.userData.sky; if (sk && sk.userData.clouds) sk.userData.clouds.rotation.y += dt * 0.006;
@@ -9044,9 +9075,11 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
       ['기운',Math.round(s.energy)+' / 100'],['다음 전투 먹물',stats.ink+' / 10'],
       ['배운 한자',s.learned.length+' / '+DATA.ORDER.length],['복주머니',Object.keys(k.found).length+'개']
     ];
-    const diff={easy:'쉬움',normal:'보통',hard:'어려움'}[s.diff];
+    const levels={easy:'쉬움',normal:'보통',hard:'어려움'};
     return '<dl class="kitStats">'+rows.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+
-      `</dl><p class="kitHint">${diff} · 기본 먹물 ${stats.baseInk}칸, 다음 턴마다 +${stats.regen}.<br>먹물이 모자라면 一을 써서 1칸을 채워요.</p>`;
+      `</dl><div class="kitDiff" role="group" aria-label="난이도">난이도 ${Object.entries(levels).map(([k,name])=>
+        `<button type="button" data-level="${k}" aria-pressed="${s.diff===k}">${name}</button>`).join('')}</div>
+      <p class="kitHint">${s.diff==='easy'?'따라 쓰기 · 힌트 많이':s.diff==='hard'?'안 보고 쓰기':'따라 쓰기'} · 기본 먹물 ${stats.baseInk}칸, 다음 턴마다 +${stats.regen}.<br>먹물이 모자라면 一을 써서 1칸을 채워요.</p>`;
   }
   function open(tab='status', b=null, afterUse=null) {
     const g=game(), s=window.LIFE.ensure(), e=g.E;
@@ -9099,6 +9132,14 @@ window.SOFT_TOYS=[{"pillow":[[0.0,-1.0,0.0,0.28243,-0.98422,0.0,0.27451,-0.98422
       g.AU.play('click');
       if(btn.hasAttribute('data-close')) return close();
       if(d.tab) {tab=d.tab; draw();return;}
+      if(!b && d.level && ['easy','normal','hard'].includes(d.level)){
+        if(s.diff===d.level)return;
+        s.diff=d.level;
+        g.save();
+        draw(document.getElementById('saveWarning').hidden ? s.name+' · '+btn.textContent+' 적용' : '저장 공간을 확인해 주세요.');
+        find('[data-level="'+s.diff+'"]').focus({preventScroll:true});
+        return;
+      }
       if(d.equip && kit.equip(s,d.equip)){
         g.save();draw(kit.brushes[d.equip].name+' 장착 · '+kit.brushes[d.equip].text);
         find('nav [data-tab="weapons"]').focus({preventScroll:true});
