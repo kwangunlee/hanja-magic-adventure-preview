@@ -2565,6 +2565,22 @@ body:has(.plushQuiz) #rotate{display:none}
  .sjKid .skBody{padding-block:4px 8px}
  .sjKid .skRow .skTile{padding-block:5px}
 }
+
+/* 수상 무대에서 대결을 시작하기 전의 대화 */
+#ov.sjWing .sjDuel{
+ color:#fff2d9;word-break:keep-all;background:radial-gradient(ellipse at 12% 0,#23465a,transparent 64%),linear-gradient(130deg,#122139f7,#111a32f7);
+ border:1px solid #d3aa64;box-shadow:inset 0 0 0 4px #132033,inset 0 0 0 5px #b98d534a,0 8px 18px #0a142957;border-radius:13px
+}
+.sjDuel h2{color:#ffda8a}
+.sjDuel p{text-wrap:balance}
+.sjDuel .sjTop{color:#a4ddd6}
+.sjDuel .sjLine{background:#0b162c91;border-left:3px solid #75d5d1;color:#c6ffef}
+.sjDuel .sjTop button,.sjDuel footer [data-sj=close]{background:#102034;color:#f5dfb6;border-color:#b09263}
+.sjDuel [data-sj=fight]{background:linear-gradient(#ffe8a8,#eeb965);color:#242035;border-color:#fcd796;box-shadow:0 3px #925323}
+@media(orientation:landscape) and (max-height:360px){
+ #ov.sjWing .sjDuel p{margin:4px auto;line-height:1.29}
+ #ov.sjWing .sjDuel h2{margin-bottom:9px}
+}
 </style>
 <script>
 (() => {
@@ -21223,6 +21239,15 @@ ${g.nameOf(id)}의 다음 대사:`;
         ball(q,gold,x*4.98,1+y*4.79,-.93,.13);
         box(q,gold,x*2.42,1+y*2.3,-.65,.065,4.8,.066,-a);
       }
+      // 무대 마루에 별무늬 상감과 띠를 두른다.
+      for(const [r,y,c] of [[4.455,.582,wood],[4.39,.594,gold],[4.31,.606,'#183e56'],[4.06,.618,gold],[4,.63,'#25546a']]){
+        disc(q,c,0,y,0,r,.018).scale.z=.69;
+      }
+      for(let j=0;j<24;j++){
+        const a=j*Math.PI/12,leaf=group(q,3.21*Math.sin(a),.65,2.154*Math.cos(a));
+        leaf.rotation.y=a;
+        box(leaf,j%2?sand:gold,0,0,0,.118,.019,.118).rotation.y=.785;
+      }
       ring(q,red,0,1.12,-.32,2.33,Math.PI);
       ring(q,gold,0,1.12,-.32,2.15,Math.PI);
     });
@@ -21242,20 +21267,115 @@ ${g.nameOf(id)}의 다음 대사:`;
       }
     });
   }
+  // 먹구름 단장. 네 겹의 운문과 갓은 한 묶음, 두 갓끈과 중앙 옥은 따로 움직인다.
   function cloud(){
-    const m=M.B.thundercloud(),p=m.userData.body;
-    batch(p,'sj-cloud-hat',q=>{
-      disc(q,ink,0,1.64,-.04,.93,.058);
-      disc(q,ink,0,1.9,-.04,.34,.48,.46);
-      disc(q,gold,0,1.74,-.04,.467,.12);
-      for(const d of [-1,1]){
-        box(q,red,.73*d,1.29,.1,.048,.68,.04);
-        for(let i=0;i<3;i++)ball(q,i===1?gold:red,.73*d,.95+i*.13,.11,.073);
+    const m=M.rig({h:1.9,float:true}),u=m.userData,p=u.body,knots=[];
+    const dark='#101833',brass='#e69b3c',rim='#ffdc83',jade='#41d8c1';
+    const hd={x:0,y:1.04,z:.115,r:.506};
+    batch(p,'sj-cloud-lord',q=>{
+      ball(q,'#243455',0,1.06,0,.79,.48,.45);
+      for(const k of [-1,1]){
+        ball(q,'#323766',k*.57,.95,-.06,.45,.374,.43,k*.25);
+        ball(q,'#5864a1',k*.49,1.3,.01,.361,.31,.32);
+        ball(q,'#4c6191',k*.77,1.13,.038,.3,.252,.296);
+        ball(q,'#22264d',k*.37,.787,.114,.349,.275,.319);
+        ball(q,'#374779',k*.605,.993,.246,.293,.276,.253);
+        // 구름 양끝에서 안으로 말려 드는 금실
+        const curl=[[1.11,1.23,.025],[.997,.958,.175],[.806,.821,.357],[.608,.835,.45],
+          [.506,.994,.5],[.584,1.111,.49],[.737,1.077,.47],[.712,.987,.497],[.649,1.003,.508]];
+        put(q,M.TUBE('sj-curl-'+k,curl.map(([x,y,z])=>[x*k,y,z]),.024,brass));
+        ball(q,rim,.649*k,1.003,.508,.033);
+        ball(q,'#658bba',k*.895,1.258,-.111,.27,.104,.156,k*.65);
       }
+      ball(q,'#252e59',0,hd.y,hd.z,hd.r);
+      // 갓의 안쪽을 붉게 칠하고 챙 끝과 띠에 가는 금테를 두른다.
+      put(q,M.LATHE('sj-gat',[[0,0],[.54,.018],[.89,.059],[1.08,.107],[1.082,.138],[.92,.123],[.53,.088],
+        [.457,.095],[.359,.538],[.335,.565],[0,.566]],dark),[0,1.506,-.04]);
+      disc(q,'#8e3028',0,1.544,-.04,.804,.021,.534);
+      put(q,new T.Mesh(geo('sj-gat-rim',()=>new T.TorusGeometry(1.077,.017,6,56)),mat(rim)),[0,1.627,-.04],1,[Math.PI/2,0,0]);
+      disc(q,'#a82d31',0,1.698,-.04,.431,.158,.47);
+      for(const y of [1.631,1.778,2.046])disc(q,rim,0,y,-.04,y>2?.366:y>1.7?.437:.469,.024);
+      for(const [r,y,h,c] of [[.14,2.083,.038,brass],[.093,2.122,.056,rim]])disc(q,c,0,y,-.04,r,h);
+      ball(q,jade,0,2.191,-.04,.085,.099,.085);
+      for(let i=0;i<16;i++){
+        const a=Math.PI*i/8;
+        ball(q,brass,.45*Math.sin(a),1.712,.45*Math.cos(a)-.04,.034,.034,.034);
+      }
+      box(q,brass,0,1.749,.428,.258,.258,.047,Math.PI/4);
+      box(q,dark,0,1.749,.456,.205,.205,.027,Math.PI/4);
+      for(const k of [-1,1]){
+        ball(q,'#be3141',k*.153,.624,.41,.175,.061,.086,k*.31);
+        ball(q,rim,k*.168,.605,.46,.156,.023,.047,k*.31);
+      }
+      ball(q,brass,0,.563,.423,.103);
+      ball(q,jade,0,.563,.48,.071);
     });
+    const gem=put(p,BOX(.134,.134,.05,jade,M.GLOW('#10aeb9',.75)),[0,1.749,.484],1,[0,0,Math.PI/4]);
+    for(const k of [-1,1]){
+      const tie=group(p,k*.91,1.612,.374);knots.push(tie);
+      batch(tie,'sj-gat-tie',q=>{
+        disc(q,'#ba4329',0,-.292,0,.019,.59);
+        for(let j=0;j<5;j++)ball(q,[rim,red,jade,red,rim][j],0,-.085-.092*j,0,j===2?.069:.05);
+        ball(q,brass,0,-.55,0,.085);
+        disc(q,'#bf2937',0,-.722,0,.043,.298,.09);
+        disc(q,rim,0,-.625,0,.055,.041);
+        for(const d of [-1,1])box(q,'#ff8455',d*.035,-.765,.056,.013,.209,.014,d*.13);
+      });
+    }
+    u.jade=gem;
+    u.face=M.face(p,hd,{sp:.173,er:.087,ey:.012,light:true,brow:rim,blush:false,mood:'angry'});
+    M.setMood(m,'angry');
+    u.animateArt=t=>{
+      const wave=reduce?0:Math.sin(2.24*t+u.phase),strike=reduce?0:u.strike||0;
+      // 전투에서 옆 구름에 표정이 가리지 않도록 시선을 관객 쪽으로 돌린다.
+      if(u.id==='sjCloud'){
+        p.rotation.y+=.38-.18*strike;
+        // 공통 몬스터의 보라색 구슬 대신 날씨별 광륜을 쓴다.
+        if(u.vfx&&!u.sjRim){u.vfx.motes.forEach(o=>o.visible=false);u.sjRim=true}
+      }
+      knots.forEach((tie,i)=>{
+        tie.rotation.z=(i?1:-1)*(.24+strike*.35)+wave*.11;
+        tie.rotation.x=.12*wave-.44*strike;
+      });
+      gem.scale.setScalar(1+.065*wave+.21*strike);
+    };
     return m;
   }
-  M.B.sjCloud=cloud;
+  M.B.sjCloud=()=>{
+    const m=cloud();
+    m.scale.setScalar(.9);
+    return m;
+  };
+  function page(p,i){
+    const root=group(p);
+    batch(root,'sj-stamp-'+i,q=>{
+      const color=['#af4143','#116459','#214e8b'][i];
+      box(q,color,0,0,0,.74,.93,.065);
+      box(q,sand,0,0,.035,.642,.794,.027);
+      for(const k of [-1,1]){
+        const roller=disc(q,gold,0,k*.458,0,.043,.798);
+        roller.rotation.z=Math.PI/2;
+      }
+      if(i===0){
+        for(const k of [-1,1]){
+          ball(q,red,.091*k,.18,.067,.061,.155,.036,-.21*k);
+          ball(q,'#f89b71',.091*k,.18,.077,.028,.098,.046,-.21*k);
+        }
+        ball(q,red,0,-.024,.059,.206,.16,.089);
+      }else if(i===1){
+        ball(q,teal,0,-.014,.058,.246,.157,.092);
+        for(const k of [-1,1])ball(q,teal,.114*k,.104,.072,.098);
+      }else{
+        box(q,ink,0,.074,.069,.034,.44,.034);
+        for(let j=0;j<8;j++)box(q,red,-.034-j*.011,.25-j*.036,.079,.044+j*.022,.041,.025);
+        box(q,color,0,-.112,.081,.392,.096,.052);
+        for(const k of [-1,1])box(q,color,k*.211,-.074,.081,.132,.096,.052,k*.624);
+      }
+      if(i!==2)for(const k of [-1,1])ball(q,sand,k*.095,i?.096:-.01,.154,.028);
+      box(q,color,0,-.282,.06,.367,.028,.026);
+    });
+    return root;
+  }
   function stall(scene,x,z,nuts){
     const p=group(scene,x,0,z),color=nuts?red:teal;
     p.userData.tall=2.72;p.userData.boxView=[2.95,1.4];ENGINE.E.tall.push(p);
@@ -21390,7 +21510,68 @@ ${g.nameOf(id)}의 다음 대사:`;
     curtain=new T.CanvasTexture(paper);curtain.encoding=T.sRGBEncoding;
     return curtain;
   }
+  // 먹빛 옻칠 마루. 나뭇결, 반사광, 나전 무늬를 한 장에 구워 재대결에도 쓴다.
+  let deck;
+  function moonDeck(){
+    if(deck)return deck;
+    const cv=document.createElement('canvas');cv.width=1536;cv.height=896;
+    const c=cv.getContext('2d'),rnd=WORLD.rng(383),tau=Math.PI*2;
+    const pool=(x,y,r,a,b)=>{
+      const fill=c.createRadialGradient(x,y,0,x,y,r);
+      fill.addColorStop(0,a);fill.addColorStop(1,b);c.fillStyle=fill;
+      c.fillRect(x-r,y-r,r*2,r*2);
+    };
+    c.fillStyle='#142138';c.fillRect(0,0,1536,896);
+    for(let j=0;j<32;j++){
+      const y=j*28;
+      c.fillStyle=['#21314a','#223550','#283953','#20324b'][Math.floor(rnd()*4)];
+      c.fillRect(0,y,1536,27);
+      for(let n=0;n<50;n++){
+        c.fillStyle=rnd()<.5?'#081c3235':'#6eb5c521';
+        c.fillRect(rnd()*1536,y+rnd()*27,10+rnd()*123,.4+rnd()*.67);
+      }
+    }
+    pool(750,229,520,'#7cbdb4aa','#20566300');
+    for(let i=-5;i<=5;i++){
+      const x=768+i*123;
+      pool(x,252,68,'#ffae5669','#ff903300');
+      for(let j=0;j<24;j++){
+        const y=rnd()*104;
+        c.fillStyle='rgba(255,189,95,'+(.32*(1-y/104))+')';
+        c.fillRect(x+rnd()*33-24,230+y,rnd()*22+4,.6+rnd()*2.6);
+      }
+    }
+    for(const x of [625,905])pool(x,444,148,'#52c8ce59','#50808600');
+    c.translate(768,448);c.scale(1,.785);
+    const line=(r,w,col)=>{
+      c.beginPath();c.arc(0,0,r,0,tau);c.strokeStyle=col;c.lineWidth=w;c.stroke();
+    };
+    line(299,24,'#101f39bb');
+    for(const r of [55,61,272,285,312,316])line(r,r===285?3:1.4,r===285?'#dba359':'#ffd58e');
+    for(let i=0;i<64;i++){
+      c.rotate(tau/64);
+      c.fillStyle=i%2?'#78c7b8':'#ffcd78';
+      c.beginPath();c.moveTo(-8,298);c.lineTo(0,292);c.lineTo(8,298);c.lineTo(0,304);c.closePath();c.fill();
+      if(i%4)continue;
+      c.beginPath();c.moveTo(0,64);c.bezierCurveTo(-46,120,-42,188,0,250);
+      c.bezierCurveTo(42,188,46,120,0,64);
+      c.fillStyle=i%8?'#10243e60':'#57aead44';c.fill();
+      c.lineWidth=1.1;c.strokeStyle='#b7fbdb93';c.stroke();
+      c.beginPath();c.moveTo(0,77);c.quadraticCurveTo(-38,145,0,213);
+      c.quadraticCurveTo(38,145,0,77);c.fillStyle='#14264350';c.fill();
+      c.beginPath();c.arc(0,259,3,0,tau);c.fillStyle='#fcd585';c.fill();
+    }
+    c.beginPath();c.arc(0,0,53,0,tau);c.fillStyle='#122c42';c.fill();
+    c.fillStyle='#ffe4a7';c.font='bold 73px "Noto Serif KR",serif';
+    c.textAlign='center';c.textBaseline='middle';c.fillText('字',0,0);
+    deck=new T.CanvasTexture(cv);deck.encoding=T.sRGBEncoding;deck.anisotropy=4;
+    return deck;
+  }
   function theater(scene){
+    const floor=new T.Mesh(geo('sj-theater-floor',()=>new T.PlaneGeometry(30,17.5)),
+      new T.MeshBasicMaterial({map:moonDeck(),toneMapped:false}));
+    floor.rotation.x=-Math.PI/2;floor.position.y=.03;scene.add(floor);
+
     const back=new T.Mesh(geo('sj-curtain',()=>new T.PlaneGeometry(1,1)),
       new T.MeshBasicMaterial({map:lakeAtDusk(),fog:false,toneMapped:false}));
     back.position.z=-5.8;scene.add(back);
@@ -21412,15 +21593,26 @@ ${g.nameOf(id)}의 다음 대사:`;
     const guests=[puppet(scene,false),puppet(scene,true)];
     guests.forEach((v,i)=>{v.scale.setScalar(.71);v.position.set(i?6.4:-6.5,.05,-3.7);v.rotation.y=i?-.56:.56});
     const light=[];
+    const lantern=M.geo('sj-lamp-glass',()=>new T.SphereGeometry(.31,16,10));
     for(const k of [-1,1]){
       const b=group(scene,k*7.44,0,-3.51);
       batch(b,'sj-moonLamp',q=>{
-        disc(q,ink,0,1.5,0,.077,3.04);
-        disc(q,gold,0,2.06,0,.41,.125);
-        disc(q,red,0,2.62,0,.44,1.04);
-        disc(q,gold,0,3.19,0,.48,.128);
-        for(let i=-2;i<=2;i++)disc(q,'#ffad57',0,2.63+.179*i,0,.448,.042);
+        disc(q,ink,0,1.5,0,.068,3.04);
+        disc(q,gold,0,1.81,0,.114,.126);
+        for(const y of [2.06,3.15]){
+          disc(q,ink,0,y,0,.292,.132);
+          disc(q,gold,0,y+.012,0,.301,.038);
+        }
+        ball(q,'#e04e30',0,2.61,0,.438,.607,.438);
+        for(let i=-3;i<=3;i++){
+          const y=i*.137;
+          disc(q,'#ffba63',0,2.61+y,0,.448*Math.sqrt(1-(y/.607)**2),.024);
+        }
+        disc(q,ink,0,3.253,0,.088,.146,.373);
+        ball(q,gold,0,3.364,0,.084);
       });
+      const glass=put(b,new T.Mesh(lantern,mat('#ffbc5b',M.GLOW('#ff8a29',.66))),[0,2.6,.182],[.93,1.38,.86]);
+      glass.castShadow=false;
       for(let j=0;j<8;j++){
         const spark=ball(scene,'#ffe6a4',k*(.75+.83*j),.6,-4.47,.033);
         light.push(spark);
@@ -21432,7 +21624,7 @@ ${g.nameOf(id)}의 다음 대사:`;
     };
     return back;
   }
-  window.LAKE_ART={theater,festival,puppet,stall,bus,text,group,grove,well,hall,skyline,cloud,reduce};
+  window.LAKE_ART={theater,page,festival,puppet,stall,bus,text,group,grove,well,hall,skyline,cloud,reduce};
 })();
 
 </script>
@@ -21454,6 +21646,23 @@ ${g.nameOf(id)}의 다음 대사:`;
   };
   const hoop=(p,c,r,thick,a=1,span=1)=>jewel(p,
     M.geo('sj-wheel-'+[r,thick,span].join('-'),()=>new T.TorusGeometry(r,thick,5,64,tau*span)),c,a);
+  // 색마다 한 번만 만드는 빛 번짐. 바닥/갓의 반사광과 타격의 중심광을 공유한다.
+  let gleam;
+  const glowMats=new Map();
+  function glint(p,col,x,y,z,w,h,opacity){
+    if(!gleam){
+      const cv=document.createElement('canvas');cv.width=cv.height=96;
+      const ctx=cv.getContext('2d'),g=ctx.createRadialGradient(48,48,0,48,48,48);
+      for(const [f,v] of [[0,1],[.19,.69],[.46,.26],[1,0]])g.addColorStop(f,'rgba(255,255,255,'+v+')');
+      ctx.fillStyle=g;ctx.fillRect(0,0,96,96);gleam=new T.CanvasTexture(cv);
+    }
+    const key=col+':'+opacity;
+    if(!glowMats.has(key))glowMats.set(key,new T.SpriteMaterial({
+      map:gleam,color:col,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity,toneMapped:false
+    }));
+    const o=new T.Sprite(glowMats.get(key));
+    o.scale.set(w,h,1);o.position.set(x,y,z);o.renderOrder=3;p.add(o);return o;
+  }
   function aura(e){
     const scene=ENGINE.BT.scene;
     const root=LAKE_ART.group(scene),seal=LAKE_ART.group(root),crown=LAKE_ART.group(root);
@@ -21476,6 +21685,7 @@ ${g.nameOf(id)}의 다음 대사:`;
       m.scale.set(.044,.12,.05);m.rotation.z=a+PI/2;
     }
     for(let i=0;i<9;i++)embers.push(jewel(root,crystal,honey,.85));
+    const back=LAKE_ART.group(root,0,1.68,-.64);
     const prior=scene.userData.sjAnimate;
     scene.userData.sjAnimate=t=>{
       prior?.(t);
@@ -21486,6 +21696,9 @@ ${g.nameOf(id)}의 다음 대사:`;
       crown.position.set(.11,1.77,-.77);
       crown.rotation.set(-.19,.04,t*(e.charging?.98:.21));
       crown.visible=!e.stun&&!e.dispelled;
+      back.scale.setScalar(e.charging?1.12+.06*Math.sin(t*4):.94);
+      back.visible=!e.stun;
+
       crown.scale.setScalar(e.charging?1.08+.036*Math.sin(t*5):.94);
       seal.rotation.z=-.28*t;
       embers.forEach((m,i)=>{
@@ -21496,6 +21709,10 @@ ${g.nameOf(id)}의 다음 대사:`;
       });
     };
     return col=>{
+      const gem=e.obj.userData.jade;
+      gem.material=light(col);
+      gem.clear();glint(gem,col,0,0,.035,.65,.65,.88);
+      back.clear();glint(back,col,0,0,0,5.4,4.7,.68);
       for(const o of arcs)o.material=light(col,.88);
       for(const o of embers)o.material=light(col,.85);
       rim.material=light(col);wash.material=light(col,.24);
@@ -21528,10 +21745,15 @@ ${g.nameOf(id)}의 다음 대사:`;
     if(quiet)return;
     const scene=ENGINE.BT.scene,p=LAKE_ART.group(scene,e.obj.position.x,1.41,e.obj.position.z);
     const ring=hoop(p,col,.77,.036,.85);
+    const flash=glint(p,col,0,.1,1.32,1,1,.85);
+    const echo=hoop(p,'#fff1ba',.81,.018,.76);
+    echo.rotation.set(.92,-.24,0);
     const parts=Array.from({length:16},(_,i)=>jewel(p,crystal,i%2?'#ffe6a8':col));
     ENGINE.tween(.48,k=>{
       const r=1.01+1.4*k;
+      flash.scale.set(4.8*(1-k),2.1*(1-k),1);
       ring.scale.setScalar(1+k*1.58);ring.visible=k<.54;
+      echo.scale.setScalar(.55+k*2.3);echo.visible=k<.78;
       parts.forEach((m,i)=>{
         const a=i*2.3999;
         m.position.set(r*Math.cos(a),.7*r*Math.sin(a)+1.9*k-2.1*k*k,Math.sin(3*a)*k*1.73);
@@ -21543,29 +21765,85 @@ ${g.nameOf(id)}의 다음 대사:`;
     e.sjGlow?.('#8effde');GAME_API.AU.play('buff');
     BATTLE_ART.rune(ENGINE.BT.party[0],'shield');
   }
-  // 물결은 낮게, 불씨는 포물선으로, 돌은 순서대로 솟고, 금빛 조각은 부채처럼 퍼진다.
+  // 너비가 변하는 물마루와 회오리 띠. 한 번 만든 곡면을 모든 턴에서 재사용한다.
+  function ribbon(key,point){
+    return M.geo('sj-ribbon-'+key,()=>{
+      const pos=[],ix=[];
+      for(let i=0;i<=56;i++){
+        for(const edge of [-1,1])pos.push(...point(i/56,edge));
+        const j=2*i;
+        if(i)ix.push(j-2,j-1,j,j,j-1,j+1);
+      }
+      const g=new T.BufferGeometry();
+      g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+      return g.setIndex(ix);
+    });
+  }
+  function breaker(parent){
+    const p=LAKE_ART.group(parent);
+    const crest=ribbon('swell',(t,edge)=>{
+      const a=-PI*.6+1.61*PI*t,r=.81-.49*t;
+      const x=Math.cos(a)*r,y=Math.sin(a)*r;
+      return edge===1?[x,y,0]:[x+1.62*(1-t)**2,y-2.24*t*(1-t),0];
+    });
+    const froth=ribbon('froth',(t,edge)=>{
+      const a=-PI*.6+1.61*PI*t,r=.81-.49*t+edge*.049*Math.sin(PI*t);
+      return [Math.cos(a)*r,Math.sin(a)*r,.018];
+    });
+    for(let i=0;i<5;i++){
+      const curl=LAKE_ART.group(p,.27*Math.cos(1.7*i),.58,.43*(i-2));
+      curl.scale.setScalar(.88+.18*Math.cos(i*2.6));
+      jewel(curl,crest,['#1246a1','#197ccc','#12bbec','#43dcfc','#48cfff'][i],.81);
+      jewel(curl,froth,'#efffff',.96);
+    }
+    return p;
+  }
+  function vortex(parent,c){
+    const p=LAKE_ART.group(parent);
+    const helix=ribbon('twister',(t,edge)=>{
+      const a=2.12*tau*t,r=.13+.83*t**1.4,w=edge*.128*Math.sin(t*PI);
+      return [r*Math.cos(a),.09+t*1.92+w,r*Math.sin(a)];
+    });
+    for(let i=0;i<6;i++){
+      const strip=jewel(p,helix,[c,'#fff3b4','#d2722a'][i%3],i%3===1?.97:.69);
+      strip.scale.set(.77+.07*i,.88+.03*i,.77+.07*i);
+      strip.rotation.y=i*2.4;
+    }
+    return p;
+  }
+  // 진행 방향은 시전자에서 주인공으로 고정하고 장면 연출만 교체한다.
   async function squall(e,hero,big){
     if(quiet)return BATTLE_ART.strike(e.obj,hero,big);
     const idx=e.forecast?.idx||0,c=e.forecast?.tint||'#52ddff';
     const from=e.obj.position.clone(),to=hero.position.clone();
     const scene=ENGINE.BT.scene,root=LAKE_ART.group(scene),rows=[];
     const stone=M.geo('sj-stone',()=>new T.DodecahedronGeometry(1,0));
+    const spark=M.geo('sj-spark',()=>new T.SphereGeometry(1,10,8));
     const N=big?15:10;
+    const wind=idx===2?vortex(root,c):null,sea=idx===0?breaker(root):null;
+    const wave=glint(root,c,0,0,0,1,1,.71);
+    const impact=glint(root,'#fff2b1',to.x,.92,to.z+.45,0,0,.9);
     for(let i=0;i<N;i++){
       const m=LAKE_ART.group(root),glow=i%3===0?'#fff1bc':c;
       if(idx===0){
-        const curl=hoop(m,glow,.53,.068,.88,.58);
-        curl.rotation.z=i*.073-.5;
-        const crest=jewel(m,crystal,'#d9fbff');
-        crest.position.x=.55;crest.scale.set(.15,.24,.087);
+        jewel(m,spark,i%2?'#e9ffff':'#75eafe',.92).scale.set(.055,.126,.051);
       }else if(idx===1){
-        jewel(m,crystal,i%2?'#ff4524':'#ff792c',.9).scale.set(.57,.217,.27);
-        const core=jewel(m,crystal,'#fff095');core.scale.set(.36,.135,.14);core.position.set(-.11,0,.14);
+        const flame=M.geo('sj-fire-rain',()=>{
+          const shape=new T.Shape();
+          shape.moveTo(-.2,0);shape.bezierCurveTo(-.17,.33,.4,.14,.83,.05);
+          shape.lineTo(.63,.002);shape.lineTo(1.2,-.13);
+          shape.bezierCurveTo(.42,-.057,.01,-.36,-.2,0);
+          return new T.ExtrudeGeometry(shape,{depth:.028,bevelEnabled:false,curveSegments:8});
+        });
+        jewel(m,flame,i%2?'#fc3d26':'#ff6b19',.91);
+        const hot=jewel(m,flame,'#ffb62b',.96);hot.renderOrder=5;hot.scale.set(.62,.73,.7);hot.position.set(-.064,-.018,.063);
+        const core=jewel(m,spark,'#fffad0',.96);core.renderOrder=6;core.position.set(-.04,0,.107);core.scale.set(.158,.088,.075);
+        glint(m,'#ff6a1b',.02,.01,.12,1.29,.84,.64).renderOrder=7;
       }else if(idx===2){
         const rock=new T.Mesh(stone,M.mat(i%2?'#87473b':'#cc733b'));
-        rock.scale.set(.35,.83,.38);m.add(rock);
-        const edge=hoop(m,glow,.44,.044);edge.rotation.x=PI/2;edge.position.y=-.29;
+        rock.scale.set(.13,.091,.12);m.add(rock);
       }else{
+        const edge=jewel(m,crystal,c,.52);edge.position.x=.48;edge.scale.set(1.02,.065,.04);
         jewel(m,crystal,glow).scale.set(.82,.114,.093);
         const hilt=jewel(m,crystal,'#fff9e3');hilt.position.x=.36;hilt.scale.set(.074,.29,.117);
       }
@@ -21575,19 +21853,35 @@ ${g.nameOf(id)}의 다음 대사:`;
     e.obj.userData.strike=0;
     await ENGINE.tween(big?.66:.53,k=>{
       e.obj.userData.strike=Math.sin(k*PI);
+      const travel=Math.min(1,k*1.09),pulse=h*Math.sin(travel*PI);
+      wave.position.lerpVectors(from,to,travel);
+      wave.position.y+=1.35-.48*travel+Math.sin(travel*PI)*[-.68,1.15,.08,0][idx];
+      wave.scale.set(pulse*3.4,pulse*2.36,1);
+      if(wind){
+        wind.position.lerpVectors(from,to,travel);wind.rotation.y=-12*k;wind.scale.setScalar(pulse);
+      }
+      if(sea){
+        sea.position.lerpVectors(from,to,travel);sea.position.y=.146;
+        sea.scale.set(pulse*1.32,pulse*1.21,pulse);
+      }
+      const burst=h*Math.sin(Math.max(0,k-.72)*PI/.28);
+      impact.scale.set(3.45*burst,2.56*burst,1);
       rows.forEach((m,i)=>{
         const a=i/(N-1),side=(i%3)-1;
-        if(idx===2){
-          const p=Math.max(0,Math.min(1,(k-a*.7)*3.34)),pop=Math.sin(PI*p);
-          m.position.lerpVectors(from,to,a);m.position.z+=side*.35;m.position.y=.06+.66*pop;
-          m.rotation.z=.25+.23*Math.sin(i);m.scale.setScalar(h*pop);
+        if(wind||sea){
+          const angle=13*k+i*2.4,r=(.31+.83*a)*pulse;
+          m.position.copy((wind||sea).position);
+          m.position.x+=r*Math.cos(angle);
+          m.position.z+=r*Math.sin(angle);
+          m.position.y+=pulse*(wind ? .26+1.56*a : 1.14+.41*Math.sin(angle));
+          m.rotation.set(0,angle,angle*.7);m.scale.setScalar(pulse);
           return;
         }
         const p=Math.max(0,Math.min(1,(k-a*.27)/.73)),lift=Math.sin(p*PI);
         m.position.lerpVectors(from,to,p);m.position.z+=side*lift*.61;
-        m.position.y+=1.55-.62*p+lift*(idx===0?-1+.39*side:idx===1?1.24+.61*side:(a-.5)*3.75);
-        m.rotation.z=idx===0?2.3*p:idx===1?1.1*(p-.5):.62*(a-.5)*(2*p-1);
-        m.scale.setScalar(h*Math.pow(lift,.44)*(idx===0?.67:.92));
+        m.position.y+=1.55-.62*p+lift*(idx===1?1.24+.61*side+.19*Math.sin(i*4):(a-.5)*3.75);
+        m.rotation.z=idx===1?1.1*(p-.5):.62*(a-.5)*(2*p-1);
+        m.scale.setScalar(h*Math.pow(lift,.44)*(idx===1 ? .73+.18*Math.sin(i*2) : .92));
       });
     });
     scene.remove(root);e.obj.userData.strike=0;
@@ -22656,22 +22950,21 @@ ${g.nameOf(id)}의 다음 대사:`;
   function concert(p){
     A.hall(p);
     const cloud=put(p,A.cloud(),[0,1.01,.79],1.36);
-    const pages=[];
-    for(let i=0;i<3;i++){
-      const a=group(p);
-      slab(a,gold,0,0,0,.687,.943,.068);
-      slab(a,silk,0,0,.032,.61,.875,.042);
-      for(let j=0;j<4;j++)slab(a,ink,0,.24-j*.12,.059,.391,.029,.015);
-      slab(a,red,.112,-.246,.071,.124,.126,.01);
-      pages.push(a);
-    }
+    const pages=[0,1,2].map(i=>A.page(p,i));
+    const shade=put(p,M.blobShadow(1.83),[0,.674,.84]);
     return (a,s,t,dt,state)=>{
-      cloud.position.y=1.11+.147*Math.sin(t*1.72);cloud.rotation.y=.22*Math.cos(t);
+      const f=GAME_API.S.flags;
+      M.setMood(cloud,f.sjWon?'happy':'sad');
+      cloud.userData.animateArt(t);
+      cloud.rotation.x=f.sjWon?0:.038+.053*Math.cos(t*1.65);
+      cloud.position.y=1.11+.115*Math.sin(t*1.72);cloud.rotation.y=.24+.162*Math.cos(t);
+      shade.material.opacity=.78-.1*Math.sin(t*1.72);
       pages.forEach((o,i)=>{
-        const b=i*tau/3+t*.51;
+        const b=i*1.32+t*1.45;
         o.visible=!!state.flags[i];
-        o.position.set(1.89*Math.cos(b),2.4+.61*Math.cos(2*b),.93+1.22*Math.sin(b));
-        o.rotation.z=Math.cos(b)*.31;
+        o.position.set(.38+1.27*(i-1),1.24+(i===1?0:.2)+.07*Math.sin(b),1.9-.1*Math.abs(i-1));
+        o.rotation.set(-.095,.26-.18*(i-1),-.135*(i-1)+.055*Math.sin(b));
+        o.scale.setScalar(.82);
       });
       return [[0,2.61,1],9.3,3.1,.14];
     };
@@ -25218,6 +25511,7 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
   ];
   const total=f=>clues.filter(([,key])=>f[key]).length;
   const label=id=>'sjGuest_'+id;
+  const wingHidden=f=>!f.sjSeatTrail||!!f.sjSeatWing;
   const line=text=>'<p class="sjLine">'+text+'</p>';
   const note=text=>'<p class="sjNote">'+text+'</p>';
   const progress=f=>'<div class="sjEvidence">'+clues.map(([,key,name,truth])=>
@@ -25245,7 +25539,12 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
   async function travel(id){
     const en=E.ents.find(e=>e.id===label(id));
     if(!en)return;
-    if(id==='wing'){E.target={x:en.x,z:en.z,ent:en,guide:true};return}
+    if(id==='wing'){
+      // 이동은 장면 갱신보다 먼저 실행된다. 방금 발견한 종이학을 바로 길 안내 대상으로 연다.
+      en.hidden=wingHidden(G().S.flags);
+      if(!en.hidden)E.target={x:en.x,z:en.z,ent:en,guide:true};
+      return;
+    }
     const [name,,where]=cast[id],g=G(),d=Math.hypot(E.hero.position.x-en.x,E.hero.position.z-en.z);
     const answer=await panel(where,line(name+' · '+cast[id][1])+'<p>이름표를 누르거나 가까이 가서 말을 걸어 봐.</p>',
       [['walk','걸어가기 · '+Math.ceil(d)+'m'],['bus','축제 버스'],['back','수첩으로']]);
@@ -25426,7 +25725,7 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
       for(const en of people){
         const d=Math.hypot(h.x-en.x,h.z-en.z);
         if(en.data.speaker==='wing'){
-          en.hidden=!(f.sjSeatTrail&&!f.sjSeatWing);wing.visible=!en.hidden&&d<18;
+          en.hidden=wingHidden(f);wing.visible=!en.hidden&&d<18;
           if(!A.reduce){wing.rotation.y=t*1.5;wing.position.y=.973+.116*Math.sin(t*2.9)}
         }
         en.tapLabel.visible=!en.hidden&&!E.camLook&&d<10.5;
@@ -25550,14 +25849,7 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
     const stump=A.group(scene,-9,.05,3),well=A.group(scene,9,.06,3),boat=A.group(scene,-5,0,-8.3);
     const rabbit=A.grove(stump),frog=A.well(well);SJ_PIER.hull(boat);
     const band=A.group(scene,0,0,-21.6);A.hall(band);
-    const papers=tales.map((_,i)=>{
-      const paper=A.group(band,2.25*(i-1),i===1?3.55:2.98,.1);
-      M.put(paper,M.BOX(.8,.98,.09,'#ffb043'),[0,0,0]);
-      M.put(paper,M.BOX(.69,.85,.1,'#fff2ba'),[0,0,.02]);
-      for(const y of [.19,.04,-.11])M.put(paper,M.BOX(.43,.046,.03,'#95422b'),[0,y,.086]);
-      M.put(paper,M.BOX(.117,.117,.03,'#cb4133'),[.17,-.28,.086]);
-      return paper;
-    });
+    const papers=tales.map((_,i)=>A.page(band,i));
     const boss=A.cloud();M.put(band,boss,[0,.62,.85],1.4);
     const wave=[];
     for(let i=0;i<14;i++){
@@ -25585,12 +25877,13 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
       if(A.reduce)t=1;
       papers.forEach((paper,i)=>{
         paper.visible=!!s.flags[tales[i].id];paper.rotation.z=.13*Math.sin(t*1.52+i);
-        paper.position.y=(i===1?3.74:3.13)+.12*Math.sin(t*1.72+i);
+        paper.position.set(2.25*(i-1),(i===1?4.67:3.13)+.12*Math.sin(t*1.72+i),.1);
       });
       rabbit(t);frog(t);
       boat.position.set(-6+1.7*Math.sin(t*.48),.06+.08*Math.sin(t*1.9),-8.72);
       boat.rotation.z=.06*Math.sin(t*1.5);boat.rotation.y=.14*Math.cos(t*.48);
       M.setMood(boss,s.flags.sjEncore||s.flags.sjSeatFinal?'happy':s.flags.sjWon?'normal':'sad');
+      boss.userData.animateArt(t);
       boss.position.y=.84+.14*Math.sin(t*1.65);boss.rotation.y=.28*Math.sin(t);
       wave.forEach((o,i)=>{o.position.y=.33+.058*Math.sin(t*2+i);o.rotation.z=.11*Math.sin(t+i)});
     };
@@ -25735,26 +26028,11 @@ window.SJ_MAP={"w":260,"d":224,"water":[[-70.9,121.0],[-63.1,116.2],[-60.2,116.6
       const next=destination(s);
       await stagePanel(s,'무대에 결말이 필요해!',`<p>세 이야기의 결말이 지워져 공연을 할 수 없어. 빈 페이지에 알맞은 결말을 찾아줘.</p><p class="sjNote">${next.place}의 결말이 아직 비어 있어.</p>`,[['guide',destination(s).place+'까지 걷기'],['ok','직접 갈게']]).then(v=>{if(v==='guide')guide(destination(s))});return;
     }
-    if(SJ_FIRST.on(s)&&!rematch){
-      const next=await SJ_FIRST.page('먹구름 단장의 비밀',`<div class="skLine">${SJ_FIRST.draw('구름')}“마지막 장을 읽으면 다들 집에 갈까 봐 숨겼어.”</div>`,[['help','같이 공연하자!'],['battle','마법으로 겨루기']]);
-      if(next==='close')return;
-      if(next==='help'){
-        for(const [i,t] of tales.entries()){
-          const a=SJ_FIRST.tale(t),other=SJ_FIRST.tale(tales[(i+1)%3]).pic;
-          const pic=await SJ_FIRST.ask('단장의 무대 · '+t.name,'구름',a.end,SJ_FIRST.draw(a.pic)+a.pic,SJ_FIRST.draw(other)+other,a.pic+' 그림을 골라 봐.',[],'어떤 그림이 어울릴까?');
-          if(pic!=='yes')return;
-        }
-        s.flags.sjWon=1;g.save();illuminate(s);g.updateQuest();g.AU.play('learn');
-        await SJ_FIRST.page('한 번 더!',`<div class="skLine">${SJ_FIRST.draw('하트')}“끝나도 또 보러 올게!” 단장님이 활짝 웃었어.</div><p>이제 친구 여덟 명의 답장을 모아 보자.</p>`,[['ok','친구 만나러 가기']]);
-        if(SJ_CITY.ready(s))await SJ_CITY.encore();
-        return;
-      }
-    }
-    const rule=s.diff==='easy'?'세 턴 동안 성어를 맞히면 방패, 먹물, 공격 힘을 얻어.':'오른쪽 위 날씨를 읽어 봐. 약점 주문은 강타를 풀어 줘. 처음 세 턴엔 성어도 맞혀 봐!';
-    const v=rematch?await stagePanel(s,'앙코르 공연',`<p class="sjLine">“이번에는 내 마법을 몇 번이나 막을 수 있을까?”</p><p>${rule}</p><p>재대결은 보상과 소모품 사용 없이 연습해.</p>`,[['fight','다시 겨루기'],['close','다음에']]):
-      await stagePanel(s,'먹구름 단장의 비밀',`<p>세 장을 건네자 단장의 갓에서 먹물이 비처럼 쏟아졌어.</p>
-      <p class="sjLine">“끝까지 읽으면 다들 집에 가잖아. 마지막 장을 숨기면… 여기 남아 줄 줄 알았어.”</p>
-      <p>${rule}</p>`,[['fight','단장 도와주기'],['close','조금 이따가']]);
+    const rule=s.diff==='easy'?'처음 세 턴에 성어를 맞혀 봐. 방패, 먹물, 공격 힘을 차례로 얻어.':'오른쪽 위 날씨를 봐. 약점 주문으로 강타를 막아! 처음 세 턴엔 성어도 맞혀 봐.';
+    const v=rematch?await stagePanel(s,'앙코르 공연',`<p class="sjLine">“이번에는 내 마법을 몇 번이나 막을 수 있을까?”</p><p>${rule}</p><p>재대결은 보상과 소모품 사용 없이 연습해.</p>`,[['fight','다시 겨루기'],['close','다음에']],'sjDuel'):
+      await stagePanel(s,'먹구름 단장의 비밀',`<p>세 장이 반짝이자 단장이 고개를 숙였어.</p>
+      <p class="sjLine">“이야기가 끝나면 다들 집에 가잖아. 같이 더 놀고 싶어서 마지막 장을 숨겼어.”</p>
+      <p>${rule}</p>`,[['fight','단장과 마법 대결'],['close','조금 이따가']],'sjDuel');
     if(v!=='fight')return;
     await g.run([['battle',{id:'sjFinal',boss:true,enemies:['sjCloud'],rematch}],['flag','sjWon']]);
     E.frozen=true;illuminate(s);g.updateQuest();
